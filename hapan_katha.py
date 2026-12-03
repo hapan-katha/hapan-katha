@@ -20,6 +20,7 @@ import re
 import sys
 import time
 import unicodedata
+from pathlib import Path
 
 os.environ["LANGUAGE"] = "sinhala"  # must be set before the engine is imported
 if (os.environ.get("DRY_RUN") or "").strip().lower() == "preview":  # free preview: make the video, never post
@@ -190,7 +191,9 @@ def pick_format():
         return fmt
     now = sl_now()
     slot = 0 if now.tm_hour < 10 else 1 if now.tm_hour < 16 else 2
-    return FORMATS[(slot + now.tm_yday) % 3]
+    # the GitHub variable MIX can change the daily mix, e.g. "folk,folk,secret" = two folk tales a day
+    mix = [m.strip() for m in (os.getenv("MIX") or "").lower().split(",") if m.strip() in TOPICS] or list(FORMATS)
+    return mix[(slot + now.tm_yday) % len(mix)]
 
 
 def sl_holiday(today=None):
@@ -412,6 +415,23 @@ Return ONLY JSON: {{"pick": 0, "why": "one sentence"}}""", temperature=0.3)
     return idea
 
 
+IDEAS_FILE = Path("ideas.txt")
+
+
+def owner_idea(hist):
+    """The owner's own joke ideas (ideas.txt in the repo, one per line) go first, one per folk slot, each once."""
+    try:
+        lines = IDEAS_FILE.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    used = {h.get("theme", "") for h in hist}
+    for line in lines:
+        line = line.strip()
+        if line and not line.startswith("#") and f"owner idea: {line}" not in used:
+            return line
+    return None
+
+
 def write_story():
     hist = cb.load_history()
     recent = {h.get("theme") for h in hist[-30:]}
@@ -422,11 +442,14 @@ def write_story():
     if holiday and fmt == "folk" and random.random() < 0.25:
         theme = f"{holiday}: a funny new folk tale set during it"
         cb.log(f"Holiday theme: {theme}")
+    mine = owner_idea(hist) if fmt == "folk" and os.getenv("FORMAT", "auto").lower() in ("auto", "folk") else None
+    if mine:
+        theme = f"owner idea: {mine}"
     cb.log(f"Format: {fmt} | topic: {theme}")
     made = "\n".join(f"- {h['title']}: {h['first']} ... {h['punchline']}" for h in hist[-40:]) or "- (none yet)"
     try:
         _QUALITY["on"] = False  # brainstorming uses the big Lite quota
-        idea = cb.find_idea(fmt, theme, made)
+        idea = None if mine else cb.find_idea(fmt, theme, made)
         _QUALITY["on"] = True
     except Exception as e:
         cb.log(f"Idea search failed ({e}), writing from the topic directly")
@@ -436,6 +459,10 @@ def write_story():
         fmt = "folk"
         theme = random.choice(FOLK_SI)
     idea_text = (f"""
+THE PAGE OWNER'S OWN JOKE IDEA (he knows what makes Sri Lankans laugh; build the whole video around it, keep
+its funny core exactly, add the setup, the build-up and a strong final punchline):
+{mine}
+""" if mine else f"""
 BUILD THE VIDEO AROUND THIS IDEA:
 - Hook: {idea.get('question')}
 - The answer: {idea.get('answer')}
@@ -1466,6 +1493,24 @@ def grade(img, light):
     return Image.fromarray((a * 255).astype("uint8"))
 
 
+# The painted sets are very detailed and the characters are flat, so they can look pasted on. The owner picks with
+# the GitHub variable BG_LOOK: A = sharp (as before), B = a little soft and calm (characters stand out),
+# C = softer still (like a camera focused on the characters).
+BG_LOOKS = {"B": (3.2, 0.85, 0.10), "C": (5.9, 0.72, 0.18)}  # blur in pixels of the 1440 px sets
+
+
+def soften(img):
+    from PIL import ImageEnhance, ImageFilter
+    import numpy as np
+    look = BG_LOOKS.get((os.getenv("BG_LOOK") or "A").strip().upper())
+    if not look:
+        return img
+    blur, colour, haze = look
+    img = ImageEnhance.Color(img.filter(ImageFilter.GaussianBlur(blur))).enhance(colour)
+    a = np.asarray(img, np.float32) / 255 * (1 - haze) + np.array([0.93, 0.9, 0.85], np.float32) * haze
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype("uint8"))
+
+
 _ERA = {"old": False}  # True while making a folk tale (set in validate): only old-times painted sets
 
 
@@ -1480,7 +1525,7 @@ def ai_background(place):
         img = Image.open(path).convert("RGB")
         if random.random() < 0.5:  # mirror half the time, so the same set looks a little different
             img = img.transpose(Image.FLIP_LEFT_RIGHT)
-        return grade(img, light)
+        return soften(grade(img, light))
     return _engine["ai_background"](place)
 
 
@@ -1496,44 +1541,47 @@ def procedural_background(seed):
 
 # ----------------------------------------------------------------- an offline test story (no internet needed)
 SAMPLE_STORY = {
-    "title": "රජතුමාගේ අඹ හොරා",
-    "hook": "රජතුමාගේ අඹ හොරා කවුද?",
-    "hook_options": ["අඹ 300ක් එක රෑකින්!", "මහදැනමුත්තාගේ අඹ සැලැස්ම"],
-    "highlights": ["අඹ", "100ක්", "300ක්", "කපලා"],
-    "caption": "මහදැනමුත්තාගේ සැලැස්මෙන් හොරා අල්ලගත්තද? 😂 ඔයා නම් මොකද කරන්නේ?",
-    "hashtags": [PAGE_TAG, "#අන්දරේ", "#මහදැනමුත්තා", "#SinhalaCartoon"],
-    "format": "folk", "theme": "Andare tricks the king",
-    "cast": {"Raja": {"prop": "none"}, "Mahadenamutta": {"prop": "none"}, "Andare": {"prop": "none"}},
+    "title": "ඇස් ඇරගෙන ඉන්න",
+    "hook": "රෑ තිස්සේම ඇස් ඇරගෙන!",
+    "hook_options": ["හොරා ආවා, ගෝලයෝ බැලුවා"],
+    "highlights": ["ඇස්", "ඇරගෙන", "හොරෙක්", "රන්"],
+    "caption": "මහදැනමුත්තාගේ සැලසුම් #1\nගෝලයෝ කිව්ව දේම කළා 😂 ඔයාටත් මෙහෙම වචනෙට වචනේ වැඩ කරන යාළුවෙක් ඉන්නවද?",
+    "hashtags": [PAGE_TAG, "#මහදැනමුත්තා", "#ගෝලයෝ", "#SinhalaCartoon"],
+    "format": "folk", "theme": "demo: word for word", "series": "Mahadenamutta",
+    "cast": {n: {"prop": "none"} for n in ("Mahadenamutta", "Golaya", "Golaya2", "Raja")},
     "scenes": [
-        {"place": "old Sri Lankan kingdom palace courtyard with stone pillars and big clay pots", "light": "golden",
-         "characters": ["Raja", "Mahadenamutta"],
+        {"place": "old Sri Lankan palace courtyard with stone pillars and big clay pots at night", "light": "night",
+         "characters": ["Mahadenamutta", "Golaya", "Golaya2"],
          "beats": [
-             {"speaker": "narrator", "text": "රජතුමාගේ අඹ ගහේ අඹ හැමදාම රෑට නැති වෙනවා.", "shot": "medium",
-              "focus": "Raja", "emotion": "angry", "action": "point",
-              "insert": "a big mango tree full of ripe mangoes in a palace garden"},
-             {"speaker": "Raja", "text": "හොරා අල්ලන කෙනාට රන් කාසි 100ක්!", "shot": "low_angle", "focus": "Raja",
-              "emotion": "angry", "action": "idle", "event": "money_rain"},
-             {"speaker": "narrator", "text": "මහදැනමුත්තාට එක පාරටම සැලැස්මක් ආවා.", "shot": "full",
-              "focus": "Mahadenamutta", "emotion": "smug", "action": "idle", "event": "lightbulb"},
-             {"speaker": "Mahadenamutta", "text": "අඹ ගහම කපලා දාමු. හොරාට නගින්න බෑ!", "shot": "closeup",
-              "focus": "Mahadenamutta", "emotion": "smug", "action": "point"},
+             {"speaker": "narrator", "text": "රජතුමාගේ රන් පෙට්ටිය බලාගන්න වැඩේ මහදැනමුත්තාට ලැබුණා.",
+              "shot": "full", "focus": "Mahadenamutta", "emotion": "smug", "action": "idle"},
+             {"speaker": "Mahadenamutta", "text": "ගෝලයෝ, අහගන්න! රෑ තිස්සේම ඇස් ඇරගෙන ඉන්න!",
+              "shot": "closeup", "focus": "Mahadenamutta", "emotion": "smug", "action": "point"},
+             {"speaker": "Golaya", "text": "හොඳයි ගුරුතුමනි!", "shot": "medium", "focus": "Golaya",
+              "emotion": "happy", "action": "idle"},
+             {"speaker": "narrator", "text": "ගෝලයෝ එක පාරක්වත් ඇස් පියාගත්තේ නෑ.", "shot": "closeup",
+              "focus": "Golaya2", "emotion": "shocked", "action": "idle"},
+             {"speaker": "narrator", "text": "එතකොට හොරෙක් ආවා. රන් පෙට්ටියත් අරන් ගියා!", "shot": "wide",
+              "focus": "Golaya", "emotion": "shocked", "action": "idle", "pause": True,
+              "insert": "a sneaky thief in a black mask tiptoeing away with a big golden treasure chest at night"},
+             {"speaker": "narrator", "text": "ගෝලයෝ ඒ ඔක්කොම හොඳට බලාගෙන හිටියා.", "shot": "medium",
+              "focus": "Golaya", "emotion": "happy", "action": "idle"},
          ]},
-        {"place": "old Sri Lankan palace garden with a cut mango tree and mangoes on the ground", "light": "day",
-         "characters": ["Raja", "Mahadenamutta", "Andare"],
+        {"place": "royal throne hall of an old Sri Lankan kingdom", "light": "day",
+         "characters": ["Raja", "Mahadenamutta", "Golaya"],
          "beats": [
-             {"speaker": "narrator", "text": "ගහ කැපුවා. අඹ 300ක් බිම!", "shot": "wide", "focus": "Raja",
-              "emotion": "shocked", "action": "jump", "pause": True, "insert": "hundreds of ripe mangoes on the ground"},
-             {"speaker": "Raja", "text": "දැන් මේ අඹ ටික කවුද කන්නේ?", "shot": "medium", "focus": "Raja",
-              "emotion": "shocked", "action": "facepalm"},
-             {"speaker": "narrator", "text": "අන්දරේ හිනාවෙලා ඉස්සරහට ආවා.", "shot": "full", "focus": "Andare",
-              "emotion": "smug", "action": "arrive"},
-             {"speaker": "Andare", "text": "මම කන්නම් රජතුමනි. හැමදාම වගේ.", "shot": "closeup", "focus": "Andare",
-              "emotion": "happy", "action": "shrug", "pause": True},
-             {"speaker": "narrator", "text": "හොරා අල්ලගත්තා. ඒත් අඹ ගහ නෑ.", "shot": "full",
-              "focus": "Mahadenamutta", "emotion": "shocked", "action": "dizzy", "event": "question_marks"},
+             {"speaker": "Raja", "text": "මගේ රන් පෙට්ටිය කෝ?", "shot": "low_angle", "focus": "Raja",
+              "emotion": "angry", "action": "idle"},
+             {"speaker": "Mahadenamutta", "text": "ගෝලයෝ! ඔයාලා නිදාගත්තද?", "shot": "closeup",
+              "focus": "Mahadenamutta", "emotion": "angry", "action": "point"},
+             {"speaker": "Golaya", "text": "නෑ ගුරුතුමනි! අපි ඇස් ඇරගෙනම හිටියා.", "shot": "medium",
+              "focus": "Golaya", "emotion": "happy", "action": "idle"},
+             {"speaker": "Golaya", "text": "ඔබතුමා කිව්වේ ඇස් ඇරගෙන ඉන්න විතරයිනේ.", "shot": "closeup",
+              "focus": "Golaya", "emotion": "smug", "action": "shrug", "pause": True},
          ]},
     ],
 }
+
 
 # ----------------------------------------------------------------- Gemini: free quota friendly
 # One free Gemini key is shared by all the Pages. Flash models allow only ~20 requests a day, Flash Lite ~500.
@@ -1596,6 +1644,125 @@ def _writing(fn):
     return run
 
 
+# ----------------------------------------------------------------- Gemini voices (expressive acting)
+# The owner: the Microsoft voices read like the news, with no feeling. Gemini TTS can act each line ("pompous",
+# "proud of his mistake"...). Turned on by the GitHub variable VOICE_ENGINE = gemini (after the owner's test);
+# any failure (quota, network, no Sinhala) falls back to the Microsoft Sinhala voices for the whole video.
+TTS_MODELS = [m for m in (os.getenv("GEMINI_TTS_MODEL"), "gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts") if m]
+STORYTELLER = ("Sinhala (Sri Lanka) speech, natural spoken Sinhala. ")
+VOICE_CAST = {
+    "narrator": ("Charon", "a warm Sri Lankan grandfather telling a funny folk tale to friends, lively, with timing"),
+    "Mahadenamutta": ("Gacrux", "a pompous old village wise man, very sure of himself, slow, grand and important"),
+    "Golaya": ("Puck", "a simple, eager young disciple, very proud of himself, a little silly"),
+    "Golaya2": ("Fenrir", "a chubby, slow young disciple, cheerful and simple"),
+    "Andare": ("Iapetus", "the king's cheeky jester, dry and deadpan, sly"),
+    "Raja": ("Alnilam", "a majestic king, deep, calm and firm, a little weary"),
+    "Sunil": ("Achird", "a boastful young village guy, excited and confident"),
+    "Kamala": ("Sulafat", "a kind, clever village school teacher, warm and clear"),
+}
+OTHER_VOICES = {"male": ["Algenib", "Orus", "Umbriel"], "female": ["Aoede", "Despina", "Leda"]}
+EMOTION_STYLE = {"angry": "angry", "shocked": "shocked", "happy": "happy", "smug": "smug and proud",
+                 "nervous": "nervous", "sad": "sad", "crying": "crying", "neutral": ""}
+
+
+def voice_engine():
+    return (os.getenv("VOICE_ENGINE") or "edge").strip().lower()
+
+
+def gemini_tts(text, voice, style, path):
+    """One line, acted. Returns the audio as float32 at the engine's sample rate."""
+    import base64
+    last = None
+    for model in TTS_MODELS:
+        for attempt in (1, 2):
+            body = {"model": model,
+                    "input": [{"type": "user_input", "content": [{
+                        "type": "text", "text": text,
+                        "annotations": [{"type": "speech_metadata", "style": (STORYTELLER + style).strip()}]}]}],
+                    "response_format": {"type": "audio"},
+                    "generation_config": {"speech_config": [{"voice": voice}]}}
+            r = requests.post("https://generativelanguage.googleapis.com/v1beta/interactions",
+                              headers={"x-goog-api-key": cb.GEMINI_KEY, "Content-Type": "application/json"},
+                              json=body, timeout=120)
+            if r.status_code == 429 and attempt == 1:
+                time.sleep(25)
+                continue
+            if not r.ok:
+                last = f"{model}: HTTP {r.status_code} {r.text[:160]}"
+                break
+            audio = [c for st in r.json().get("steps", []) if st.get("type") == "model_output"
+                     for c in st.get("content", []) if c.get("type") == "audio" and c.get("data")]
+            if not audio:
+                last = f"{model}: no audio in the answer"
+                break
+            Path(path).write_bytes(base64.b64decode(audio[-1]["data"]))
+            return cb.load_audio(path)
+    raise RuntimeError(last or "no TTS model answered")
+
+
+def gemini_story(story, tmp):
+    """Every beat acted by the character's own Gemini voice; raises on any failure (the caller falls back)."""
+    from pathlib import Path as _P
+    used = {"male": 0, "female": 0}
+    cast_voice = {"narrator": VOICE_CAST["narrator"]}
+    for name, look in story["cast"].items():
+        if name in VOICE_CAST:
+            cast_voice[name] = VOICE_CAST[name]
+        else:
+            g = look.get("gender", "male")
+            cast_voice[name] = (OTHER_VOICES[g][used[g] % 3], "an ordinary Sri Lankan villager")
+            used[g] += 1
+    out = []
+    for si, scene in enumerate(story["scenes"]):
+        for bi, beat in enumerate(scene["beats"]):
+            voice, persona = cast_voice.get(beat["speaker"], cast_voice["narrator"])
+            mood = EMOTION_STYLE.get(beat.get("emotion", ""), "") if beat["speaker"] != "narrator" else ""
+            style = persona + (f", now {mood}" if mood else "")
+            clip = gemini_tts(beat["text"], voice, style, _P(tmp) / f"gem_s{si}b{bi}.wav")
+            out.append((clip, []))
+            time.sleep(1.0)  # be gentle with the free quota
+    cb.log("Voices made with: Gemini TTS (" + ", ".join(f"{k}={v[0]}" for k, v in cast_voice.items()) + ")")
+    return out
+
+
+async def synth_story(story, tmp, engine):
+    if engine == "edge" and voice_engine() == "gemini" and not cb.OFFLINE:
+        try:
+            return gemini_story(story, tmp)
+        except Exception as e:
+            cb.log(f"Gemini voices failed ({e}): using the Microsoft Sinhala voices")
+    return await _engine["synth_story"](story, tmp, engine)
+
+
+async def voice_test():
+    """GitHub "Voice test": the sample story spoken by Gemini AND by the Microsoft voices, as two MP3s to compare."""
+    import tempfile
+    import numpy as np
+    from pathlib import Path as _P
+    out_dir = _P(os.getenv("OUT_DIR") or "output")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    story = validate(json.loads(json.dumps(SAMPLE_STORY)))
+    gap = np.zeros(int(cb.SR * 0.45), np.float32)
+    for name, make in (("gemini", lambda t: gemini_story(story, t)),
+                       ("microsoft", None)):
+        with tempfile.TemporaryDirectory() as t:
+            try:
+                clips = make(t) if make else await _engine["synth_story"](story, t, "edge")
+            except Exception as e:
+                cb.log(f"Voice test {name}: FAILED ({e})")
+                continue
+            audio = np.concatenate([x for c, _ in clips for x in (c, gap)])
+            wav = _P(t) / "all.wav"
+            import wave
+            with wave.open(str(wav), "w") as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(cb.SR)
+                w.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
+            mp3 = out_dir / f"voice_test_{name}.mp3"
+            import subprocess
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-b:a", "128k", str(mp3)], check=True)
+            cb.log(f"Voice test {name}: saved {mp3} ({len(audio) / cb.SR:.1f} s)")
+
+
 # ----------------------------------------------------------------- install into the engine
 _engine = {}
 
@@ -1607,7 +1774,7 @@ def install(module):
     if cb.LANGUAGE != "sinhala":
         raise RuntimeError("LANGUAGE must be sinhala before cartoon_bot is imported")
     for name in ("validate", "revise_story", "ensure_fonts", "load_background", "ai_background", "draw_prop",
-                 "draw_hat"):
+                 "draw_hat", "synth_story"):
         _engine.setdefault(name, getattr(cb, name))
     cb.load_background = load_background
     _engine.setdefault("save_history", cb.save_history)
@@ -1616,6 +1783,7 @@ def install(module):
     cb.PROPS["kastane"] = (_p_kastane, "upright")
     cb.draw_prop = draw_prop
     cb.draw_hat = draw_hat
+    cb.synth_story = synth_story
     cb.ai_background = ai_background
     cb.procedural_background = procedural_background
     cb.FAMILY = {**cb.FAMILY, **FOLK_CAST}
@@ -1656,6 +1824,9 @@ def install(module):
 
 if __name__ == "__main__":
     install(cb)
+    if "--voice-test" in sys.argv:
+        asyncio.run(voice_test())
+        sys.exit(0)
     try:
         asyncio.run(cb.main())
     except Exception as e:

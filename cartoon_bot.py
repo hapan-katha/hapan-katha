@@ -1335,8 +1335,8 @@ async def synth_story(story, tmp, engine):
                 last = si == len(story["scenes"]) - 1 and bi == len(scene["beats"]) - 1
                 boost = _VOICE_BOOST[0]
                 base, end = (VOICE_RATE, LAST_LINE_RATE) if toon_twist() else (10, 0)
-                out.append(await edge_voice(beat["text"], *voices[sp], path,
-                                            f"+{min(35, end + boost)}%" if last else f"+{min(35, base + boost)}%"))
+                rate = min(35, (end if last else base) + boost)
+                out.append(await edge_voice(beat["text"], *voices[sp], path, f"{rate:+d}%"))  # "+8%" or "-4%"
             elif engine == "google":
                 out.append((google_voice(beat["text"], styles[sp], path), []))
             else:
