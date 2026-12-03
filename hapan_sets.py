@@ -1,0 +1,202 @@
+"""Hapan Katha: the 12 Sri Lankan backgrounds, painted ONCE with Seedream 4.5 (fal.ai, $0.04 each) and then reused
+for free in every video. Run from GitHub: Actions -> "Hapan Katha - paint backgrounds" -> Run workflow.
+
+  python hapan_sets.py paint            paints all 12 into backgrounds/hapan_sets/pending/ + a numbered sheet
+  python hapan_sets.py paint 3,7        paints only numbers 3 and 7 again (2 x $0.04)
+  python hapan_sets.py approve          moves every pending picture into use
+  python hapan_sets.py approve 3,7      moves all EXCEPT 3 and 7 (those stay in pending/ to be painted again)
+
+Nothing is painted twice by accident: "paint" with no numbers skips sets that are already approved.
+"""
+import json
+import os
+import re
+import shutil
+import sys
+import time
+from io import BytesIO
+from pathlib import Path
+
+import requests
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = Path(__file__).resolve().parent
+SET_DIR = HERE / "backgrounds" / "hapan_sets"
+PENDING = SET_DIR / "pending"
+MODEL = "fal-ai/bytedance/seedream/v4.5/text-to-image"
+PRICE = 0.04
+MAX_PICTURES = 12  # a hard stop: one run can never spend more than 12 x $0.04 = $0.48
+
+# number, key, what to paint (English, for the painter), words in a story's "place" that pick this set
+SETS = [
+    (1, "palace_courtyard", "an ancient Sri Lankan royal palace courtyard: carved stone pillars, a wide stone floor, "
+        "big clay water pots and flowering trees at the sides, palace walls with clay-tiled roofs behind",
+     "palace courtyard king royal kingdom castle"),
+    (2, "royal_hall", "the king's audience hall of an old Sri Lankan kingdom: a golden throne on a low stage at the "
+        "back, carved wooden pillars at the sides, brass oil lamps, red and gold cloth hangings",
+     "throne hall court audience minister ministers"),
+    (3, "village_road", "a Sri Lankan village road: red earth at the roadside, coconut palms, a small boutique shop "
+        "with bananas hanging at the front on one side, a roadside bus shelter, green hills far away",
+     "road junction boutique kade bus lane roadside"),
+    (4, "village_house", "inside a Sri Lankan village house: a polished red cement floor, wooden chairs at the "
+        "sides, a window with wooden shutters, framed family photos on pastel walls, a doorway to the kitchen",
+     "house home room kitchen inside indoor living veranda bedroom"),
+    (5, "paddy_field", "green Sri Lankan paddy fields with narrow mud bunds, a small watch hut on stilts at one "
+        "side, coconut palms and blue mountains far away",
+     "paddy field fields farm rice harvest farmer farmers"),
+    (6, "tank_bund", "an ancient Sri Lankan irrigation reservoir: a long grassy earth embankment along calm water "
+        "with water lilies, an old stone sluice at one side, big shady trees",
+     "tank wewa lake reservoir sluice bund irrigation embankment"),
+    (7, "tea_estate", "a Sri Lankan hill country tea estate: rows of tea bushes on rolling green hills, a white tea "
+        "factory with a red roof at one side, silver oak trees, a winding path",
+     "tea estate plantation hills"),
+    (8, "fishing_beach", "a Sri Lankan south coast fishing beach: golden sand, outrigger canoes pulled up on the "
+        "sand at the sides, fishing nets drying, coconut palms leaning over a turquoise sea",
+     "beach sea coast fishing fisherman fishermen ocean boat boats harbour harbor shore"),
+    (9, "village_market", "a Sri Lankan village market with no people: wooden stalls at the sides with piles of "
+        "vegetables, fruits and coconuts, colourful umbrellas and tarpaulin roofs",
+     "market pola stall stalls vegetables fair bazaar fruit"),
+    (10, "classroom", "a Sri Lankan school classroom: rows of wooden desks and benches at the sides, a big blank "
+         "green chalkboard on the back wall, tall windows with trees outside",
+     "class classroom school tuition teacher lesson"),
+    (11, "railway_station", "an old colonial-era railway station in the Sri Lankan hill country: a stone platform, "
+         "a small wooden station building with a round clock, a vintage steam train at the side of the platform, "
+         "green mountains",
+     "railway station train platform locomotive"),
+    (12, "ancient_town", "a street of an ancient Sri Lankan kingdom town: clay-tiled mud houses, traders' stalls with "
+         "clay pots and cloth at the sides, a bullock cart, big shady trees",
+     "ancient town old city traders trader cart"),
+]
+NO_RELIGION = " No temples, no stupas, no statues, no religious symbols, no flags."
+
+
+def prompt_for(place):
+    """The Toon Twist 3D-toon look (same words as cartoon_bot.toon3d_prompt), for a Sri Lankan place."""
+    return (f"Stylized 3D cartoon environment, {place}. Vertical 9:16 frame from a modern animated short film: "
+            f"chunky simplified 3D shapes with hand-painted textures, crisp thin black ink outlines on every edge "
+            f"and silhouette, bright rich saturated colours with strong contrast, clear light from one side with "
+            f"coloured shadows (never muddy brown or grey). Everything in sharp focus from front to back: no fog, "
+            f"no mist, no haze, no depth-of-field blur, no bokeh. Eye-level camera, a clear floor with visible "
+            f"perspective fills the bottom half, the horizon a little below the middle. Keep the centre of "
+            f"the floor and the whole bottom third completely clear: no furniture, tables, tools or objects in the "
+            f"middle, put all props at the left and right edges and in the far background, so characters can stand "
+            f"in the empty middle. Empty scene: no people, no characters, no animals, no text, no letters, no logos."
+            + NO_RELIGION)
+
+
+def numbers(arg):
+    return {int(n) for n in re.findall(r"\d+", arg or "")}
+
+
+def approved(key):
+    return (SET_DIR / f"{key}.jpg").exists()
+
+
+def paint_one(key, place, fal_key):
+    r = requests.post(f"https://fal.run/{MODEL}", headers={"Authorization": f"Key {fal_key}"},
+                      json={"prompt": prompt_for(place), "image_size": {"width": 1440, "height": 2560},
+                            "num_images": 1, "enable_safety_checker": True}, timeout=300)
+    if r.status_code in (401, 403):
+        raise SystemExit("fal.ai refused the key (check the FAL_KEY secret, and that the account has credit)")
+    r.raise_for_status()
+    url = r.json()["images"][0]["url"]
+    img = Image.open(BytesIO(requests.get(url, timeout=120).content)).convert("RGB")
+    PENDING.mkdir(parents=True, exist_ok=True)
+    img.save(PENDING / f"{key}.jpg", quality=92)
+    return img
+
+
+def sheet():
+    """One picture with every set and its number, to check them all at a glance."""
+    items = []
+    for n, key, _, _ in SETS:
+        p = PENDING / f"{key}.jpg"
+        state = "NEW - check me" if p.exists() else "in use"
+        if not p.exists():
+            p = SET_DIR / f"{key}.jpg"
+        if p.exists():
+            items.append((n, key, state, Image.open(p).convert("RGB").resize((360, 640))))
+    if not items:
+        return None
+    cols = 6
+    rows = (len(items) + cols - 1) // cols
+    out = Image.new("RGB", (cols * 370 + 10, rows * 720 + 10), (245, 245, 248))
+    d = ImageDraw.Draw(out)
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 26)
+    except OSError:
+        font = ImageFont.load_default()
+    for i, (n, key, state, im) in enumerate(items):
+        x, y = 10 + (i % cols) * 370, 10 + (i // cols) * 720
+        out.paste(im, (x, y))
+        d.rectangle([x, y, x + 64, y + 52], fill=(20, 20, 30))
+        d.text((x + 32, y + 26), str(n), font=font, fill=(255, 214, 10), anchor="mm")
+        d.text((x + 4, y + 650), f"{key}", font=font, fill=(30, 30, 40))
+        d.text((x + 4, y + 682), state, font=font, fill=(200, 40, 40) if state.startswith("NEW") else (40, 140, 60))
+    path = SET_DIR / "_check_sheet.jpg"
+    SET_DIR.mkdir(parents=True, exist_ok=True)
+    out.save(path, quality=88)
+    return path
+
+
+def paint(arg):
+    fal_key = os.environ.get("FAL_KEY", "").strip()
+    if not fal_key:
+        raise SystemExit("The FAL_KEY secret is missing (Settings -> Secrets and variables -> Actions)")
+    wanted = numbers(arg)
+    todo = [s for s in SETS if (s[0] in wanted if wanted else not approved(s[1]))][:MAX_PICTURES]
+    if not todo:
+        print("Nothing to paint: every set is already approved. To repaint, give the numbers, e.g. 3,7")
+        return
+    print(f"Painting {len(todo)} picture(s), about ${len(todo) * PRICE:.2f} of fal.ai credit")
+    spent = 0
+    for n, key, place, _ in todo:
+        for attempt in (1, 2):
+            try:
+                paint_one(key, place, fal_key)
+                spent += 1
+                print(f"  {n:>2}. {key}: painted")
+                break
+            except SystemExit:
+                raise
+            except Exception as e:
+                print(f"  {n:>2}. {key}: failed ({e})" + (", trying once more" if attempt == 1 else ", skipped"))
+                time.sleep(5)
+    print(f"Done: {spent} picture(s), about ${spent * PRICE:.2f}. Check sheet: {sheet()}")
+    print("Next: open backgrounds/hapan_sets/_check_sheet.jpg, then run the workflow again with action = approve")
+
+
+def approve(arg):
+    reject = numbers(arg)
+    moved, kept = [], []
+    for n, key, _, _ in SETS:
+        p = PENDING / f"{key}.jpg"
+        if not p.exists():
+            continue
+        if n in reject:
+            kept.append(n)
+            continue
+        shutil.move(str(p), str(SET_DIR / f"{key}.jpg"))
+        moved.append(n)
+    print(f"In use now: {sorted(moved) or 'none'} | left in pending (paint again): {sorted(kept) or 'none'}")
+    if kept:
+        print(f"To repaint them: action = paint, numbers = {','.join(map(str, sorted(kept)))}")
+    sheet()
+    (SET_DIR / "sets.json").write_text(json.dumps({k: approved(k) for _, k, _, _ in SETS}, indent=1))
+
+
+def match(place):
+    """The approved set whose words best match a story's place, or None."""
+    words = set(re.findall(r"[a-z]+", place.lower()))
+    best, score = None, 0
+    for _, key, _, kw in SETS:
+        hit = len(words & set(kw.split()))
+        if hit > score and approved(key):
+            best, score = key, hit
+    return SET_DIR / f"{best}.jpg" if best else None
+
+
+if __name__ == "__main__":
+    action = (sys.argv[1] if len(sys.argv) > 1 else "paint").lower()
+    arg = sys.argv[2] if len(sys.argv) > 2 else ""
+    {"paint": paint, "approve": approve}.get(action, lambda a: sys.exit(f"Unknown action: {action}"))(arg)

@@ -1,0 +1,1638 @@
+"""Hapan Katha (හපන් කතා), Page #3: the Toon Twist engine in SINHALA.
+
+Same characters, camera, sound and QA as Toon Twist (cartoon_bot.py + toon_rig.py + rml_character.py), with:
+  - stories, captions, cover words, caption text and hashtags in natural spoken Sinhala,
+  - Sri Lankan topics in three formats (one of each every day, rotating through the time slots):
+    "the real reason" (secret), Andare / Mahadenamutta style folk tales, and funny true Sri Lankan history,
+  - Sinhala voices (edge-tts si-LK-SameeraNeural / si-LK-ThiliniNeural, characters told apart by pitch),
+  - a Sinhala font (Noto Sans Sinhala ExtraBold) that is shaped correctly (Pillow + libraqm),
+  - its own schedule: 7:30 AM, 12:30 PM and 8:30 PM Sri Lanka time.
+
+Run it instead of cartoon_bot.py:   python hapan_katha.py      (offline test: python hapan_katha.py --offline)
+cartoon_bot.py itself is NOT changed, so Toon Twist and Tiny Heart Tales keep working exactly as before.
+"""
+import asyncio
+import json
+import math
+import os
+import random
+import re
+import sys
+import time
+import unicodedata
+
+os.environ["LANGUAGE"] = "sinhala"  # must be set before the engine is imported
+if (os.environ.get("DRY_RUN") or "").strip().lower() == "preview":  # free preview: make the video, never post
+    os.environ["DRY_RUN"] = "1"
+
+import cairo  # noqa: E402
+import requests  # noqa: E402
+from PIL import Image, ImageDraw, ImageFont, features  # noqa: E402
+
+import cartoon_bot as cb  # noqa: E402
+
+PAGE_NAME = "හපන් කතා"
+PAGE_TAG = "#හපන්කතා"
+SL_OFFSET = 5.5  # Sri Lanka is UTC+5:30
+
+# ----------------------------------------------------------------- topics (Sri Lankan, never Old West)
+RELATABLE_SI = [
+    "a crowded private bus and its conductor", "a three-wheeler ride and the meter that is 'not working'",
+    "a power cut at the worst possible moment", "A/L tuition class life", "the family WhatsApp group",
+    "relatives at a wedding asking 'when is yours?'", "mom's rice and curry portions for guests",
+    "the neighbour's dog barking all night", "a government office queue for one signature",
+    "the boutique shop's credit book", "the monthly electricity bill", "the uncle who gives career advice",
+    "tea time at 4 PM with biscuits", "guests arriving without telling", "a school sports meet",
+    "exam results day", "a cricket match in the backyard with neighbours", "a kottu shop at night",
+    "rain that starts the moment you leave without an umbrella", "the crowded train to Kandy",
+    "mobile data running out", "Sri Lankan time: a 9 o'clock event that starts at 11",
+    "a lunch packet in the office", "short eats in a bakery display", "a village kade (shop) that sells everything",
+    "dad and the TV remote", "a mother who calls 20 times when you are out", "the first job interview",
+    "an online class with a bad connection", "school prefect duty", "a bus stop with no timetable",
+    "a mosquito in the room at 2 AM", "a new phone and the parents who want to learn it",
+    "a wedding photo shoot", "the office tea maker", "a road with endless road works",
+    "sharing one bathroom in a big family", "a birthday cake that must be cut at midnight",
+    "grandma's home remedies", "returning home from abroad with gifts for everyone"]
+SECRET_SI = [
+    "ancient Sri Lankan irrigation tanks and the valve pit (bisokotuwa)", "old farmers' tricks in the paddy fields",
+    "stilt fishermen and fishing tricks on the south coast", "the outrigger canoe (oruwa) and why it does not tip over",
+    "tea estates: why tea grows on hills and why only 'two leaves and a bud' are plucked",
+    "cinnamon peeling and the spice trade", "gem mining in Ratnapura: how heavy gems are found in gravel",
+    "railway engineering in the hill country (the Demodara loop, the Nine Arch Bridge)",
+    "village market (pola) haggling and prices", "clay pots, cooling and old kitchen science",
+    "monsoon winds, rain and the weather", "kite flying and the wind", "cricket: swing, spin and the ball",
+    "buses, three-wheelers and road physics", "old ways to keep food without a fridge",
+    "coconut trees, climbers and their rope tricks", "why shopkeepers arrange goods the way they do",
+    "how con men and tricksters fool people", "sound, echoes and old buildings", "animals that outsmart people",
+    "the body, sleep and reflexes", "old medicine and herbal tricks that turned out to work",
+    "water, wells and rivers", "fire, smoke and cooking with firewood", "lighthouses and ships at Galle",
+    "the hidden math of games, lotteries and luck"]
+HISTORY_SI = [
+    "the ancient hospital at Mihintale", "the irrigation tanks of Anuradhapura", "the Sigiriya mirror wall graffiti",
+    "everyday life in ancient Anuradhapura", "Portuguese words that became everyday Sinhala words",
+    "how Ceylon switched from coffee to tea after the coffee leaf disease", "the first train in Sri Lanka (1864)",
+    "the first postage stamp of Ceylon", "pearl fishing in the Gulf of Mannar", "the old cinnamon trade",
+    "Galle Fort and its builders", "the history of Sri Lankan coins and money", "ancient ships and sea traders",
+    "the history of the three-wheeler in Sri Lanka", "the history of the Sinhala alphabet",
+    "the old post office and the telegraph in Ceylon", "the first cars and buses in Ceylon",
+    "ancient engineers and how they measured slopes", "old village games and where they came from",
+    "the history of rice and curry", "the history of hoppers (appa)", "the history of tea plucking"]
+FOLK_SI = [
+    "Andare tricks the king", "Andare and a feast", "Andare and the royal treasury",
+    "Mahadenamutta solves a simple problem in the most complicated way",
+    "Mahadenamutta and his disciples go on a journey", "Mahadenamutta gives expert advice",
+    "Andare in a modern office", "Mahadenamutta fixes Colombo traffic", "Mahadenamutta and a smartphone",
+    "Andare and a three-wheeler driver", "Mahadenamutta runs a tuition class", "Andare at a wedding",
+    "Mahadenamutta becomes a weather forecaster", "Andare sells something useless to the king",
+    "Mahadenamutta builds a bridge", "Andare's clever excuse for being late"]
+TOPICS = {"relatable": RELATABLE_SI, "secret": SECRET_SI, "history": HISTORY_SI, "folk": FOLK_SI}
+
+# Recurring folk characters: always the same look, so viewers recognise them from video to video.
+FOLK_CAST = {
+    "Andare": {"gender": "male", "shirt": "#f2c230", "pants": "#c0392b", "jacket": None, "hat": "andare_cap",
+               "hat_color": "#b3202c", "hair": "short", "hair_color": "#1d1512", "mustache": True,
+               "glasses": False, "build": "average", "role": "andare", "beard": "goatee"},
+    "Mahadenamutta": {"gender": "male", "shirt": "#f4f1e6", "pants": "#f5f3ec", "jacket": "#25232b",
+                      "hat": "none", "hat_color": "#333333", "hair": "none", "hair_color": "#f4f4f6",
+                      "mustache": False, "glasses": True, "build": "round", "role": "elder"},
+    "Kamala": {"gender": "female", "shirt": "#3f6fb0", "pants": "#8ec5e8", "jacket": None, "hat": "none",
+               "hat_color": "#333333", "hair": "bun", "hair_color": "#1d1512", "mustache": False,
+               "glasses": False, "build": "average", "role": "teacher_saree", "pretty": True},  # Kamala Miss
+    "Golaya": {"gender": "male", "shirt": "#f6f6f2", "pants": "#a0623c", "jacket": None, "hat": "none",
+               "hat_color": "#333333", "hair": "none", "hair_color": "#1d1512", "mustache": False,
+               "glasses": False, "build": "short", "role": "villager"},  # Mahadenamutta's disciple
+    "Golaya2": {"gender": "male", "shirt": "#f6f6f2", "pants": "#3f6fb5", "jacket": None, "hat": "none",
+                "hat_color": "#333333", "hair": "short", "hair_color": "#1d1512", "mustache": False,
+                "glasses": False, "build": "round", "role": "villager"},  # his second disciple
+    "Sunil": {"gender": "male", "shirt": "#f3efe6", "pants": "#d8c9a8", "jacket": None, "hat": "none",
+              "hat_color": "#333333", "hair": "curly", "hair_color": "#1d1512", "mustache": False,
+              "glasses": False, "build": "average", "role": "retro"},  # the recurring young man: 80s style
+    "Raja": {"gender": "male", "shirt": "#b3202c", "pants": "#f4efe2", "jacket": None, "hat": "kandyan",
+             "hat_color": "#b3202c", "hair": "short", "hair_color": "#1d1512", "mustache": True,
+             "glasses": False, "build": "round", "role": "kandyan_king", "beard": "short"},
+}
+
+FOLK_SKIN = {"Andare": "#c68a5c", "Mahadenamutta": "#d9a477", "Raja": "#d4a070", "Sunil": "#c98e60",
+             "Kamala": "#ecc49e"}  # Kamala Miss: fair, as the owner asked
+SKINS = ["#e3b48a", "#d6a173", "#c98e60", "#b97c50", "#a66d45"]  # warm Sri Lankan skin tones
+
+
+def beautify(name, look):
+    """The Sinhala page's warmer look (drawn by toon_rig.py): skin tone, ears, cheeks, shiny eyes, Sri Lankan hair."""
+    look["beauty"] = True
+    look["skin"] = FOLK_SKIN.get(name) or SKINS[sum(map(ord, name)) % len(SKINS)]
+    if look.get("gender") == "male" and look.get("hair") == "short" and look.get("build") != "kid":
+        look["hair"] = "side_part"
+    if name in FOLK_CAST and FOLK_CAST[name].get("jacket"):  # Mahadenamutta's black coat (the engine would
+        look["jacket"] = FOLK_CAST[name]["jacket"]            # otherwise lighten a near-black outfit)
+        look["pants"] = FOLK_CAST[name]["pants"]              # and his white sarong
+    if name in FOLK_CAST and FOLK_CAST[name].get("pretty"):  # Kamala: earrings, chain, bangles, fine brows
+        look["pretty"] = True
+    if look.get("role") == "teacher_saree":  # every woman teacher: neat saree, bun with jasmine, gold jewellery
+        look["pretty"] = True
+        look["hair"] = "bun"
+    if name in FOLK_CAST and FOLK_CAST[name].get("beard"):  # the king's trimmed beard
+        look["beard"] = FOLK_CAST[name]["beard"]
+    if name == "Mahadenamutta":  # his trademark: the traditional tortoise-shell comb on the crown
+        look["comb"] = True
+    if look.get("role") == "elder":  # wise old men (Mahadenamutta, grandfathers): long white beard, bushy brows
+        look["beard"] = True
+        look["hair_color"] = "#f4f4f6"
+
+
+# Sri Lankan clothes (drawn by toon_rig.py). The sarong / saree / redda takes the character's "pants" colour.
+SL_ROLES = {
+    "villager": {"jacket": None, "hat": "none"},            # sarong + banian (men)
+    "elder": {"hat": "none"},                               # sarong + long shirt (+ coat) + shoulder cloth
+    "villager_f": {"jacket": None, "hat": "none"},          # redda hatte (women)
+    "teacher": {"shirt": "#f4f1e6", "jacket": None, "pants": "#3a3f55", "hat": "none"},  # men
+    "teacher_saree": {"jacket": None, "hat": "none"},       # saree (women)
+    "andare": {"jacket": None, "hat": "andare_cap"},
+    "retro": {"jacket": None, "hat": "none"},                # Sunil: 80s print shirt, gold chain, curls       # Andare: court jacket, sash, wrap, flat cap
+    "kandyan_king": {"shirt": "#b3202c", "jacket": None, "pants": "#f4efe2", "hat": "kandyan",
+                     "hat_color": "#b3202c"},               # a Sri Lankan king: Kandyan crown and royal dress
+}
+SL_ALIASES = {"sarong": "villager", "village": "villager", "villager_man": "villager", "mudalali": "villager",
+              "shopkeeper": "villager", "fisherman": "villager", "grandfather": "elder", "seeya": "elder",
+              "village_woman": "villager_f", "redda": "villager_f", "grandmother": "villager_f",
+              "saree": "teacher_saree", "teacher_woman": "teacher_saree", "principal": "teacher",
+              "sir": "teacher", "miss": "teacher_saree", "tuition": "teacher", "king": "kandyan_king",
+              "raja": "kandyan_king", "royal": "kandyan_king"}
+WOMEN = {"villager": "villager_f", "elder": "villager_f", "teacher": "teacher_saree"}
+MEN = {v: k for k, v in WOMEN.items() if k != "elder"}
+
+
+def sl_role(look):
+    """Picks the Sri Lankan outfit that fits the character's gender (a woman teacher wears a saree...)."""
+    role = str(look.get("role") or "none").strip().lower().replace(" ", "_")
+    role = SL_ALIASES.get(role, role)
+    if look.get("gender") == "female":
+        role = WOMEN.get(role, role)
+    else:
+        role = MEN.get(role, role)
+    if role in SL_ROLES:
+        look["role"] = role
+
+
+# ----------------------------------------------------------------- schedule: 7:30 AM / 12:30 PM / 8:30 PM
+def sl_now():
+    return time.gmtime(time.time() + SL_OFFSET * 3600)
+
+
+FORMATS = ("secret", "folk", "history")  # the owner chose these three (no everyday comedy on this page)
+
+
+def pick_format():
+    """Three slots a day (7:30 AM, 12:30 PM, 8:30 PM) and three formats: one of each every day, and they move
+    one slot each day so every format gets every time of day (also shows which time works best)."""
+    fmt = (os.getenv("FORMAT") or "auto").lower()
+    if fmt in TOPICS:
+        return fmt
+    now = sl_now()
+    slot = 0 if now.tm_hour < 10 else 1 if now.tm_hour < 16 else 2
+    return FORMATS[(slot + now.tm_yday) % 3]
+
+
+def sl_holiday(today=None):
+    """Big Sri Lankan seasons everyone shares (no religious festivals: the page stays away from religion)."""
+    import datetime as _dt
+    today = today or _dt.date(*sl_now()[:3])
+    y = today.year
+    days = [("Sinhala and Tamil New Year (Avurudu: kavum, kokis, games, auspicious times)", _dt.date(y, 4, 14), 10, 2),
+            ("Christmas season and December school holidays", _dt.date(y, 12, 25), 8, 1),
+            ("New Year's Eve", _dt.date(y, 12, 31), 3, 1),
+            ("Valentine's Day", _dt.date(y, 2, 14), 3, 0)]
+    for name, day, before, after in days:
+        if -after <= (day - today).days <= before:
+            return name
+    return None
+
+
+# ----------------------------------------------------------------- the writing rules for Sinhala
+SPOKEN = """LANGUAGE: every spoken line, the hook, the title, the caption and the highlights are in natural, casual
+SPOKEN Sinhala, written in Sinhala script, the way a popular Sri Lankan YouTube storyteller talks to friends:
+- spoken verb forms ("යනවා", "කළා", "ගියා", "කියනවා", "නෑ", "ඕනේ"), NEVER literary/written forms
+  ("යයි", "කරයි", "විය", "නොමැත", "ඇත", "පවසයි").
+- English words that Sri Lankans really say are fine, but write them in Sinhala script ("ෆෝන් එක", "බස් එක",
+  "කරන්ට් එක", "ඔෆිස් එක"). Never use English (Latin) letters in spoken text, the hook or the caption.
+- short, punchy sentences; numbers as digits (6, 39, 1864) so they show in yellow.
+- punctuation: only commas, full stops, "!" and "?"; never colons, semicolons, quotation marks or dashes
+  (write "රජතුමා කිව්වා, ..." not "රජතුමා කිව්වා: ...").
+- it must sound written by a Sri Lankan, never like a translation from English."""
+CAST = """CAST (our recurring characters; use these exact cast keys, their looks and clothes are fixed, so viewers
+know them from video to video; in spoken Sinhala use the Sinhala names):
+- "Raja" (රජතුමා): the Kandyan king. Dignified, calm, proud, never silly; carries only his kastane sword.
+- "Mahadenamutta" (මහදැනමුත්තා): the pompous old 'wise man' with a long white beard, black coat, white sarong and a
+  walking stick; always sure of himself, his clever plans always backfire.
+- "Andare" (අන්දරේ): the king's cheeky, clever jester; outsmarts everyone with a straight face.
+- "Golaya" and "Golaya2" (ගෝලයෝ): Mahadenamutta's two simple disciples. They obey every order WORD FOR WORD
+  and miss its meaning; they are proud of it. (Show both when the text says ගෝලයෝ, plural.)
+- "Sunil" (සුනිල්): a confident young village guy in 80s style (curly hair, print shirt, gold chain); quick to
+  boast, easily fooled, lovable.
+- "Kamala" (කමලා මිස්): Kamala Miss, the kind, clever village school teacher in a saree; calm, explains things
+  simply; the voice of good sense, never the butt of the joke.
+Pick the 2-4 who fit the story. Other people only when needed (max 3 in a scene, max 4 in a video)."""
+
+COMEDY = """MAKE SRI LANKANS LAUGH OUT LOUD (this decides everything):
+- THE OWNER TESTED JOKES ON REAL VIEWERS. What made them laugh: the classic Sinhala folk humour where an order
+  is obeyed WORD FOR WORD and the meaning is missed, told simply, with a punchline everybody gets at once.
+  What did NOT work: clever twists that need thinking ("he meant X, not Y" logic), modern references that need
+  explaining, and absurd ideas with no everyday logic. When unsure, choose the simpler, more obvious joke.
+- THE GOLDEN RULE: a 10-year-old and a grandmother must both get the punchline in one second, without thinking.
+  The punchline is ONE short line, said by the character who is proud of the mistake.
+- THE MODEL STORY (the owner laughed at this; make new ones in this spirit, never copy it):
+  Mahadenamutta is told to guard the king's treasure. "ගෝලයෝ, අහගන්න! රෑ තිස්සේම ඇස් ඇරගෙන ඉන්න!" The disciples
+  never close their eyes. A thief comes and carries the treasure away while they watch him, wide awake. Morning:
+  "ඔයාලා නිදාගත්තද?" "නෑ ගුරුතුමනි! අපි ඇස් ඇරගෙනම හිටියා. ඔබතුමා කිව්වේ ඇස් ඇරගෙන ඉන්න කියලා විතරයිනේ."
+  Why it works: a clear order, a picture everyone imagines, the literal obedience, the proud wrong answer.
+- Comedy comes from CHARACTER: each one reacts only the way they would. Mahadenamutta is 100 % sure of a stupid
+  plan and explains it with big words; Andare answers with a straight face and a logic nobody can argue with; the
+  king's calm, serious face reacting to chaos is a joke by itself; Sunil boasts right before he fails; Kamala Miss
+  says the obvious thing that everyone missed.
+- A laugh at least every 3 beats. No beat that only sets up: every beat moves the story AND has a little joke,
+  a funny picture or a surprising word.
+- Use the classics: the rule of three (two normal, the third breaks the pattern); a misunderstanding of a word;
+  taking an order too literally; the confident expert who is completely wrong; the tiny cause of a huge disaster;
+  the deadpan answer to a crazy question; exaggeration with an exact number ("බත් පිඟන් 47ක්").
+- Sinhala wordplay is gold: a word with two meanings, a village saying taken literally, a proverb (පිරුළක්) twisted
+  at the end. Only if it works naturally in spoken Sinhala.
+- The ending: a twist nobody expected, then (if there is room) ONE short "button" line after it, a last small
+  laugh from another character (often the king's dry one-word reaction, or Andare's deadpan).
+- Running gags make people binge the page: use at most ONE per video, the same words every time:
+  Mahadenamutta: "ගෝලයෝ, අහගන්න!" before a terrible plan; Andare: "එහෙමද රජතුමනි?" with a straight face;
+  Raja: a long-suffering "අන්දරේ..."; Sunil: "මම නම් ඉතින්..." before he fails; Kamala Miss: "ළමයි, හිතලා බලන්න."
+- Never mean: laugh WITH the characters, never at a group of people, an accent, a body, poverty or illness."""
+
+SAFETY = """SAFETY AND RESPECT (very important in Sri Lanka):
+- No religion at all: no monks, priests, temples, churches, kovils, mosques, Buddha, gods or religious rituals.
+- No politics, politicians, parties, elections, ethnic or caste jokes, and never mock any community
+  (Sinhala, Tamil, Muslim, Burgher), region, accent or village. Be kind to everyone.
+- No real people (no kings, presidents, cricketers or celebrities by name), no brands or company names.
+- Family friendly: cartoon slapstick only, no alcohol jokes, nothing sexual or scary."""
+
+
+def format_brief(fmt, theme):
+    if fmt == "secret":
+        return f"""You write narrated animated shorts that reveal the hidden, REAL reason behind something in Sri Lanka
+that looks crazy, told as a tiny story (like the biggest cartoon channels, 10 million views each). Topic: {theme}.
+- The mechanism must be real and explained accurately (science, engineering, psychology, economics, nature,
+  a known trick). No myths, no made-up science, no legends told as fact.
+- The world: Sri Lanka (a village, a paddy field, the hill country, the coast, a pola, a town, an old kingdom).
+- OUR RECURRING CAST (see CAST below): usually "Sunil" meets the strange thing (does it, laughs at it, gets
+  fooled) and "Kamala" (Kamala Miss) reveals the real reason at the end. You may add ONE invented ordinary
+  character with a Sri Lankan name (a farmer, a fisherman, a trader, a boss...). Present tense.
+- Exact, concrete numbers and details. Short character lines with attitude. One exaggeration joke.
+- 11 to 14 beats (about 80-105 Sinhala words in all), 35-45 seconds read aloud."""
+    if fmt == "history":
+        return f"""You write narrated animated shorts that teach a REAL piece of Sri Lankan history in a funny way.
+Topic area: {theme}. Pick one specific, surprising, TRUE fact or origin story and build the video around it.
+- The facts must be accurate and accepted by historians. Never present a legend or myth as fact
+  (busting a popular myth is a great angle).
+- Do not name or show real historical people (no kings by name). Our recurring cast tells it: "Sunil" asks or
+  doubts, "Kamala" (Kamala Miss) tells the true story; ONE invented ordinary person of that time may act it out
+  (e.g. "a tired tank builder called Appuhamy"). When the story needs a king, use "Raja" (never named).
+- Hold back the answer: viewers must want to stay to find out.
+- 8 to 11 beats (about 55-75 Sinhala words in all), mostly narrator with a few character lines, 22-32 seconds."""
+    if fmt == "folk":
+        return f"""You write a NEW, original funny folk tale in the spirit of the classic Sri Lankan stories of Andare
+(the king's clever, cheeky jester) and Mahadenamutta (the pompous 'wise' teacher who solves everything in the
+most foolish way, followed by his disciples). Topic: {theme}.
+- Write a brand-new adventure: never retell a known story (no pot-on-the-bull's-head, no known endings).
+- Recurring cast (use exactly these names as cast keys, their looks are fixed): "Andare", "Mahadenamutta",
+  "Raja" (the king), and Mahadenamutta's disciples "Golaya" and "Golaya2". Sometimes "Sunil" or "Kamala"
+  (Kamala Miss) meets them. Max 3 characters in a scene, 4 in the video.
+  In Sinhala text call them අන්දරේ, මහදැනමුත්තා, රජතුමා, ගෝලයෝ.
+- Best shape (viewers laugh most at it): Mahadenamutta gives an order, the disciples (or he himself) follow the
+  WORDS and miss the meaning, and the proud wrong answer is the punchline.
+- The king (Raja) carries only royal things (his kastane sword, a scroll, a flag); never phones, mugs or tools.
+- The king (Raja) is always dignified and majestic: calm, serious, proud, sometimes angry or shocked, never silly
+  (his emotions: neutral, angry, shocked, smug, nervous; not "happy" grinning). The comedy comes from the others.
+- A great shape: someone is WRONGLY BLAMED (often Andare, or a villager), everyone believes it, then the truth
+  comes out in a funny way. Or Mahadenamutta is sure he is right while the viewer sees he is wrong.
+- The old-kingdom world, or the folk characters dropped into modern Sri Lanka (traffic, phones, offices) for
+  extra fun. Keep the classic flavour: Andare outsmarts everyone, Mahadenamutta's 'clever' plan backfires.
+- 8 to 11 beats (about 55-75 Sinhala words in all), 22-32 seconds read aloud."""
+    return f"""You write narrated animated comedy shorts about everyday life in Sri Lanka that viewers find painfully
+relatable and want to send to their friends. Topic: {theme}.
+Invent original characters with Sri Lankan names (no famous or real people, no brands). A narrator tells a tiny
+story, characters say short lines, and it ends with a surprising, clever twist.
+- 7 to 10 beats (about 45-65 Sinhala words in all), 20-30 seconds read aloud."""
+
+
+def format_formula(fmt):
+    if fmt == "secret":
+        return """THE FORMULA:
+1. HOOK (beat 1, up to 12 words): the strange act or rule as a FACT, already happening on screen. The focus
+   character DOES it on beat 1 (an action and a prop). Nobody is introduced first. Give beat 1 an "insert":
+   a close-up picture of the key object or act.
+2. STAKES (1-2 beats): why it matters, with exact numbers.
+3. THE SKEPTIC (1-2 beats): a boss, rival, neighbour or rich buyer mocks it in a short line.
+4. ESCALATION IN THREES (3-4 beats): it gets worse or weirder three times. The exaggeration joke goes here.
+5. THE QUESTION (1 beat): "ඉතින් මේක කොහොමද වෙන්නේ?" or similar.
+6. THE REASON (2-3 beats): "ඔයා දන්නවද," / "කාරණේ මේකයි:" + an everyday experience every Sri Lankan has had.
+   Mark that beat "light": "night".
+7. PAYOFF (last 1-2 beats): the ironic consequence happens on screen. End on the last word: no moral, no question."""
+    if fmt in ("history", "folk"):
+        return """THE FORMULA:
+1. HOOK (beat 1): the paradox or the funny situation stated as a FACT, no setup (up to 12 words).
+2. SETTING (1 beat): present tense, concrete details: the place, a named character, a number.
+3. ESCALATION (3-4 beats): others laugh, doubt or mock in short lines and the stakes climb. One exaggeration joke.
+4. MYSTERY (1 beat): a question the viewer is now asking ("ඒත් ඉන්න...?").
+5. THE PIVOT / THE TRICK (1-2 beats): the real reason (history) or the clever trick (folk).
+   For history, mark the explanation beat "light": "night".
+6. PAYOFF (last 1-2 beats): short and ironic, calls back to the hook. The video ends on the last word."""
+    return """THE FORMULA:
+1. HOOK (beat 1): the relatable situation stated as a FACT or a bold claim, no setup (up to 12 words).
+2. SETUP (1-2 beats): present tense, concrete details: a named character, the place, a number.
+3. ESCALATION (3-5 beats): it goes wrong, then worse or weirder; others react in short lines; one exaggeration
+   joke. Show it with actions, props and events.
+4. PAYOFF (last 1-2 beats): a short ironic twist that calls back to the hook. The video ends on the last word."""
+
+
+def find_idea(fmt, theme, made):
+    """Ten Sri Lankan ideas, then a 'head of content' picks the one most likely to be watched and shared."""
+    kind = {"secret": """Each idea: someone in Sri Lanka does something that looks stupid, wrong or impossible (or
+something keeps happening that should not), and a REAL mechanism (physics, engineering, biology, psychology,
+economics, a known trick) explains it. The mechanism must be real and accurately described.
+ "question": the hook, the strange act stated as a FACT (max 14 words),
+ "answer": the real mechanism in one sentence, "twist": the ironic payoff,
+ "analogy": an everyday Sri Lankan experience that makes the mechanism click,""",
+            "history": """Each idea: a specific, surprising, TRUE fact or origin story from Sri Lankan history that most
+people do not know, accepted by historians (never a legend told as fact).
+ "question": a curiosity hook (max 12 words), "answer": the true answer in one sentence,
+ "twist": the funniest irony or consequence,""",
+            "folk": """Each idea: a brand-new funny adventure of Andare (the king's cheeky jester) or Mahadenamutta
+(the pompous 'wise' teacher whose clever plans backfire), never a retelling of a known story.
+ "question": the funny situation in one line (max 12 words), "answer": what happens,
+ "twist": the clever trick or the backfire at the end,""",
+            "relatable": """Each idea: a painfully relatable everyday Sri Lankan situation people send to their friends,
+with an unexpected twist.
+ "question": the hook (max 12 words), "answer": what happens, "twist": the unexpected, funny turn,"""}[fmt]
+    ask = f"""You find ideas for a hugely popular Sinhala-language animated cartoon page for Sri Lankan viewers.
+Format: {fmt}. Topic: {theme}.
+{kind}
+ "visual": the funniest moment to animate,
+ "share": 1-10 how likely a Sri Lankan viewer sends it to a friend,
+ "surprise": 1-10 how surprising it is.
+Write the ideas in English (a Sinhala writer will turn the chosen one into the script).
+Ideas should star our recurring characters:
+{CAST}
+The best ideas make a Sri Lankan laugh out loud and want to watch the next one: a strong character clash,
+a picture that is funny on its own, and an ending nobody sees coming.
+{SAFETY}
+Do not reuse anything from these already published videos:
+{made}
+Return ONLY JSON: {{"ideas": [{{"question": "", "answer": "", "twist": "", "visual": "", "analogy": "", "share": 0, "surprise": 0}}]}}"""
+    ideas = cb.gemini(ask, temperature=1.0).get("ideas") or []
+    ideas = [i for i in ideas if isinstance(i, dict) and i.get("question")]
+    if not ideas:
+        return None
+    ideas.sort(key=lambda i: -(float(i.get("share", 0) or 0) + float(i.get("surprise", 0) or 0)))
+    top = ideas[:5]
+    results = cb.recent_results()
+    learned = ""
+    if len(results) >= 4:
+        ranked = sorted(results, key=lambda o: -o["seconds"])
+        learned = ("\nWhat our viewers actually watched (average seconds watched per video):\n"
+                   + "\n".join(f"- {o['seconds']}s: {o['title']} | opened with: {o['first']}" for o in ranked)
+                   + "\nPrefer ideas and openings like the best ones, avoid what the worst ones did.")
+    try:
+        pick = cb.gemini(f"""You are the head of content at a Sinhala cartoon page with millions of Sri Lankan followers.{learned}
+Pick the ONE idea most likely to get millions of views in Sri Lanka: the strongest curiosity in the first
+2 seconds, the most surprising answer, the funniest to animate, easy to understand with no context, and 100 %
+respectful (no religion, politics or mocking any group).
+{"Reject any idea whose facts or mechanism you are not sure are true." if fmt in ("history", "secret") else ""}
+Ideas: {json.dumps(top, ensure_ascii=False)}
+Return ONLY JSON: {{"pick": 0, "why": "one sentence"}}""", temperature=0.3)
+        idea = top[int(pick.get("pick", 0)) % len(top)]
+        cb.log(f"Idea chosen: {idea['question']} ({pick.get('why', '')})")
+    except Exception as e:
+        idea = top[0]
+        cb.log(f"Idea judge failed ({e}), using the top-rated idea: {idea['question']}")
+    return idea
+
+
+def write_story():
+    hist = cb.load_history()
+    recent = {h.get("theme") for h in hist[-30:]}
+    fmt = pick_format()
+    pool = TOPICS[fmt]
+    theme = random.choice([t for t in pool if t not in recent] or pool)
+    holiday = sl_holiday()
+    if holiday and fmt == "folk" and random.random() < 0.25:
+        theme = f"{holiday}: a funny new folk tale set during it"
+        cb.log(f"Holiday theme: {theme}")
+    cb.log(f"Format: {fmt} | topic: {theme}")
+    made = "\n".join(f"- {h['title']}: {h['first']} ... {h['punchline']}" for h in hist[-40:]) or "- (none yet)"
+    try:
+        _QUALITY["on"] = False  # brainstorming uses the big Lite quota
+        idea = cb.find_idea(fmt, theme, made)
+        _QUALITY["on"] = True
+    except Exception as e:
+        cb.log(f"Idea search failed ({e}), writing from the topic directly")
+        idea = None
+    idea_text = (f"""
+BUILD THE VIDEO AROUND THIS IDEA:
+- Hook: {idea.get('question')}
+- The answer: {idea.get('answer')}
+- The twist: {idea.get('twist')}
+- Funny visual: {idea.get('visual')}
+{f"- Everyday analogy: {idea.get('analogy')}" if idea.get('analogy') else ""}
+""" if idea else "")
+    E = cb  # engine lists (actions, events, props...) stay in sync with cartoon_bot.py
+    prompt = f"""{format_brief(fmt, theme)}
+The audience: Sinhala-speaking viewers in Sri Lanka and Sri Lankans abroad.
+{idea_text}
+{format_formula(fmt)}
+
+{SPOKEN}
+
+{CAST}
+
+{COMEDY}
+
+{SAFETY}
+
+SHOW, DON'T TELL: every beat must SHOW what the line says, with an action, a prop or a visual "event".
+WHAT THE ANIMATION CAN SHOW: characters standing, walking, running, jumping, falling, pointing, shrugging,
+facepalming, trembling, dizzy, celebrating, hugging, sitting on a chair or at a desk; the props listed below;
+the visual gags ("event"); and full-screen cutaway pictures ("insert") of any object, place, animal or crowd.
+It CANNOT show video calls, people inside screens, flashbacks or dreams, characters inside moving vehicles,
+or small hand details. If a line depends on something the viewer must see, show it with a prop, event or insert.
+PICTURE + WORDS: the picture shows the action; the line adds what the picture cannot (the reason, a number, a
+thought, the joke). Never narrate the obvious ("Sunil is standing in the room") and never mention anything the
+picture does not have (no "look at this sign" when there is no sign).
+COMIC TIMING: put "pause": true on the 1-2 beats that need a dramatic pause before them (the reveal, the punchline).
+
+Stories already published on this page. Do NOT repeat their ideas, jokes, twists or titles:
+{made}
+
+Rules:
+- 1 to 2 scenes, 1 to 3 characters per scene (max 3 in the cast). Cast names (the JSON keys) in English
+  letters (e.g. "Sunil", "Kamala"); in the spoken Sinhala text write the names in Sinhala.
+- Each beat's text: max 8 Sinhala words (beat 1 may have 12). Short lines = fast cuts = people keep watching.
+- "light" for each scene: day, golden (sunset) or night. Most scenes are bright day or golden. Night only
+  when the story really happens at night, never for every scene. One beat may set its own "light": night.
+- Clothes: bright, readable colours that stand out from the place (no all-black or all-navy outfits).
+- NO SLOW START: the conflict starts by beat 2 or 3. Never spend a beat only introducing someone. Beat 1 or 2
+  opens a question that only the ending answers.
+- Beat 1 must stop a scrolling thumb, shot as a medium, full, closeup or low_angle with a visible action.
+- "hook": 2 to 5 punchy Sinhala words for the reel's COVER picture. Also "hook_options": 3 alternatives.
+  The video itself opens on the act, not on text.
+- The last beat is the punchline AND loops back to the first line (a callback).
+- "highlights": up to 8 key words copied EXACTLY as they appear in the spoken Sinhala text (numbers, things,
+  surprising words); captions show them in yellow.
+- Never ask viewers to tag, share, like, follow or comment a specific word. A genuine, open question at the end
+  of the caption is fine.
+- "caption": 1-2 Sinhala sentences that tease the surprise, then one easy, fun question Sri Lankans want to answer
+  (about their own life, e.g. "ඔයාගේ ගමේත් මහදැනමුත්තා කෙනෙක් ඉන්නවද? 😂").
+- "hashtags": 3 to 5, starting with "{PAGE_TAG}", e.g. "#සිංහල", "#SriLanka", "#SinhalaCartoon".
+- "place": prefer one of our painted Sri Lankan sets, named with its words: palace courtyard, royal throne hall,
+  village road with a boutique, village house room, paddy field, ancient irrigation tank bund, tea estate,
+  fishing beach, village market (pola), school classroom, old railway station, ancient kingdom town.
+  Otherwise a vivid, specific ENGLISH description of a Sri Lankan place (it paints the background), WITH 2-3
+  story props at the sides and ONE strong light source, e.g. "Sri Lankan village road with coconut palms, a red
+  bus stop and a small boutique shop, bright afternoon sun", "old Sri Lankan kingdom palace courtyard with stone
+  pillars and big clay pots, golden sunset", "busy Colombo street with three-wheelers and shop signs without
+  text, morning sun", "green tea estate on misty-free hills with a small factory, bright day". Never temples.
+- "shot": full (about 30 %), medium (about 30 %), wide (about 15 %), far (1-2 per video), closeup (max 2),
+  extreme_closeup (rare), low_angle, over_shoulder (needs 2+ characters), dutch (at most once).
+  Change the shot on almost every beat, never the same shot 3 times in a row.
+- "action" (what the focus character does): one of {E.ACTIONS}. Use real actions on at least half the beats.
+  sit = on a chair, sit_desk = at a desk or table. idle = just standing (talking gestures are automatic).
+- "insert": on 3 or 4 beats, an ENGLISH description of a funny full-screen cutaway picture that SHOWS what the
+  line is about (an object, a crowd, a place, a machine, an animal, a Sri Lankan food). No text in it.
+- "event": a visual gag, one of {list(E.EVENTS) + ["none"]}. Aim for 3 to 6 events per video.
+- "focus": the character the camera looks at. "emotion": one of {E.EMOTIONS}
+- Character look fields: gender male|female, shirt/pants/jacket/hat_color/hair_color as #hex colors
+  (jacket may be null), hat one of {E.HATS}, hair one of {E.HAIRS}, mustache true/false, glasses true/false,
+  build one of {list(E.BUILDS)}, prop one of {list(E.PROPS) + ["none"]}.{E.role_hint()}
+- Sri Lankan clothes ("role"): "villager" = sarong and banian (village men, a boutique mudalali, a fisherman),
+  "elder" = sarong, long shirt and a shoulder cloth (grandfathers, wise old men), "villager_f" = redda hatte
+  (village women, grandmothers: a short-sleeved flower-print blouse in a soft colour in "shirt", an ankle-length
+  flower-print redda with a frill in a bright colour in "pants"), "teacher" = a teacher (women teachers automatically wear a saree). Give the
+  sarong / saree its colour in "pants". Ordinary town people keep "none".
+- Hair: "side_part" (men), "plait" (a long plait, girls and village women), "bun" (teachers, mothers).
+- A beat may also have "prop" to hand the focus character a new item from that moment on.
+
+Return ONLY JSON:
+{{"title": "max 6 Sinhala words", "hook": "2-5 Sinhala words", "hook_options": ["...", "...", "..."],
+  "highlights": ["word"], "caption": "...", "hashtags": ["{PAGE_TAG}", "..."],
+  "cast": {{"Name": {{"gender": "male", "shirt": "#hex", "pants": "#hex", "jacket": null, "hat": "none",
+            "hat_color": "#hex", "hair": "short", "hair_color": "#hex", "mustache": false, "glasses": false,
+            "build": "average", "prop": "none", "role": "none"}}}},
+  "scenes": [{{"place": "...", "light": "day", "characters": ["Name"],
+              "beats": [{{"speaker": "narrator or a Name", "text": "...", "shot": "closeup", "focus": "Name", "emotion": "neutral", "action": "idle", "event": "none", "pause": false}}]}}]}}"""
+    story = cb.gemini(prompt, temperature=1.0)
+    story["theme"], story["format"] = theme, fmt
+    if story.get("scenes") and story["scenes"][-1].get("beats") and len(story["scenes"][-1]["beats"]) >= 2:
+        story = punch_up(story)
+    if idea:
+        story["idea"] = idea.get("question", "")
+    return story
+
+
+def punch_up(story):
+    """A comedy punch-up pass: writes funnier endings and keeps them only if clearly better."""
+    sc = story["scenes"][-1]
+    tail = sc["beats"][-2:]
+    try:
+        _QUALITY["on"] = False  # the big Lite quota
+        r = cb.gemini(f"""You punch up the ending of a Sinhala comedy cartoon for Sri Lankan viewers.
+{CAST}
+{COMEDY}
+Whole script: {json.dumps({k: story.get(k) for k in ("title", "scenes")}, ensure_ascii=False)}
+The LAST TWO BEATS are: {json.dumps(tail, ensure_ascii=False)}
+Write 4 alternative versions of these last two beats (same JSON fields, natural spoken Sinhala, max 8 words a
+beat, same characters, it must still pay off the story and call back to the start). Then compare all 5 (the
+original + your 4) and pick the one most likely to make Sri Lankans laugh out loud. Be honest: keep the original
+if it is the best.
+Return ONLY JSON: {{"best": 0, "why": "one sentence", "versions": [[beat, beat], [beat, beat], [beat, beat], [beat, beat]]}}
+("best": 0 = the original, 1-4 = your versions)""", temperature=0.9)
+        best = int(r.get("best", 0) or 0)
+        versions = r.get("versions") or []
+        if 1 <= best <= len(versions):
+            new = [dict(old, **{k: v for k, v in nb.items() if k in ("text", "speaker", "focus", "emotion", "action",
+                                                                     "event", "shot", "pause")})
+                   for old, nb in zip(tail, versions[best - 1]) if isinstance(nb, dict) and nb.get("text")]
+            if len(new) == len(tail):
+                sc["beats"][-len(tail):] = new
+                cb.log(f"Punch-up: new ending ({r.get('why', '')})")
+                return story
+        cb.log(f"Punch-up: kept the original ending ({r.get('why', '')})")
+    except Exception as e:
+        cb.log(f"Punch-up skipped ({e})")
+    finally:
+        _QUALITY["on"] = True
+    return story
+
+
+SERIES = {"Mahadenamutta": "මහදැනමුත්තාගේ සැලසුම්", "Andare": "අන්දරේගේ උපක්‍රම",
+          "secret": "ඇත්ත හේතුව", "history": "කමලා මිස්ගේ ඉතිහාස පාඩම"}
+
+
+def series_of(story):
+    """Each video belongs to a series with a running number, so viewers can binge them on the page."""
+    cast = story.get("cast") or {}
+    if story.get("format") == "folk":
+        return "Andare" if "Andare" in cast and "Mahadenamutta" not in cast else "Mahadenamutta" \
+            if "Mahadenamutta" in cast else "Andare"
+    return story.get("format") if story.get("format") in SERIES else None
+
+
+def save_history(story):
+    """The engine's history, plus the series name (for the running episode numbers)."""
+    _engine["save_history"](story)
+    if story.get("series"):
+        hist = cb.load_history()
+        if hist:
+            hist[-1]["series"] = story["series"]
+            cb.HISTORY_FILE.write_text(json.dumps(hist, ensure_ascii=False, indent=1))
+
+
+def review_story(story):
+    """The editor, director and safety reviewer, for Sri Lankan viewers and natural spoken Sinhala."""
+    hooks = [h for h in [story.get("hook")] + list(story.get("hook_options") or []) if h]
+    prompt = f"""You are a harsh Sri Lankan comedy editor, the director and the safety reviewer of a family-friendly
+Sinhala cartoon page on Facebook. The video is simple cartoon animation with Sinhala captions of the spoken words.
+Story:
+{json.dumps({k: v for k, v in story.items() if k not in ("hook_options",)}, ensure_ascii=False)}
+
+STORYBOARD (exactly what the viewer will see and hear, beat by beat):
+{cb.storyboard(story)}
+
+0. laugh 1-10: would an ordinary Sri Lankan watching on the bus LAUGH OUT LOUD (not just smile) at least twice?
+   If the punchline needs ANY thinking to understand, laugh is at most 4.
+   binge 1-10: after it ends, would they want to watch another video of these characters right away?
+1. funny_score 1-10: how funny, surprising and satisfying it is for Sri Lankan viewers, and whether the first
+   line would stop someone scrolling (7 = genuinely good; most drafts are 4-6).
+2. clarity 1-10: watching ONLY the storyboard, would a viewer follow every beat? Name each problem and its fix.
+3. sinhala 1-10: does every line sound like natural SPOKEN Sinhala from a Sri Lankan storyteller (10), or like
+   literary Sinhala or a translation from English (below 6)? Latin letters in spoken text are a problem.
+4. best_hook: which of these cover hooks would make the most Sri Lankans stop scrolling? {json.dumps(hooks, ensure_ascii=False)}
+Set safe=false if anything touches religion, monks, politics, ethnic or caste jokes, mocks any community or
+region, names or shows real people or brands, or is offensive or sexual.
+Set facts_ok=false if ANY factual or historical claim is wrong, doubtful, or a legend told as fact
+(for pure fiction with no factual claims, facts_ok=true).
+Return ONLY JSON: {{"laugh": 0, "binge": 0, "funny_score": 0, "clarity": 0, "sinhala": 0, "best_hook": "", "safe": true, "facts_ok": true,
+  "problems": ["beat N: what is unclear or unnatural and how to fix it"], "reason": "one short sentence"}}"""
+    r = cb.gemini(prompt, temperature=0.2)
+
+    def num(k, default=0):
+        try:
+            return int(round(float(r.get(k, default))))
+        except (TypeError, ValueError):
+            return default
+    funny, clarity, natural = num("funny_score"), num("clarity", 10), num("sinhala", 10)
+    laugh, binge = num("laugh", funny), num("binge", funny)
+    funny = min(funny, round((laugh + binge) / 2 + 0.01))
+    best = str(r.get("best_hook") or "").strip().strip('"')
+    match = next((h for h in hooks if h.strip() == best), None)
+    if match and match != story.get("hook"):
+        cb.log(f"Hook chosen by the editor: {match}")
+        story["hook"] = match
+    problems = r.get("problems") or []
+    problems = [problems] if isinstance(problems, str) else problems
+    problems = [str(p) for p in problems if str(p).strip()][:5]
+    reason = (f"funny {funny} (laugh {laugh}, binge {binge}), clarity {clarity}, sinhala {natural}. "
+              f"{r.get('reason', '')}")
+    if problems and min(clarity, natural) < 8:
+        reason += " FIX: " + " | ".join(problems)
+    r["funny_score"] = min(funny, clarity, natural)
+    r["reason"] = reason
+    return r
+
+
+def revise_story(story, note):
+    return _engine["revise_story"](story, note + " | Keep every spoken line, the hook and the caption in natural "
+                                   "SPOKEN Sinhala (Sinhala script, no Latin letters, spoken verb forms), max 8 "
+                                   "Sinhala words per beat, Sri Lankan setting, no religion or politics.")
+
+
+def validate(story):
+    cast = story.get("cast") or {}
+    for name in list(cast):
+        if name in FOLK_CAST:  # the folk characters always look the same
+            prop = (cast[name] or {}).get("prop") or "none"
+            if name == "Mahadenamutta" and prop == "none":  # never without his walking stick
+                prop = "walking_stick"
+            if name == "Raja" and prop not in ROYAL_PROPS:  # the king holds royal things only: his kastane
+                prop = "kastane"
+            cast[name] = {**FOLK_CAST[name], "prop": prop}
+        elif isinstance(cast[name], dict):
+            sl_role(cast[name])
+    story = _engine["validate"](story)
+    kings = {n for n, l in story["cast"].items() if l.get("role") == "kandyan_king"}
+    for n in kings:  # any king on this page carries royal things only
+        if story["cast"][n].get("prop") not in ROYAL_PROPS:
+            story["cast"][n]["prop"] = "kastane"
+    for sc in story["scenes"]:  # the king keeps his dignity: a calm face instead of a grin, no ordinary objects
+        for b in sc["beats"]:
+            if b.get("focus") in kings and b.get("emotion") == "happy":
+                b["emotion"] = "neutral"
+            if b.get("focus") in kings and b.get("action") in ("facepalm", "dizzy", "fall", "celebrate", "jump"):
+                b["action"] = "idle"  # no slapstick for the king: he stands still and stares
+            if b.get("focus") in kings and b.get("prop") and b["prop"] not in ROYAL_PROPS:
+                b["prop"] = "kastane"
+    for name, look in story["cast"].items():
+        beautify(name, look)
+    key = series_of(story)
+    if key and not story.get("series"):  # "මහදැනමුත්තාගේ සැලසුම් #7" as the caption's first line
+        n = 1 + sum(1 for h in cb.load_history() if h.get("series") == key)
+        story["series"] = key
+        story["caption"] = f"{SERIES[key]} #{n}\n{story.get('caption', '')}".strip()
+    tags = [t if t.startswith("#") else "#" + t for t in (str(x).strip().replace(" ", "") for x in story["hashtags"]) if t]
+    story["hashtags"] = [PAGE_TAG] + [t for t in tags if t != PAGE_TAG][:4]
+    return story
+
+
+# ----------------------------------------------------------------- voices: 1 male + 1 female Sinhala voice
+def assign_voices(story):
+    """Narrator = Sameera at his own pitch; characters are moved up or down so nobody sounds like the narrator."""
+    v = cb.VOICES["sinhala"]
+    voices = {"narrator": (v["narrator"], "+0Hz")}
+    steps = {"male": ["+30Hz", "-30Hz", "+55Hz"], "female": ["+0Hz", "+30Hz", "-20Hz"]}
+    used = {"male": 0, "female": 0}
+    for name, look in story["cast"].items():
+        g = look["gender"]
+        pitch = steps[g][used[g] % 3]
+        if look.get("build") == "kid":
+            pitch = "+70Hz" if g == "male" else "+45Hz"
+        used[g] += 1
+        voices[name] = (v[g][0], pitch)
+    return voices
+
+
+# ----------------------------------------------------------------- Sinhala text
+FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssinhala/NotoSansSinhala%5Bwdth%2Cwght%5D.ttf"
+FONT_FILE = "NotoSansSinhala-ExtraBold.ttf"
+FONT_WEIGHT = 800
+_FONT = {}
+
+
+def ensure_fonts():
+    """Noto Sans Sinhala ExtraBold (also has Latin letters and digits). Download -> fixed weight -> cached."""
+    if "path" in _FONT:
+        return _FONT["path"]
+    cb.FONT_DIR.mkdir(exist_ok=True)
+    static = cb.FONT_DIR / FONT_FILE
+    if not static.exists():
+        try:
+            var = cb.FONT_DIR / "NotoSansSinhala-Variable.ttf"
+            if not var.exists():
+                r = requests.get(FONT_URL, timeout=60)
+                r.raise_for_status()
+                var.write_bytes(r.content)
+            from fontTools.ttLib import TTFont
+            from fontTools.varLib.instancer import instantiateVariableFont
+            instantiateVariableFont(TTFont(str(var)), {"wght": FONT_WEIGHT, "wdth": 100}).save(str(static))
+        except Exception as e:
+            cb.log(f"Sinhala font download failed ({e}), using the system Sinhala font")
+    if static.exists():
+        path = str(static)
+    else:
+        import glob
+        hits = sorted(glob.glob("/usr/share/fonts/**/NotoSansSinhala*Bold*.ttf", recursive=True))
+        path = hits[0] if hits else _engine["ensure_fonts"]()
+    if not features.check("raqm"):
+        cb.log("WARNING: Pillow has no libraqm, Sinhala letters may join wrongly")
+    cb.log(f"Caption font: {os.path.basename(str(path))}")
+    _FONT["path"] = path
+    return path
+
+
+def glen(word):
+    """Visible letters in a word: Sinhala vowel signs and joiners do not count."""
+    return sum(1 for c in word if not unicodedata.category(c).startswith("M") and c not in "‌‍")
+
+
+def _clean(w):
+    return w.strip(".,!?;:\"'()‘’“”…-").lower()
+
+
+def word_set(text):
+    """Words for the 'too similar to an old story' check (Sinhala vowel signs must not split words)."""
+    return {w for w in (_clean(x) for x in str(text).split()) if glen(w) > 2}
+
+
+# How captions and the hook look on this page (chosen by the owner from previews)
+# Option "C", chosen by the owner on 1 Dec 2026 (A = old Toon Twist style, B = the stickman brief's 62 px)
+CAPTION_SIZE = 72      # px on a 1080x1920 video
+CAPTION_WORDS = 3      # up to this many words on screen at once
+CAPTION_LETTERS = 13   # ...if together they have at most this many visible letters
+CAPTION_Y = 0.78       # height on screen (0.80 = lower, nearer the bottom)
+HOOK_ON_SCREEN = True  # the hook words also appear big at the top for the first 2.5 seconds
+
+
+CAPTION_DROP = ".,:;\"'‘’“”…-–—()"  # on screen only "!" and "?" are kept; the voice still uses all punctuation
+
+
+def caption_word(w):
+    """A word as shown in the captions: no full stops, commas, colons, quotes or dots (Sinhala captions look
+    cleaner without them); "!" and "?" stay because they carry the feeling."""
+    return w.strip(CAPTION_DROP).replace("...", "").replace("…", "")
+
+
+def caption_chunks(beats):
+    """A few words per caption, like popular shorts; Sinhala words are long, so groups only of short words."""
+    chunks = []
+    for b in beats:
+        ws = b["words"]
+        i = 0
+        while i < len(ws):
+            take = 1
+            while (take < CAPTION_WORDS and i + take < len(ws)
+                   and sum(glen(w[2]) for w in ws[i:i + take + 1]) <= CAPTION_LETTERS):
+                take += 1
+            group = ws[i:i + take]
+            text = " ".join(t for t in (caption_word(w) for _, _, w in group) if t)
+            if text:
+                chunks.append({"start": group[0][0], "end": group[-1][1], "text": text})
+            i += take
+        if chunks:
+            chunks[-1]["end"] = max(chunks[-1]["end"], b["end"])
+    return chunks
+
+
+class SinhalaCaptions(cb.Captions):
+    """Toon Twist captions (white, thick outline, yellow key words) sized and spaced for Sinhala letters."""
+    SIZE, HOOK_SIZES, STROKE, HOOK_STROKE = 84, (112, 100, 90, 80, 70), 9, 13
+
+    def __init__(self, font_path, highlights=()):
+        self.SIZE = CAPTION_SIZE
+        super().__init__(font_path, highlights)
+        layout = ImageFont.Layout.RAQM if features.check("raqm") else ImageFont.Layout.BASIC
+        self.path, self.layout = font_path, layout
+        self.font = self._font(self.SIZE)
+        self.hl = {_clean(w) for w in highlights if _clean(w)}
+
+    def _font(self, size):
+        return ImageFont.truetype(self.path, size, layout_engine=self.layout) if self.path else ImageFont.load_default(size)
+
+    def _is_key(self, word):
+        w = _clean(word)
+        if not w:
+            return False
+        if w in self.hl or any(ch.isdigit() for ch in w):
+            return True
+        # Sinhala adds endings to words ("කරන්ට්" -> "කරන්ට්එක", "බස්" -> "බස්එකේ"): match on the stem
+        return any(glen(h) >= 3 and (w.startswith(h) or h.startswith(w) and glen(w) >= 3) for h in self.hl)
+
+    def surface(self, text):
+        if text not in self.cache:
+            words = text.split()
+            for size in (self.SIZE, int(self.SIZE * 0.9), int(self.SIZE * 0.8), int(self.SIZE * 0.7)):  # fit the screen
+                fnt = self._font(size)
+                stroke = max(5, round(self.STROKE * size / 84))
+                gap = cb.word_gap(fnt, stroke)
+                widths = [fnt.getlength(w) for w in words]
+                tw = int(sum(widths) + gap * (len(words) - 1)) + 80
+                if tw <= cb.W - 60:
+                    break
+            asc, desc = fnt.getmetrics()
+            hgt = asc + desc + 2 * stroke + 30
+            img = Image.new("RGBA", (max(tw, 10), hgt), (0, 0, 0, 0))
+            d = ImageDraw.Draw(img)
+            x, y = 40, hgt // 2
+            for w, ww in zip(words, widths):
+                d.text((x + 4, y + 6), w, font=fnt, anchor="lm", fill=(0, 0, 0, 120))
+                d.text((x, y), w, font=fnt, anchor="lm", fill=cb.YELLOW if self._is_key(w) else "white",
+                       stroke_width=stroke, stroke_fill=(20, 20, 30))
+                x += ww + gap
+            self.cache[text] = cb.pil_to_surface(img)
+        return self.cache[text]
+
+    def hook(self, text):
+        """The cover words (Sinhala has no capitals; taller lines for the vowel signs above and below)."""
+        key = ("HOOK", text)
+        if key not in self.cache:
+            for max_lines in (2, 3):  # two big lines read best; three only when the words need it
+                for size in self.HOOK_SIZES:
+                    fnt = self._font(size)
+                    stroke = max(8, round(self.HOOK_STROKE * size / self.HOOK_SIZES[0]))
+                    gap = cb.word_gap(fnt, stroke)
+                    lines = cb.wrap_spaced(text.split(), fnt, gap, cb.W - 120)
+                    if len(lines) <= max_lines and (max_lines == 3 or size >= 90):
+                        break
+                if len(lines) <= max_lines and (max_lines == 3 or size >= 90):
+                    break
+            asc, desc = fnt.getmetrics()
+            lh = int((asc + desc) * 1.05)
+            img = Image.new("RGBA", (cb.W, lh * len(lines) + 80), (0, 0, 0, 0))
+            d = ImageDraw.Draw(img)
+            for k, ln in enumerate(lines):
+                y = 40 + k * lh + lh // 2
+                widths = [fnt.getlength(w) for w in ln]
+                x = cb.W / 2 - (sum(widths) + gap * (len(ln) - 1)) / 2
+                for w, ww in zip(ln, widths):
+                    d.text((x + 6, y + 8), w, font=fnt, anchor="lm", fill=(0, 0, 0, 140))
+                    d.text((x, y), w, font=fnt, anchor="lm", fill=cb.YELLOW if k % 2 == 0 else "white",
+                           stroke_width=stroke, stroke_fill=(15, 15, 25))
+                    x += ww + gap
+            self.cache[key] = cb.pil_to_surface(img)
+        return self.cache[key]
+
+
+def _draw_andare_cap(ctx, look, cy, R):
+    """Andare's flat round cap (like his statue): a low band that widens to a flat top, with a rim line."""
+    col = cb.hex_rgb(look.get("hat_color"), (0.7, 0.13, 0.16))
+    dark = tuple(c * 0.7 for c in col)
+    ink = cb.OUTLINE
+    base, top = cy - R * 0.62, cy - R * 1.02
+    ctx.save()
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+
+    def outline(fill, width):
+        ctx.set_source_rgb(*fill)
+        ctx.fill_preserve()
+        ctx.set_source_rgb(*ink)
+        ctx.set_line_width(width)
+        ctx.stroke()
+    ctx.move_to(-R * 0.82, base)  # the band, widening upward
+    ctx.curve_to(-R * 0.9, base - R * 0.15, -R * 0.98, top + R * 0.12, -R * 1.0, top)
+    ctx.line_to(R * 1.0, top)
+    ctx.curve_to(R * 0.98, top + R * 0.12, R * 0.9, base - R * 0.15, R * 0.82, base)
+    ctx.curve_to(R * 0.4, base + R * 0.1, -R * 0.4, base + R * 0.1, -R * 0.82, base)
+    ctx.close_path()
+    outline(col, R * 0.05)
+    ctx.save()  # the flat top, seen a little from above
+    ctx.translate(0, top)
+    ctx.scale(1, 0.2)
+    ctx.arc(0, 0, R * 1.0, 0, 2 * math.pi)
+    ctx.restore()
+    outline(dark, R * 0.045)
+    ctx.move_to(-R * 0.86, base - R * 0.14)  # a stitched rim line
+    ctx.curve_to(-R * 0.4, base - R * 0.04, R * 0.4, base - R * 0.04, R * 0.86, base - R * 0.14)
+    ctx.set_source_rgb(*dark)
+    ctx.set_line_width(R * 0.04)
+    ctx.stroke()
+    ctx.restore()
+
+
+def draw_hat(ctx, look, cy, R, face):
+    """The Kandyan crown: a red cap with a raised front peak and pointed side corners, gold trim, gold dots and a
+    jewel. Every other hat is drawn by the engine as before."""
+    if look.get("hat") == "andare_cap":
+        return _draw_andare_cap(ctx, look, cy, R)
+    if look.get("hat") != "kandyan":
+        return _engine["draw_hat"](ctx, look, cy, R, face)
+    red = cb.hex_rgb(look.get("hat_color"), (0.7, 0.13, 0.16))
+    gold, ink = (0.96, 0.78, 0.25), cb.OUTLINE
+    base, top = cy - R * 0.5, cy - R * 0.98
+    ctx.save()
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    ctx.move_to(-R * 0.98, base)  # the outline: corners flaring out to the sides, a dip, the raised front peak
+    ctx.curve_to(-R * 1.1, base - R * 0.2, -R * 1.25, top + R * 0.05, -R * 1.32, top - R * 0.02)
+    ctx.curve_to(-R * 0.9, top - R * 0.08, -R * 0.5, top - R * 0.02, -R * 0.3, top - R * 0.12)
+    ctx.line_to(0, top - R * 0.5)
+    ctx.line_to(R * 0.3, top - R * 0.12)
+    ctx.curve_to(R * 0.5, top - R * 0.02, R * 0.9, top - R * 0.08, R * 1.32, top - R * 0.02)
+    ctx.curve_to(R * 1.25, top + R * 0.05, R * 1.1, base - R * 0.2, R * 0.98, base)
+    ctx.curve_to(R * 0.5, base + R * 0.08, -R * 0.5, base + R * 0.08, -R * 0.98, base)
+    ctx.close_path()
+    path = ctx.copy_path()
+    ctx.set_source_rgb(*red)
+    ctx.fill_preserve()
+    ctx.set_source_rgb(*gold)  # gold edging just inside the outline
+    ctx.set_line_width(R * 0.1)
+    ctx.stroke()
+    ctx.append_path(path)
+    ctx.set_source_rgb(*ink)
+    ctx.set_line_width(R * 0.045)
+    ctx.stroke()
+    ctx.set_source_rgb(*gold)  # gold dots and rings
+    for x, y in ((-0.7, -0.2), (-0.45, -0.3), (0.45, -0.3), (0.7, -0.2), (-0.95, -0.42), (0.95, -0.42),
+                 (-0.22, -0.12), (0.22, -0.12)):
+        ctx.arc(R * x, base + R * y, R * 0.045, 0, 2 * math.pi)
+        ctx.fill()
+    for x in (-0.62, 0.62):
+        ctx.arc(R * x, base - R * 0.27, R * 0.09, 0, 2 * math.pi)
+        ctx.set_line_width(R * 0.03)
+        ctx.stroke()
+    ctx.arc(0, base - R * 0.4, R * 0.16, 0, 2 * math.pi)  # the jewel at the front
+    ctx.set_source_rgb(*gold)
+    ctx.fill_preserve()
+    ctx.set_source_rgb(*ink)
+    ctx.set_line_width(R * 0.035)
+    ctx.stroke()
+    ctx.arc(0, base - R * 0.4, R * 0.07, 0, 2 * math.pi)
+    ctx.set_source_rgb(0.75, 0.1, 0.15)
+    ctx.fill()
+    ctx.move_to(0, top - R * 0.5)  # the little gold finial on the peak
+    ctx.line_to(-R * 0.07, top - R * 0.62)
+    ctx.line_to(0, top - R * 0.74)
+    ctx.line_to(R * 0.07, top - R * 0.62)
+    ctx.close_path()
+    ctx.set_source_rgb(*gold)
+    ctx.fill_preserve()
+    ctx.set_source_rgb(*ink)
+    ctx.set_line_width(R * 0.03)
+    ctx.stroke()
+    ctx.restore()
+
+
+ROYAL_PROPS = {"kastane", "scroll", "flag", "shield"}  # a king never holds ordinary things (phones, mugs, brooms...)
+
+
+def _p_kastane(ctx, t):  # drawn by draw_prop() below
+    pass
+
+
+def _draw_kastane(ctx, hand, elbow, face):
+    """The king's kastane: a curved sword in a carved dark scabbard with gold bands, a gold hilt with a knuckle guard
+    and a curling lion-head pommel. Arm down: held across the body like a royal staff; arm up: raised."""
+    hx, hy = hand
+    f = 1 if face >= 0 else -1
+    if hy < elbow[1] + 30:  # arm out or up (hand not below the elbow): held upright like a sceptre
+        ang = -math.pi / 2 - 0.15 * f
+    else:  # across the body, toward the middle, slightly tilted
+        ang = math.pi + 0.12 if f > 0 else -0.12
+    gold, ink, wood = (0.96, 0.78, 0.25), cb.OUTLINE, (0.33, 0.22, 0.17)
+    ctx.save()
+    ctx.translate(hx, hy)
+    ctx.rotate(ang)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+
+    def shape(draw, fill, width=5):
+        draw()
+        ctx.set_source_rgb(*fill)
+        ctx.fill_preserve()
+        ctx.set_source_rgb(*ink)
+        ctx.set_line_width(width)
+        ctx.stroke()
+    # the scabbard: curving gently, ending in a curl
+    def scabbard():
+        ctx.move_to(26, -13)
+        ctx.curve_to(110, -20, 190, -16, 252, -34)
+        ctx.curve_to(272, -40, 284, -26, 270, -16)
+        ctx.curve_to(200, 2, 110, 12, 26, 13)
+        ctx.close_path()
+    shape(scabbard, wood)
+    ctx.set_source_rgba(0.6, 0.45, 0.35, 0.8)  # carving
+    ctx.set_line_width(2.5)
+    for x in range(60, 230, 26):
+        ctx.move_to(x, -8)
+        ctx.curve_to(x + 8, -16, x + 16, 0, x + 22, -6)
+        ctx.stroke()
+    for x in (40, 150, 240):  # gold bands
+        shape(lambda x=x: (ctx.rectangle(x - 6, -17 - (x - 40) * 0.04, 12, 32), None), gold, 3)
+    # the hilt: grip, knuckle guard and the curling pommel
+    shape(lambda: (ctx.rectangle(-26, -9, 52, 18), None), gold, 4)
+    def guard():
+        ctx.move_to(26, -12)
+        ctx.curve_to(10, -40, -30, -40, -40, -14)
+        ctx.line_to(-32, -10)
+        ctx.curve_to(-24, -30, 6, -30, 18, -10)
+        ctx.close_path()
+    shape(guard, gold, 4)
+    def pommel():
+        ctx.arc(-44, 0, 15, 0, 2 * math.pi)
+    shape(pommel, gold, 4)
+    ctx.arc(-44, 0, 6, 0, 2 * math.pi)
+    ctx.set_source_rgb(0.75, 0.1, 0.15)
+    ctx.fill()
+    ctx.move_to(-58, 2)  # the little curl of the lion's mane
+    ctx.curve_to(-72, 10, -64, 26, -52, 18)
+    ctx.set_source_rgb(*ink)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    ctx.restore()
+
+
+def _p_walking_stick(ctx, t):  # drawn by draw_prop() below, which knows where the floor is
+    pass
+
+
+def draw_prop(ctx, name, hand, elbow, face, t):
+    """Mahadenamutta's walking stick (polla): from the hand straight down to the floor, a curved handle on top.
+    Every other prop is drawn by the engine as before."""
+    if name == "kastane":
+        return _draw_kastane(ctx, hand, elbow, face)
+    if name != "walking_stick":
+        return _engine["draw_prop"](ctx, name, hand, elbow, face, t)
+    hx, hy = hand
+    if hy > -60:  # lying down: no stick
+        return
+    f = 1 if face >= 0 else -1
+    wood, dark = (0.55, 0.34, 0.16), (0.36, 0.21, 0.09)
+    foot = (hx + f * 26, 0.0)
+    if hy < elbow[1] - 10:  # arm raised (pointing, explaining): he points with the stick instead
+        ang = math.atan2(hy - elbow[1], hx - elbow[0])
+        foot = (hx + math.cos(ang) * 230, hy + math.sin(ang) * 230)
+    ctx.save()
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    path = lambda: (ctx.move_to(hx - f * 34, hy + 8),  # the hooked handle, over the hand
+                    ctx.curve_to(hx - f * 34, hy - 34, hx + f * 6, hy - 40, hx + f * 2, hy - 6),
+                    ctx.line_to(*foot))
+    for width, col in ((22, cb.OUTLINE), (13, wood)):
+        path()
+        ctx.set_line_width(width)
+        ctx.set_source_rgb(*col)
+        ctx.stroke()
+    for k in (0.35, 0.62):  # knots in the wood
+        ctx.arc(hx + f * 2 + (foot[0] - hx - f * 2) * k, (hy - 6) + (0 - hy + 6) * k, 4, 0, 2 * math.pi)
+        ctx.set_source_rgb(*dark)
+        ctx.fill()
+    ctx.restore()
+
+
+def _ev_gold_rain(ctx, lt, g, t):
+    """Money rain for Sri Lanka: spinning gold coins (kahavanu) and a few small money bags, no dollar notes."""
+    rnd = random.Random(11)
+    for j in range(34):
+        x0 = rnd.uniform(0, cb.W)
+        speed = rnd.uniform(500, 900)
+        y = -100 + (lt * speed + rnd.uniform(0, cb.H)) % (cb.H + 200)
+        x = x0 + math.sin(lt * 3 + j) * 40
+        ctx.save()
+        ctx.translate(x, y)
+        spin = abs(math.cos(lt * 6 + j)) * 22 + 4
+        cb.ellipse(ctx, 0, 0, spin, 24)
+        cb.fill_stroke(ctx, (0.98, 0.8, 0.2), 3)
+        if spin > 12:
+            cb.ellipse(ctx, 0, 0, spin * 0.55, 13)
+            ctx.set_source_rgb(0.85, 0.62, 0.1)
+            ctx.set_line_width(3)
+            ctx.stroke()
+        ctx.restore()
+
+
+_PHONE = {}
+
+
+def _phone_text(txt):
+    """The message card text, drawn with Pillow so Sinhala letters join correctly (Cairo's toy text cannot)."""
+    if txt not in _PHONE:
+        fnt = ImageFont.truetype(ensure_fonts(), 44, layout_engine=ImageFont.Layout.RAQM
+                                 if features.check("raqm") else ImageFont.Layout.BASIC)
+        lines = cb.wrap_spaced(txt.split(), fnt, fnt.getlength(" "), 330)[:3]
+        asc, desc = fnt.getmetrics()
+        lh = asc + desc + 6
+        img = Image.new("RGBA", (360, lh * len(lines) + 10), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        for j, ln in enumerate(lines):
+            d.text((0, 5 + j * lh), " ".join(ln), font=fnt, fill=(25, 25, 38))
+        _PHONE[txt] = cb.pil_to_surface(img)
+    return _PHONE[txt]
+
+
+def _ev_phone_screen(ctx, lt, g, t):
+    """Full-screen phone with one message (the beat's "screen_text"), Sinhala-ready."""
+    txt = (g.get("text") or "මැසේජ් 1ක් ආවා").strip()
+    ctx.save()
+    cb._phone_frame(ctx, lt)
+    cb._text(ctx, "9:41", 0, -330, 110, (0.95, 0.95, 1))
+    if lt > 0.35:
+        k = min(1, (lt - 0.35) / 0.25)
+        ctx.save()
+        ctx.translate(0, -60 + (1 - k) * 40)
+        cb.rrect(ctx, -260, -40, 520, 300, 40)
+        ctx.set_source_rgba(1, 1, 1, 0.95 * k)
+        ctx.fill()
+        ctx.arc(-200, 40, 38, 0, 2 * math.pi)
+        ctx.set_source_rgba(0.25, 0.8, 0.4, k)
+        ctx.fill()
+        ctx.set_source_surface(_phone_text(txt), -140, 10)
+        ctx.paint_with_alpha(k)
+        ctx.restore()
+    ctx.restore()
+
+
+# ----------------------------------------------------------------- Sri Lankan sets drawn in code
+# Only used when the AI painters (Cloudflare...) give nothing: instead of Toon Twist's desert town, a Sri Lankan
+# place that matches the story's words. Drawn at 2x and scaled down for smooth edges.
+INK = (38, 36, 52)
+SET_WORDS = [  # first match wins
+    ("palace", ("palace", "king", "royal", "court", "kingdom", "throne", "castle", "fort")),
+    ("room", ("room", "house", "home", "kitchen", "office", "class", "hall", "inside", "indoor", "living", "bedroom",
+              "dining", "tuition", "veranda")),
+    ("paddy", ("paddy", "field", "farm", "tank", "wewa", "rice", "harvest", "village fields")),
+    ("tea", ("tea", "estate", "plantation", "hill country")),
+    ("beach", ("beach", "coast", "sea", "fish", "harbour", "harbor", "ocean", "lagoon", "boat")),
+    ("road", ())]
+SKIES = {"day": ((88, 170, 240), (196, 232, 252)), "golden": ((118, 92, 168), (255, 186, 120)),
+         "night": ((14, 20, 52), (44, 62, 112))}
+
+
+def set_kind(place):
+    p = place.lower()
+    return next((k for k, words in SET_WORDS if any(w in p for w in words)), "road")
+
+
+class _Painter:
+    def __init__(self, light, seed):
+        self.S, self.light = 2, light if light in SKIES else "day"
+        self.rnd = random.Random(seed)
+        self.img = Image.new("RGB", (1080 * self.S, 1920 * self.S))
+        self.d = ImageDraw.Draw(self.img, "RGBA")
+        self.night = self.light == "night"
+
+    def p(self, pts):
+        return [(x * self.S, y * self.S) for x, y in pts]
+
+    def shade(self, col, k=None):
+        k = k if k is not None else (0.72 if self.night else 0.85 if self.light == "golden" else 1.0)
+        warm = (1.08, 0.95, 0.85) if self.light == "golden" else (0.8, 0.85, 1.15) if self.night else (1, 1, 1)
+        return tuple(max(0, min(255, int(c * k * w))) for c, w in zip(col[:3], warm)) + tuple(col[3:])
+
+    def poly(self, pts, col, line=4):
+        self.d.polygon(self.p(pts), fill=self.shade(col), outline=INK if line else None,
+                       width=line * self.S if line else 0)
+
+    def rect(self, x0, y0, x1, y1, col, line=4, r=0):
+        box = [x0 * self.S, y0 * self.S, x1 * self.S, y1 * self.S]
+        if r:
+            self.d.rounded_rectangle(box, radius=r * self.S, fill=self.shade(col), outline=INK if line else None,
+                                     width=line * self.S if line else 0)
+        else:
+            self.d.rectangle(box, fill=self.shade(col), outline=INK if line else None, width=line * self.S if line else 0)
+
+    def ell(self, cx, cy, rx, ry, col, line=4):
+        self.d.ellipse([(cx - rx) * self.S, (cy - ry) * self.S, (cx + rx) * self.S, (cy + ry) * self.S],
+                       fill=self.shade(col), outline=INK if line else None, width=line * self.S if line else 0)
+
+    def line(self, pts, col=INK, w=4):
+        self.d.line(self.p(pts), fill=col, width=w * self.S, joint="curve")
+
+    def glow(self, cx, cy, r, col=(255, 214, 120)):
+        for k in range(12, 0, -1):
+            rr = r * k / 12
+            self.d.ellipse([(cx - rr) * self.S, (cy - rr) * self.S, (cx + rr) * self.S, (cy + rr) * self.S],
+                           fill=col + (int(12 * (1 - k / 13) + 3),))
+
+    def sky(self, top=0, bottom=1080):
+        a, b = SKIES[self.light]
+        for y in range(top, bottom, 4):
+            k = (y - top) / max(1, bottom - top)
+            self.d.rectangle([0, y * self.S, 1080 * self.S, (y + 4) * self.S],
+                             fill=tuple(int(a[i] * (1 - k) + b[i] * k) for i in range(3)))
+        if self.night:
+            for _ in range(70):
+                x, y = self.rnd.randint(0, 1080), self.rnd.randint(top, int(bottom * 0.7))
+                r = self.rnd.choice((1.5, 2, 2.5))
+                self.d.ellipse([(x - r) * self.S, (y - r) * self.S, (x + r) * self.S, (y + r) * self.S],
+                               fill=(255, 255, 230, 200))
+            self.ell(860, 220, 55, 55, (250, 246, 220), 0)
+        elif self.light == "golden":
+            self.glow(780, 760, 260, (255, 200, 120))
+            self.ell(780, 760, 80, 80, (255, 226, 150), 0)
+        else:
+            for cx, cy in ((180, 230), (760, 160), (520, 360)):
+                for dx, r in ((-60, 48), (0, 66), (62, 50)):
+                    self.ell(cx + dx, cy, r, r * 0.7, (255, 255, 255), 0)
+
+    def hills(self, y, col=(92, 168, 96), amp=70):
+        pts = [(0, y + 40)] + [(x, y - amp * (0.5 + 0.5 * math.sin(x / 150 + self.rnd.random())))
+                               for x in range(0, 1101, 50)] + [(1080, y + 40), (1080, 1100), (0, 1100)]
+        self.poly(pts, col, 0)
+
+    def palm(self, x, base, h, lean):
+        top = (x + lean, base - h)
+        for k in range(10):  # curved trunk with rings
+            a, b = k / 10, (k + 1) / 10
+            pa = (x + lean * a * a, base - h * a)
+            pb = (x + lean * b * b, base - h * b)
+            self.line([pa, pb], INK, 24 - k)
+            self.line([pa, pb], self.shade((150, 112, 72)), 18 - k)
+        for ang in (-150, -115, -70, -35, -5, 30, 160):
+            r = math.radians(ang)
+            tip = (top[0] + math.cos(r) * h * 0.38, top[1] + math.sin(r) * h * 0.16 + h * 0.12)
+            mid = ((top[0] + tip[0]) / 2, min(top[1], tip[1]) - h * 0.06)
+            self.line([top, mid, tip], INK, 16)
+            self.line([top, mid, tip], self.shade((64, 150, 70)), 10)
+        for dx in (-12, 10, 0):
+            self.ell(top[0] + dx, top[1] + 14, 13, 13, (120, 86, 40), 3)
+
+    def house(self, x, base, w, h, wall, roof=(186, 74, 52)):
+        self.rect(x, base - h, x + w, base, wall, 4)
+        self.poly([(x - 18, base - h), (x + w / 2, base - h - h * 0.55), (x + w + 18, base - h)], roof, 4)
+        win = (255, 214, 120) if self.night else (90, 130, 170)
+        self.rect(x + w * 0.18, base - h * 0.7, x + w * 0.42, base - h * 0.35, win, 3)
+        self.rect(x + w * 0.58, base - h * 0.62, x + w * 0.82, base, (120, 80, 50), 3)
+
+    def finish(self):
+        return self.img.resize((1080, 1920), Image.LANCZOS)
+
+
+def _ground(P, y0, near, far, lines=True):
+    for y in range(y0, 1920, 6):
+        k = (y - y0) / (1920 - y0)
+        P.d.rectangle([0, y * P.S, 1080 * P.S, (y + 6) * P.S],
+                      fill=P.shade(tuple(int(far[i] * (1 - k) + near[i] * k) for i in range(3))))
+
+
+def paint_room(P):
+    wall = P.rnd.choice([(196, 226, 200), (250, 214, 170), (190, 214, 240), (240, 226, 160)])
+    P.rect(0, 0, 1080, 1080, wall, 0)
+    P.rect(0, 1040, 1080, 1080, (120, 90, 70), 0)  # skirting
+    _ground(P, 1080, (176, 52, 44), (150, 46, 40))  # the classic polished red cement floor
+    for x in range(-900, 2000, 180):  # floor tiles in perspective
+        P.line([(540 + (x - 540) * 0.25, 1080), (x, 1920)], (120, 36, 32, 120), 2)
+    for y in (1180, 1330, 1540, 1820):
+        P.line([(0, y), (1080, y)], (120, 36, 32, 110), 2)
+    # window with grills and curtains (right)
+    P.rect(700, 380, 1010, 760, (150, 104, 66), 5)
+    P.d.rectangle([720 * P.S, 400 * P.S, 990 * P.S, 740 * P.S], fill=SKIES[P.light][1] if not P.night else (24, 34, 80))
+    if P.night:
+        P.ell(930, 460, 28, 28, (250, 246, 220), 0)
+    else:
+        P.palm(800, 760, 330, 40)
+    for gx in range(760, 990, 46):
+        P.line([(gx, 400), (gx, 740)], INK, 3)
+    P.line([(720, 570), (990, 570)], INK, 3)
+    for cx, sgn in ((680, 1), (1030, -1)):
+        P.poly([(cx, 350), (cx + sgn * 70, 350), (cx + sgn * 40, 800), (cx, 820)], (210, 70, 90), 3)
+    # TV on a wooden cabinet (left)
+    P.rect(40, 840, 380, 1080, (140, 92, 56), 5, 10)
+    P.rect(60, 870, 200, 1050, (120, 78, 46), 3, 6)
+    P.rect(220, 870, 360, 1050, (120, 78, 46), 3, 6)
+    P.rect(70, 600, 350, 830, (40, 40, 48), 5, 14)
+    P.rect(92, 620, 328, 790, (70, 120, 190) if not P.night else (20, 24, 34), 3, 6)
+    P.line([(160, 830), (140, 850)], INK, 6)
+    P.line([(260, 830), (280, 850)], INK, 6)
+    # wall clock, a framed wedding photo, a calendar, a ceiling fan
+    P.ell(540, 300, 62, 62, (250, 250, 250), 5)
+    P.line([(540, 300), (540, 258)], INK, 5)
+    P.line([(540, 300), (572, 312)], INK, 5)
+    P.rect(250, 260, 420, 470, (200, 160, 70), 6)
+    P.rect(272, 282, 398, 448, (230, 214, 190), 2)
+    P.ell(312, 350, 20, 24, (240, 240, 245), 2)
+    P.ell(358, 346, 20, 24, (240, 240, 245), 2)
+    P.rect(1030, 440, 1080, 640, (250, 250, 250), 3)
+    P.line([(540, 0), (540, 70)], INK, 6)
+    P.ell(540, 80, 40, 16, (220, 220, 225), 4)
+    for sgn in (-1, 1):
+        P.poly([(540 + sgn * 30, 76), (540 + sgn * 250, 64), (540 + sgn * 250, 96), (540 + sgn * 30, 88)],
+               (236, 236, 240), 3)
+    if P.night:  # power cut or late night: the room is dim
+        P.d.rectangle([0, 0, 1080 * P.S, 1920 * P.S], fill=(8, 12, 40, 30))
+
+
+def paint_road(P):
+    P.sky(0, 1080)
+    P.hills(900, (88, 160, 92), 80)
+    for x, w, h, wall in ((60, 160, 150, (240, 226, 170)), (250, 130, 120, (190, 220, 200)), (650, 140, 130, (250, 200, 190))):
+        P.house(x, 1040, w, h, wall)
+    # power lines along the road
+    for k in (0, 1, 2):
+        P.line([(0, 420 + k * 26), (300, 470 + k * 26), (1080, 380 + k * 26)], INK, 2)
+    P.rect(300, 420, 316, 1060, (150, 150, 150), 3)
+    # the road: grey asphalt with red-earth shoulders and grass
+    _ground(P, 1040, (98, 170, 80), (120, 180, 96))
+    P.poly([(-200, 1920), (470, 1040), (610, 1040), (1280, 1920)], (190, 98, 64), 0)
+    P.poly([(-60, 1920), (490, 1040), (590, 1040), (1140, 1920)], (92, 92, 104), 0)
+    for y0 in range(1080, 1920, 170):
+        k = (y0 - 1040) / 880
+        P.poly([(540 - 6 - 20 * k, y0), (540 + 6 + 20 * k, y0), (540 + 8 + 26 * k, y0 + 60 + 50 * k),
+                (540 - 8 - 26 * k, y0 + 60 + 50 * k)], (240, 240, 240), 0)
+    # the village boutique (kade) on the right: tiled roof, open counter, bananas, jars, one bulb
+    P.rect(760, 690, 1080, 1100, (250, 214, 110), 5)
+    P.poly([(720, 700), (1080, 610), (1080, 700), (760, 740)], (180, 70, 50), 5)
+    P.rect(790, 770, 1060, 960, (60, 44, 40) if P.night else (120, 86, 60), 4)
+    for sx in range(806, 1050, 44):
+        P.rect(sx, 900, sx + 30, 950, (220, 120, 70), 2, 6)
+        P.rect(sx + 4, 820, sx + 26, 860, (120, 200, 210), 2, 6)
+    P.rect(770, 960, 1080, 1010, (150, 104, 66), 5)
+    for bx in (820, 870):
+        P.line([(bx, 740), (bx, 780)], INK, 3)
+        for k in range(4):
+            P.ell(bx - 12 + (k % 2) * 24, 790 + k * 14, 14, 22, (250, 210, 60), 3)
+    P.line([(960, 740), (960, 776)], INK, 3)
+    P.ell(960, 790, 14, 16, (255, 236, 160) if P.night else (240, 240, 230), 3)
+    # coconut palms on the left
+    P.palm(110, 1140, 560, 70)
+    P.palm(250, 1080, 420, -50)
+    if P.night:
+        P.d.rectangle([0, 0, 1080 * P.S, 1920 * P.S], fill=(6, 10, 36, 35))
+        P.glow(960, 800, 330)
+        P.glow(960, 800, 130, (255, 240, 190))
+
+
+def paint_paddy(P):
+    P.sky(0, 1000)
+    P.hills(860, (70, 140, 90), 120)
+    P.palm(900, 1000, 420, -40)
+    P.palm(980, 1020, 360, 30)
+    _ground(P, 960, (96, 176, 70), (150, 206, 90))
+    for k, y in enumerate(range(990, 1920, 90)):  # paddy terraces and their bunds
+        P.line([(0, y + 20 * math.sin(k)), (1080, y - 20 * math.sin(k))], (90, 120, 60), 5)
+    P.poly([(420, 1920), (520, 960), (560, 960), (660, 1920)], (150, 104, 66), 0)  # bund path in the middle
+    # a watch hut on stilts (pela)
+    for x in (120, 240):
+        P.line([(x, 1000), (x, 820)], INK, 10)
+    P.rect(90, 780, 270, 830, (190, 150, 90), 4)
+    P.poly([(70, 790), (180, 690), (290, 790)], (200, 170, 100), 4)
+
+
+def paint_palace(P):
+    P.sky(0, 900)
+    P.rect(0, 380, 1080, 1060, (226, 200, 160), 5)  # palace wall
+    P.poly([(-20, 380), (540, 220), (1100, 380)], (180, 74, 52), 5)
+    for x in (120, 330, 750, 960):  # stone pillars with carved tops
+        P.rect(x - 34, 420, x + 34, 1060, (236, 226, 206), 4)
+        P.rect(x - 50, 420, x + 50, 460, (200, 180, 140), 4)
+        P.rect(x - 50, 1020, x + 50, 1060, (200, 180, 140), 4)
+    P.rect(450, 560, 630, 1060, (90, 60, 50), 5, 20)  # the doorway
+    P.ell(540, 520, 90, 40, (240, 196, 70), 4)
+    _ground(P, 1060, (196, 176, 140), (220, 204, 170))
+    for x in (60, 1000):  # big clay pots at the sides
+        P.ell(x, 1160, 70, 80, (190, 100, 60), 5)
+        P.rect(x - 30, 1070, x + 30, 1100, (170, 90, 54), 4)
+    for y in (1100, 1300, 1560):
+        P.line([(0, y), (1080, y)], (170, 150, 120), 3)
+    if P.night:
+        for x in (230, 850):
+            P.glow(x, 640, 180)
+            P.ell(x, 640, 16, 24, (255, 200, 90), 3)
+
+
+def paint_tea(P):
+    P.sky(0, 900)
+    for k, (y, col) in enumerate(((760, (60, 130, 80)), (880, (74, 150, 86)), (1000, (88, 166, 92)))):
+        P.hills(y, col, 90 - k * 10)
+        for x in range(0, 1080, 36):  # rows of tea bushes
+            P.ell(x + (k * 17) % 36, y + 20 + 25 * math.sin(x / 120 + k), 22, 12, (50, 120 + k * 15, 60), 2)
+    P.rect(720, 640, 980, 800, (246, 246, 240), 5)  # the white tea factory
+    P.poly([(700, 650), (850, 560), (1000, 650)], (186, 74, 52), 5)
+    for x in range(750, 960, 50):
+        P.rect(x, 680, x + 30, 720, (90, 130, 170), 3)
+    _ground(P, 1080, (88, 150, 70), (110, 170, 86))
+    P.poly([(380, 1920), (520, 1080), (560, 1080), (700, 1920)], (190, 98, 64), 0)
+    for x in (60, 1010):
+        P.line([(x, 1100), (x, 560)], INK, 14)
+        P.line([(x, 1100), (x, 560)], P.shade((140, 120, 100)), 9)
+        P.ell(x, 560, 90, 120, (90, 150, 90), 4)
+
+
+def paint_beach(P):
+    P.sky(0, 900)
+    P.rect(0, 900, 1080, 1150, (40, 150, 200), 0)
+    for y in (940, 990, 1050, 1110):
+        P.line([(0, y), (1080, y)], (220, 240, 250, 160), 3)
+    _ground(P, 1150, (236, 210, 150), (246, 226, 170))
+    P.poly([(0, 1150), (1080, 1150), (1080, 1180), (0, 1190)], (250, 250, 250), 0)
+    # an outrigger canoe (oruwa) on the sand at the left
+    P.poly([(30, 1300), (380, 1300), (330, 1360), (80, 1360)], (90, 150, 190), 5)
+    P.line([(120, 1300), (120, 1220), (330, 1220), (330, 1300)], INK, 6)
+    P.rect(100, 1210, 360, 1230, (150, 104, 66), 3)
+    P.palm(900, 1250, 620, -110)
+    P.palm(1020, 1200, 480, -60)
+    if P.night:
+        P.d.rectangle([0, 0, 1080 * P.S, 1920 * P.S], fill=(6, 10, 36, 30))
+
+
+PAINTERS = {"room": paint_room, "road": paint_road, "paddy": paint_paddy, "palace": paint_palace,
+            "tea": paint_tea, "beach": paint_beach}
+_SET = {"place": "", "light": "day"}
+
+
+def sri_lankan_set(place, light="day", seed=0):
+    P = _Painter(light, seed)
+    PAINTERS[set_kind(place)](P)
+    return P.finish()
+
+
+def grade(img, light):
+    """Turns a daytime painted set into golden hour or night (so 12 pictures cover all three lights)."""
+    import numpy as np
+    a = np.asarray(img, np.float32) / 255
+    if light == "night":
+        lum = a @ np.array([0.3, 0.59, 0.11], np.float32)
+        a = (a * 0.35 + lum[..., None] * 0.15) * np.array([0.75, 0.85, 1.35], np.float32)
+        a = np.clip(a, 0, 1) ** 1.15
+    elif light == "golden":
+        a = np.clip(a * np.array([1.1, 0.93, 0.74], np.float32) + np.array([0.04, 0.01, 0], np.float32), 0, 1)
+    return Image.fromarray((a * 255).astype("uint8"))
+
+
+def ai_background(place):
+    """A story place that matches one of the 12 painted Sri Lankan sets uses it (free); anything else is painted
+    by the free AI painters as before."""
+    import hapan_sets
+    light = "night" if "at night" in place else "golden" if "golden hour" in place else "day"
+    path = hapan_sets.match(place)
+    if path is not None:
+        cb.log(f"Painted set: {path.stem} ({light})")
+        img = Image.open(path).convert("RGB")
+        if random.random() < 0.5:  # mirror half the time, so the same set looks a little different
+            img = img.transpose(Image.FLIP_LEFT_RIGHT)
+        return grade(img, light)
+    return _engine["ai_background"](place)
+
+
+def load_background(place, seed, light="day"):
+    _SET.update(place=place, light=light)  # so the fallback knows what to paint
+    return _engine["load_background"](place, seed, light)
+
+
+def procedural_background(seed):
+    cb.log(f"AI painter unavailable: drawing a Sri Lankan {set_kind(_SET['place'])} set in code")
+    return sri_lankan_set(_SET["place"], _SET["light"], seed)
+
+
+# ----------------------------------------------------------------- an offline test story (no internet needed)
+SAMPLE_STORY = {
+    "title": "රජතුමාගේ අඹ හොරා",
+    "hook": "රජතුමාගේ අඹ හොරා කවුද?",
+    "hook_options": ["අඹ 300ක් එක රෑකින්!", "මහදැනමුත්තාගේ අඹ සැලැස්ම"],
+    "highlights": ["අඹ", "100ක්", "300ක්", "කපලා"],
+    "caption": "මහදැනමුත්තාගේ සැලැස්මෙන් හොරා අල්ලගත්තද? 😂 ඔයා නම් මොකද කරන්නේ?",
+    "hashtags": [PAGE_TAG, "#අන්දරේ", "#මහදැනමුත්තා", "#SinhalaCartoon"],
+    "format": "folk", "theme": "Andare tricks the king",
+    "cast": {"Raja": {"prop": "none"}, "Mahadenamutta": {"prop": "none"}, "Andare": {"prop": "none"}},
+    "scenes": [
+        {"place": "old Sri Lankan kingdom palace courtyard with stone pillars and big clay pots", "light": "golden",
+         "characters": ["Raja", "Mahadenamutta"],
+         "beats": [
+             {"speaker": "narrator", "text": "රජතුමාගේ අඹ ගහේ අඹ හැමදාම රෑට නැති වෙනවා.", "shot": "medium",
+              "focus": "Raja", "emotion": "angry", "action": "point",
+              "insert": "a big mango tree full of ripe mangoes in a palace garden"},
+             {"speaker": "Raja", "text": "හොරා අල්ලන කෙනාට රන් කාසි 100ක්!", "shot": "low_angle", "focus": "Raja",
+              "emotion": "angry", "action": "idle", "event": "money_rain"},
+             {"speaker": "narrator", "text": "මහදැනමුත්තාට එක පාරටම සැලැස්මක් ආවා.", "shot": "full",
+              "focus": "Mahadenamutta", "emotion": "smug", "action": "idle", "event": "lightbulb"},
+             {"speaker": "Mahadenamutta", "text": "අඹ ගහම කපලා දාමු. හොරාට නගින්න බෑ!", "shot": "closeup",
+              "focus": "Mahadenamutta", "emotion": "smug", "action": "point"},
+         ]},
+        {"place": "old Sri Lankan palace garden with a cut mango tree and mangoes on the ground", "light": "day",
+         "characters": ["Raja", "Mahadenamutta", "Andare"],
+         "beats": [
+             {"speaker": "narrator", "text": "ගහ කැපුවා. අඹ 300ක් බිම!", "shot": "wide", "focus": "Raja",
+              "emotion": "shocked", "action": "jump", "pause": True, "insert": "hundreds of ripe mangoes on the ground"},
+             {"speaker": "Raja", "text": "දැන් මේ අඹ ටික කවුද කන්නේ?", "shot": "medium", "focus": "Raja",
+              "emotion": "shocked", "action": "facepalm"},
+             {"speaker": "narrator", "text": "අන්දරේ හිනාවෙලා ඉස්සරහට ආවා.", "shot": "full", "focus": "Andare",
+              "emotion": "smug", "action": "arrive"},
+             {"speaker": "Andare", "text": "මම කන්නම් රජතුමනි. හැමදාම වගේ.", "shot": "closeup", "focus": "Andare",
+              "emotion": "happy", "action": "shrug", "pause": True},
+             {"speaker": "narrator", "text": "හොරා අල්ලගත්තා. ඒත් අඹ ගහ නෑ.", "shot": "full",
+              "focus": "Mahadenamutta", "emotion": "shocked", "action": "dizzy", "event": "question_marks"},
+         ]},
+    ],
+}
+
+# ----------------------------------------------------------------- Gemini: free quota friendly
+# One free Gemini key is shared by all the Pages. Flash models allow only ~20 requests a day, Flash Lite ~500.
+# So: Lite first for everything (ideas, reviews, checks); Flash first only for writing the Sinhala script, with
+# Lite as its backup. When every model says "busy" (429), wait 65 s and try again (twice), then stop politely.
+_QUALITY = {"on": False}
+GEMINI_WAIT, GEMINI_ROUNDS = 65, 3
+
+
+def gemini(prompt, temperature=1.0):
+    body = {"contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
+    for rnd in range(GEMINI_ROUNDS):
+        models = cb.gemini_models()
+        lite = [m for m in models if "lite" in m]
+        full = [m for m in models if "lite" not in m][:2]
+        order = (full + lite) if _QUALITY["on"] else (lite + full)
+        for model in order[:6]:
+            try:
+                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                  params={"key": cb.GEMINI_KEY}, json=body, timeout=180)
+            except requests.RequestException as e:
+                cb.log(f"Model {model} network error ({e}), trying another")
+                continue
+            if r.status_code == 400 and "API key" in r.text:
+                raise RuntimeError("Gemini says the API key is not valid")
+            if r.status_code in (403, 404):
+                cb.log(f"Model {model} not available (HTTP {r.status_code}), skipping it")
+                if model in models:
+                    models.remove(model)
+                continue
+            if r.status_code in (429, 500, 502, 503, 504):
+                cb.log(f"Model {model} busy (HTTP {r.status_code}), trying another")
+                continue
+            if not r.ok:
+                cb.log(f"Model {model} error (HTTP {r.status_code}), trying another")
+                continue
+            try:
+                text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                out = json.loads(text.strip().removeprefix("```json").removesuffix("```"))
+            except (KeyError, IndexError, ValueError) as e:
+                cb.log(f"Model {model} gave an unreadable answer ({e}), trying another")
+                continue
+            cb.log(f"Gemini: {model}{' (writing)' if _QUALITY['on'] else ''}")
+            return out
+        if rnd < GEMINI_ROUNDS - 1:
+            cb.log(f"All Gemini models busy: waiting {GEMINI_WAIT} s before trying again")
+            time.sleep(GEMINI_WAIT)
+    raise RuntimeError("Gemini free quota is busy or used up for now: this slot was skipped (nothing posted)")
+
+
+def _writing(fn):
+    """Runs a writing step with Flash first (best Sinhala), Lite as backup."""
+    def run(*a, **k):
+        _QUALITY["on"] = True
+        try:
+            return fn(*a, **k)
+        finally:
+            _QUALITY["on"] = False
+    return run
+
+
+# ----------------------------------------------------------------- install into the engine
+_engine = {}
+
+
+def install(module):
+    """Swaps the Sinhala text, voices, topics and schedule into the shared Toon Twist engine (look unchanged)."""
+    global cb
+    cb = module
+    if cb.LANGUAGE != "sinhala":
+        raise RuntimeError("LANGUAGE must be sinhala before cartoon_bot is imported")
+    for name in ("validate", "revise_story", "ensure_fonts", "load_background", "ai_background", "draw_prop",
+                 "draw_hat"):
+        _engine.setdefault(name, getattr(cb, name))
+    cb.load_background = load_background
+    _engine.setdefault("save_history", cb.save_history)
+    cb.save_history = save_history
+    cb.PROPS["walking_stick"] = (_p_walking_stick, "upright")
+    cb.PROPS["kastane"] = (_p_kastane, "upright")
+    cb.draw_prop = draw_prop
+    cb.draw_hat = draw_hat
+    cb.ai_background = ai_background
+    cb.procedural_background = procedural_background
+    cb.FAMILY = {**cb.FAMILY, **FOLK_CAST}
+    cb.ROLES.update(SL_ROLES)
+    for h in ("kandyan", "andare_cap"):  # the Kandyan crown and Andare's cap, only for this page
+        if h not in cb.HATS:
+            cb.HATS.insert(-1, h)
+    for h in ("side_part", "plait", "curly"):  # extra hair styles, only for this page
+        if h not in cb.HAIRS:
+            cb.HAIRS.append(h)  # only in this page's run: Toon Twist never sees these roles  # make_distinct() leaves the folk characters' fixed looks alone
+    cb.gemini = gemini
+    cb.write_story = _writing(write_story)
+    cb.find_idea = find_idea
+    cb.review_story = review_story
+    cb.revise_story = _writing(revise_story)
+    cb.validate = validate
+    cb.assign_voices = assign_voices
+    cb.ensure_fonts = ensure_fonts
+    cb.Captions = SinhalaCaptions
+    cb.caption_chunks = caption_chunks
+    cb.word_set = word_set
+    fn, layer, lasting = cb.EVENTS["phone_screen"]
+    cb.EVENTS["phone_screen"] = (_ev_phone_screen, layer, lasting)
+    cb.EVENT_LOOK["money_rain"] = "gold coins rain down"
+    _, mlayer, mlast = cb.EVENTS["money_rain"]
+    cb.EVENTS["money_rain"] = (_ev_gold_rain, mlayer, mlast)
+    cb.SAMPLE_STORY = SAMPLE_STORY
+    # Sinhala words are longer than English ones: a calmer voice speed and a little more room per video.
+    cb.VOICE_RATE, cb.LAST_LINE_RATE = 8, 0
+    cb.MAX_LEN, cb.SECRET_MAX_LEN = 34, 48
+    cb.MAX_CAST = 4  # Mahadenamutta + his two disciples + the king
+    cb.CAPTION_Y, cb.HOOK_IN_VIDEO = CAPTION_Y, HOOK_ON_SCREEN
+    cb.log(f"Page: {PAGE_NAME} (Sinhala) | Sri Lanka time {time.strftime('%H:%M', sl_now())} | format {pick_format()}")
+
+
+if __name__ == "__main__":
+    install(cb)
+    try:
+        asyncio.run(cb.main())
+    except Exception as e:
+        cb.notify(f"❌ Hapan Katha bot failed: {e}")
+        sys.exit(1)
