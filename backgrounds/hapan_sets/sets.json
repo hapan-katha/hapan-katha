@@ -1,18 +1,18 @@
 {
  "palace_courtyard": true,
  "royal_hall": true,
- "village_road": false,
+ "village_road": true,
  "village_house": true,
  "paddy_field": true,
  "tank_bund": true,
  "tea_estate": true,
- "fishing_beach": false,
+ "fishing_beach": true,
  "village_market": true,
  "classroom": true,
  "railway_station": true,
  "ancient_town": true,
  "old_hut": true,
  "jungle_path": true,
- "river_bank": false,
+ "river_bank": true,
  "teacher_veranda": true
 }
