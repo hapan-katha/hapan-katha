@@ -63,6 +63,7 @@ DRY_RUN = os.getenv("DRY_RUN", "0") == "1"
 CAPTION_Y = 0.70      # captions' height on screen (0 = top, 1 = bottom); a Page's plug-in may change it
 HOOK_IN_VIDEO = None  # None = Toon Twist: hook on the cover only; True = also big on screen for the first 2.5 s
 MAX_CAST = 3          # characters in one video (3 keeps stories easy to follow)
+BEAT_GAPS = None      # None = the format's default silences between lines; a Page's plug-in may set its own
 OFFLINE = "--offline" in sys.argv
 OUT_DIR = Path(os.getenv("OUT_DIR", HERE / "output"))
 BG_DIR, MUSIC_DIR, FONT_DIR = HERE / "backgrounds", HERE / "music", HERE / "fonts"
@@ -1370,6 +1371,8 @@ async def build_audio(story, tmp):
 
     tight = toon_twist()  # big channels: one steady voice, almost no gaps between lines
     lead, between, scene_gap, pause, tail = (0.1, 0.06, 0.18, 0.35, 0.6) if tight else (0.25, 0.14, 0.3, 0.45, 0.9)
+    if BEAT_GAPS:  # a Page's own breathing room between lines (lead, between, scene, pause, tail)
+        lead, between, scene_gap, pause, tail = BEAT_GAPS
     parts, beats, t, k = [np.zeros(int(SR * lead), np.float32)], [], lead, 0
     for si, scene in enumerate(story["scenes"]):
         for bi, beat in enumerate(scene["beats"]):

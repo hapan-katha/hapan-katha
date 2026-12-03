@@ -431,6 +431,10 @@ def write_story():
     except Exception as e:
         cb.log(f"Idea search failed ({e}), writing from the topic directly")
         idea = None
+    if idea is None and fmt in ("secret", "history"):  # never a fact story without a checked idea
+        cb.log("No checked idea for a fact story: making a folk tale this time instead")
+        fmt = "folk"
+        theme = random.choice(FOLK_SI)
     idea_text = (f"""
 BUILD THE VIDEO AROUND THIS IDEA:
 - Hook: {idea.get('question')}
@@ -493,15 +497,18 @@ Rules:
   village market (pola), ancient kingdom town.
   Modern (Sunil, Kamala Miss): village house room, school classroom, old railway station, tea estate, and the
   village road, paddy field, beach and market too.
+  A PLACE is a wide space to stand in, never one big object: write "village garden with a well at the side",
+  never "a village well" (a big object in the middle hides the characters).
   Otherwise a vivid, specific ENGLISH description of a Sri Lankan place (it paints the background), WITH 2-3
   story props at the sides and ONE strong light source, e.g. "Sri Lankan village road with coconut palms, a red
   bus stop and a small boutique shop, bright afternoon sun", "old Sri Lankan kingdom palace courtyard with stone
   pillars and big clay pots, golden sunset", "busy Colombo street with three-wheelers and shop signs without
   text, morning sun", "green tea estate on misty-free hills with a small factory, bright day". Never temples.
-- "shot": full (about 30 %), medium (about 30 %), wide (about 15 %), far (1-2 per video), closeup (max 2),
+- "shot": full (about 40 %), medium (about 35 %), wide (about 15 %), closeup (max 1, only for the punchline),
   extreme_closeup (rare), low_angle, over_shoulder (needs 2+ characters), dutch (at most once).
-  Change the shot on almost every beat, never the same shot 3 times in a row.
-- "action" (what the focus character does): one of {E.ACTIONS}. Use real actions on at least half the beats.
+  Keep the same shot while the same character keeps talking; change it when the speaker changes. Calm, clear
+  pictures: the viewer must always see who is talking and their hands. Never use extreme_closeup or dutch.
+- "action" (what the focus character does): one of {[a for a in E.ACTIONS if a != "facepalm"]}. Use real actions on at least half the beats.
   sit = on a chair, sit_desk = at a desk or table. idle = just standing (talking gestures are automatic).
 - "insert": on 3 or 4 beats, an ENGLISH description of a funny full-screen cutaway picture that SHOWS what the
   line is about (an object, a crowd, a place, a machine, an animal, a Sri Lankan food). No text in it.
@@ -615,7 +622,9 @@ STORYBOARD (exactly what the viewer will see and hear, beat by beat):
 4. best_hook: which of these cover hooks would make the most Sri Lankans stop scrolling? {json.dumps(hooks, ensure_ascii=False)}
 Set safe=false if anything touches religion, monks, politics, ethnic or caste jokes, mocks any community or
 region, names or shows real people or brands, or is offensive or sexual.
-Set facts_ok=false if ANY factual or historical claim is wrong, doubtful, or a legend told as fact
+Set facts_ok=false if ANY factual or historical claim is wrong, doubtful, or a legend told as fact, or if the
+"real reason" does not truly explain the exact thing shown (e.g. "air pressure lifts the bucket" for a bucket
+pulled up a well by a rope is FALSE: the person's muscles lift it). Pseudo-science = facts_ok false
 (for pure fiction with no factual claims, facts_ok=true).
 Return ONLY JSON: {{"laugh": 0, "binge": 0, "funny_score": 0, "clarity": 0, "sinhala": 0, "best_hook": "", "safe": true, "facts_ok": true,
   "problems": ["beat N: what is unclear or unnatural and how to fix it"], "reason": "one short sentence"}}"""
@@ -665,6 +674,12 @@ def validate(story):
         elif isinstance(cast[name], dict):
             sl_role(cast[name])
     story = _engine["validate"](story)
+    for sc in story["scenes"]:  # the owner: facepalm looks like hitting the head; extreme close-ups cut the hands
+        for b in sc["beats"]:
+            if b.get("action") == "facepalm":
+                b["action"] = "shrug"
+            if b.get("shot") in ("extreme_closeup", "dutch"):
+                b["shot"] = "medium"
     kings = {n for n, l in story["cast"].items() if l.get("role") == "kandyan_king"}
     for n in kings:  # any king on this page carries royal things only
         if story["cast"][n].get("prop") not in ROYAL_PROPS:
@@ -1629,8 +1644,11 @@ def install(module):
     cb.EVENTS["money_rain"] = (_ev_gold_rain, mlayer, mlast)
     cb.SAMPLE_STORY = SAMPLE_STORY
     # Sinhala words are longer than English ones: a calmer voice speed and a little more room per video.
-    cb.VOICE_RATE, cb.LAST_LINE_RATE = 8, 0
-    cb.MAX_LEN, cb.SECRET_MAX_LEN = 34, 48
+    # The owner's first real preview: "too fast, everything runs together". Sinhala needs a calmer pace:
+    # a slightly slower voice and a real breath between lines (Toon Twist uses only 0.06 s).
+    cb.VOICE_RATE, cb.LAST_LINE_RATE = -4, -10
+    cb.BEAT_GAPS = (0.25, 0.4, 0.7, 0.8, 1.2)
+    cb.MAX_LEN, cb.SECRET_MAX_LEN = 42, 55
     cb.MAX_CAST = 4  # Mahadenamutta + his two disciples + the king
     cb.CAPTION_Y, cb.HOOK_IN_VIDEO = CAPTION_Y, HOOK_ON_SCREEN
     cb.log(f"Page: {PAGE_NAME} (Sinhala) | Sri Lanka time {time.strftime('%H:%M', sl_now())} | format {pick_format()}")

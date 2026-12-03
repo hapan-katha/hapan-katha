@@ -271,7 +271,10 @@ def _hands(p):
 
 
 def _arm(p, side, S, col, cuff=None):
-    stick = lambda: SHAPE(RECT(ARM + 12, 12, 6), FILL(col), x=ARM / 2)
+    if S.get("wide_cheer"):  # Sinhala page: thicker arms with an ink outline, so hands never look cut off
+        stick = lambda: SHAPE(RECT(ARM + 20, 22, 11), FILL(col), STROKE(5), x=ARM / 2)
+    else:
+        stick = lambda: SHAPE(RECT(ARM + 12, 12, 6), FILL(col), x=ARM / 2)
     band = ([SHAPE(RECT(30, 34, 7), FILL(cuff), SOFT((0.6, 0.4, 0.05), 0.4, 4, 0, 4), STROKE(4), x=ARM - 22),
              SHAPE(LINE((ARM - 22, -15), (ARM - 22, 15)), STROKE(3, (0.75, 0.55, 0.12)))] if cuff else [])
     return NODE(f"{p} Swing",
