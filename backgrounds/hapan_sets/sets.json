@@ -7,8 +7,12 @@
  "tank_bund": true,
  "tea_estate": true,
  "fishing_beach": false,
- "village_market": false,
- "classroom": false,
+ "village_market": true,
+ "classroom": true,
  "railway_station": true,
- "ancient_town": false
+ "ancient_town": true,
+ "old_hut": false,
+ "jungle_path": false,
+ "river_bank": false,
+ "teacher_veranda": false
 }
