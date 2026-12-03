@@ -11,8 +11,8 @@
  "classroom": true,
  "railway_station": true,
  "ancient_town": true,
- "old_hut": false,
- "jungle_path": false,
+ "old_hut": true,
+ "jungle_path": true,
  "river_bank": false,
- "teacher_veranda": false
+ "teacher_veranda": true
 }
