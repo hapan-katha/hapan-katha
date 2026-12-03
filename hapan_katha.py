@@ -264,6 +264,10 @@ COMEDY = """MAKE SRI LANKANS LAUGH OUT LOUD (this decides everything):
 - Running gags make people binge the page: use at most ONE per video, the same words every time:
   Mahadenamutta: "ගෝලයෝ, අහගන්න!" before a terrible plan; Andare: "එහෙමද රජතුමනි?" with a straight face;
   Raja: a long-suffering "අන්දරේ..."; Sunil: "මම නම් ඉතින්..." before he fails; Kamala Miss: "ළමයි, හිතලා බලන්න."
+- THE LAST LINE IS THE PUNCHLINE ITSELF: a complete, clear funny line. Never end on "...", a half sentence,
+  a threat ("උඹේ ඔය කට නම්..."), a question to the viewer or a moral.
+- ONE JOKE PER VIDEO: the whole video builds ONE simple funny idea. Every beat sets it up or pays it off;
+  nothing else (no side facts, no second joke idea, no words the viewer must decode).
 - Never mean: laugh WITH the characters, never at a group of people, an accent, a body, poverty or illness."""
 
 SAFETY = """SAFETY AND RESPECT (very important in Sri Lanka):
@@ -294,6 +298,11 @@ Topic area: {theme}. Pick one specific, surprising, TRUE fact or origin story an
 - Do not name or show real historical people (no kings by name). Our recurring cast tells it: "Sunil" asks or
   doubts, "Kamala" (Kamala Miss) tells the true story; ONE invented ordinary person of that time may act it out
   (e.g. "a tired tank builder called Appuhamy"). When the story needs a king, use "Raja" (never named).
+- Choose only a WELL-KNOWN, well-documented fact you are completely sure of (the kind in school books or museum
+  boards). If you are not 100 % sure every detail is true, pick a different fact.
+- The narrator states the true fact ONCE, in plain everyday words. Characters may react and joke, but never
+  claim, add or change any fact (no invented taxes, trades, numbers or customs).
+- The fact must be easy: a viewer understands it the first time without knowing any history.
 - Hold back the answer: viewers must want to stay to find out.
 - 8 to 11 beats (about 55-75 Sinhala words in all), mostly narrator with a few character lines, 22-32 seconds."""
     if fmt == "folk":
@@ -627,6 +636,24 @@ def save_history(story):
             cb.HISTORY_FILE.write_text(json.dumps(hist, ensure_ascii=False, indent=1))
 
 
+def cold_read(story):
+    """A viewer who knows nothing about the plan hears only the spoken lines once, like on Facebook, and says what
+    happened and whether it was funny. The editor alone was too kind (a confusing story got 7/10)."""
+    lines = "\n".join(f"{b['speaker'] if b['speaker'] != 'narrator' else 'කතාකරන්නා'}: {b['text']}"
+                      for sc in story["scenes"] for b in sc["beats"])
+    r = cb.gemini(f"""You are an ordinary Sri Lankan viewer (a 45-year-old aunty from Kurunegala) scrolling Facebook.
+You hear this short Sinhala cartoon ONCE, without stopping, and you know nothing else about it:
+{lines}
+Answer honestly, as that viewer:
+ "what_happened": the story in one simple sentence (English),
+ "punchline": the joke at the end in your own words, or "" if there was no clear joke,
+ "lost": every line you did not understand at once, or that made no sense (quote it), [] if none,
+ "laugh": 1-10, would you really laugh out loud (1 = confused or bored, 5 = small smile, 8 = laughed),
+ "share": 1-10, would you send it to a friend.
+Return ONLY JSON: {{"what_happened": "", "punchline": "", "lost": [], "laugh": 0, "share": 0}}""", temperature=0.2)
+    return r if isinstance(r, dict) else {}
+
+
 def review_story(story):
     """The editor, director and safety reviewer, for Sri Lankan viewers and natural spoken Sinhala."""
     hooks = [h for h in [story.get("hook")] + list(story.get("hook_options") or []) if h]
@@ -678,6 +705,27 @@ Return ONLY JSON: {{"laugh": 0, "binge": 0, "funny_score": 0, "clarity": 0, "sin
     if problems and min(clarity, natural) < 8:
         reason += " FIX: " + " | ".join(problems)
     r["funny_score"] = min(funny, clarity, natural)
+    try:
+        q, _QUALITY["on"] = _QUALITY["on"], False  # the small, plentiful model is enough to be a viewer
+        try:
+            viewer = cold_read(story)
+        finally:
+            _QUALITY["on"] = q
+        lost = [str(x) for x in (viewer.get("lost") or []) if str(x).strip()][:3]
+        v_laugh = int(round(float(viewer.get("laugh") or 0)))
+        cb.log(f"Cold viewer: laugh {v_laugh}, understood: {viewer.get('what_happened', '')} | "
+               f"punchline: {viewer.get('punchline', '') or 'NONE'} | lost on: {lost or 'nothing'}")
+        cap = v_laugh + 1
+        if not str(viewer.get("punchline") or "").strip():
+            cap = min(cap, 4)
+            reason += " FIX: the viewer found no clear joke at the end; make the last line one clear punchline."
+        if lost:
+            cap = min(cap, 8 - len(lost))
+            reason += " FIX: a first-time viewer did not understand: " + " | ".join(lost)
+        r["funny_score"] = min(r["funny_score"], cap)
+        story["viewer_first_time"] = viewer
+    except Exception as e:
+        cb.log(f"Cold viewer test skipped ({e})")
     r["reason"] = reason
     return r
 
@@ -1817,6 +1865,7 @@ def install(module):
     cb.VOICE_RATE, cb.LAST_LINE_RATE = -4, -10
     cb.BEAT_GAPS = (0.25, 0.4, 0.7, 0.8, 1.2)
     cb.MAX_LEN, cb.SECRET_MAX_LEN = 42, 55
+    cb.MIN_SCORE = int(os.getenv("MIN_FUNNY_SCORE") or "8")  # the owner wants real laughs, not "OK"
     cb.MAX_CAST = 4  # Mahadenamutta + his two disciples + the king
     cb.CAPTION_Y, cb.HOOK_IN_VIDEO = CAPTION_Y, HOOK_ON_SCREEN
     cb.log(f"Page: {PAGE_NAME} (Sinhala) | Sri Lanka time {time.strftime('%H:%M', sl_now())} | format {pick_format()}")
