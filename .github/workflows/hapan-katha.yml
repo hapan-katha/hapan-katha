@@ -72,7 +72,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DRY_RUN: ${{ vars.DRY_RUN || '0' }}      # set the variable to "preview" to make videos without posting
           FORMAT: ${{ vars.FORMAT || 'auto' }}     # auto, or force one: secret / folk / history
+          MIX: ${{ vars.MIX }}                     # optional daily mix, e.g. folk,folk,secret
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          BG_LOOK: ${{ vars.BG_LOOK || 'A' }}                # A sharp, B soft, C softer backgrounds
+          VOICE_ENGINE: ${{ vars.VOICE_ENGINE || 'edge' }}   # edge = Microsoft voices, gemini = acted Gemini voices
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           GRAPH_VERSION: ${{ vars.GRAPH_VERSION }}

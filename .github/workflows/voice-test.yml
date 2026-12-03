@@ -1,0 +1,35 @@
+name: Voice test
+
+# Makes two MP3s of the same funny story ("keep your eyes open"):
+#   voice_test_gemini.mp3     - every character acted by its own Gemini voice
+#   voice_test_microsoft.mp3  - the Microsoft Sinhala voices the bot uses today
+# Nothing is posted. Download the "voice-test" file at the bottom of the run page and listen to both.
+on:
+  workflow_dispatch:
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg
+        run: |
+          sudo rm -f /var/lib/man-db/auto-update
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg libcairo2-dev pkg-config fonts-dejavu-core espeak-ng fonts-noto-core
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+      - name: Speak the story both ways
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
+        run: python hapan_katha.py --voice-test
+      - uses: actions/upload-artifact@v6
+        with:
+          name: voice-test
+          path: output/
+          retention-days: 7
