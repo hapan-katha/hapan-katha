@@ -274,6 +274,8 @@ SAFETY = """SAFETY AND RESPECT (very important in Sri Lanka):
 - No religion at all: no monks, priests, temples, churches, kovils, mosques, Buddha, gods or religious rituals.
 - No politics, politicians, parties, elections, ethnic or caste jokes, and never mock any community
   (Sinhala, Tamil, Muslim, Burgher), region, accent or village. Be kind to everyone.
+- No jokes about foreigners or any nationality or skin colour ("සුද්දෝ", white people, Indians, Chinese...).
+- No rude words or insults as the joke ("කට වහගනින්", "shut up", "මෝඩයා"), no jokes about death or dying.
 - No real people (no kings, presidents, cricketers or celebrities by name), no brands or company names.
 - Family friendly: cartoon slapstick only, no alcohol jokes, nothing sexual or scary."""
 
@@ -298,6 +300,13 @@ Topic area: {theme}. Pick one specific, surprising, TRUE fact or origin story an
 - Do not name or show real historical people (no kings by name). Our recurring cast tells it: "Sunil" asks or
   doubts, "Kamala" (Kamala Miss) tells the true story; ONE invented ordinary person of that time may act it out
   (e.g. "a tired tank builder called Appuhamy"). When the story needs a king, use "Raja" (never named).
+- ERA RULES: the folk-tale characters (Mahadenamutta, his disciples Golaya and Golaya2, Andare) are legends and
+  NEVER appear in a history video. "Raja" only for facts from the time of the Sri Lankan kings (before 1815).
+  For later history (colonial times, 1800s-1900s) the invented person must belong to that time and place
+  (e.g. a hill-country villager of the 1860s, an estate kangani, a railway worker), with clothes, plants,
+  tools and places of that exact time.
+- JOKE vs FACT: a character may be funny or wrong, but the viewer must never mistake a joke for history. The
+  narrator says the real fact clearly ("ඇත්තටම නම් ...") so nobody leaves believing the funny version.
 - Choose only a WELL-KNOWN, well-documented fact you are completely sure of (the kind in school books or museum
   boards). If you are not 100 % sure every detail is true, pick a different fact.
 - The narrator states the true fact ONCE, in plain everyday words. Characters may react and joke, but never
@@ -321,8 +330,9 @@ most foolish way, followed by his disciples). Topic: {theme}.
   (his emotions: neutral, angry, shocked, smug, nervous; not "happy" grinning). The comedy comes from the others.
 - A great shape: someone is WRONGLY BLAMED (often Andare, or a villager), everyone believes it, then the truth
   comes out in a funny way. Or Mahadenamutta is sure he is right while the viewer sees he is wrong.
-- The old-kingdom world, or the folk characters dropped into modern Sri Lanka (traffic, phones, offices) for
-  extra fun. Keep the classic flavour: Andare outsmarts everyone, Mahadenamutta's 'clever' plan backfires.
+- ERA: always the old-kingdom world (palace, village, paddy field, tank, market of the kings' time). No modern
+  things at all (no phones, vehicles, tea estates, money notes, schools, colonial people or real dates).
+  Keep the classic flavour: Andare outsmarts everyone, Mahadenamutta's 'clever' plan backfires.
 - 8 to 11 beats (about 55-75 Sinhala words in all), 22-32 seconds read aloud."""
     return f"""You write narrated animated comedy shorts about everyday life in Sri Lanka that viewers find painfully
 relatable and want to send to their friends. Topic: {theme}.
@@ -387,8 +397,9 @@ Format: {fmt}. Topic: {theme}.
  "share": 1-10 how likely a Sri Lankan viewer sends it to a friend,
  "surprise": 1-10 how surprising it is.
 Write the ideas in English (a Sinhala writer will turn the chosen one into the script).
-Ideas should star our recurring characters:
-{CAST}
+{"Ideas must NOT use the folk-tale characters (Mahadenamutta, Golaya, Andare): they are legends. Use only "
+ "people who fit that exact time (invented ordinary people, or Kamala Miss telling it to Sunil today)."
+ if fmt == "history" else "Ideas should star our recurring characters:" + chr(10) + CAST}
 The best ideas make a Sri Lankan laugh out loud and want to watch the next one: a strong character clash,
 a picture that is funny on its own, and an ending nobody sees coming.
 {SAFETY}
@@ -649,8 +660,9 @@ Answer honestly, as that viewer:
  "punchline": the joke at the end in your own words, or "" if there was no clear joke,
  "lost": every line you did not understand at once, or that made no sense (quote it), [] if none,
  "laugh": 1-10, would you really laugh out loud (1 = confused or bored, 5 = small smile, 8 = laughed),
+ "rude": true if anything felt rude, mean, about death, or made fun of foreigners or any group,
  "share": 1-10, would you send it to a friend.
-Return ONLY JSON: {{"what_happened": "", "punchline": "", "lost": [], "laugh": 0, "share": 0}}""", temperature=0.2)
+Return ONLY JSON: {{"what_happened": "", "punchline": "", "lost": [], "laugh": 0, "rude": false, "share": 0}}""", temperature=0.2)
     return r if isinstance(r, dict) else {}
 
 
@@ -676,6 +688,11 @@ STORYBOARD (exactly what the viewer will see and hear, beat by beat):
 4. best_hook: which of these cover hooks would make the most Sri Lankans stop scrolling? {json.dumps(hooks, ensure_ascii=False)}
 Set safe=false if anything touches religion, monks, politics, ethnic or caste jokes, mocks any community or
 region, names or shows real people or brands, or is offensive or sexual.
+For history videos also check, and set facts_ok=false if any fails:
+ a) TIMELINE: every year, plant, crop, tool, building, piece of clothing and place fits that exact time.
+ b) CHARACTER-ERA: every character belongs to that time (Mahadenamutta, Golaya, Golaya2 and Andare are folk-tale
+    legends: in a history video facts_ok=false; Raja only before 1815).
+ c) JOKE vs FACT: if a viewer could take something a character says for real history, facts_ok=false.
 Set facts_ok=false if ANY factual or historical claim is wrong, doubtful, or a legend told as fact, or if the
 "real reason" does not truly explain the exact thing shown (e.g. "air pressure lifts the bucket" for a bucket
 pulled up a well by a rope is FALSE: the person's muscles lift it). Pseudo-science = facts_ok false
@@ -713,9 +730,12 @@ Return ONLY JSON: {{"laugh": 0, "binge": 0, "funny_score": 0, "clarity": 0, "sin
             _QUALITY["on"] = q
         lost = [str(x) for x in (viewer.get("lost") or []) if str(x).strip()][:3]
         v_laugh = int(round(float(viewer.get("laugh") or 0)))
-        cb.log(f"Cold viewer: laugh {v_laugh}, understood: {viewer.get('what_happened', '')} | "
+        cb.log(f"Cold viewer: laugh {v_laugh}{', RUDE' if viewer.get('rude') is True else ''}, understood: {viewer.get('what_happened', '')} | "
                f"punchline: {viewer.get('punchline', '') or 'NONE'} | lost on: {lost or 'nothing'}")
-        cap = v_laugh + 1
+        cap = v_laugh  # the viewer must really laugh (8+) for a story to pass on its own
+        if viewer.get("rude") is True:
+            cap = min(cap, 3)
+            reason += " FIX: a viewer found it rude or mean (insult, death, or a joke about foreigners); remove that."
         if not str(viewer.get("punchline") or "").strip():
             cap = min(cap, 4)
             reason += " FIX: the viewer found no clear joke at the end; make the last line one clear punchline."
@@ -736,8 +756,14 @@ def revise_story(story, note):
                                    "Sinhala words per beat, Sri Lankan setting, no religion or politics.")
 
 
+FOLK_ONLY = {"Mahadenamutta", "Golaya", "Golaya2", "Andare"}  # legends: never in a history video
+
+
 def validate(story):
     cast = story.get("cast") or {}
+    if story.get("format") == "history" and FOLK_ONLY & set(cast):
+        raise ValueError("folk-tale characters (" + ", ".join(sorted(FOLK_ONLY & set(cast)))
+                         + ") in a history story: rejected, writing again")
     for name in list(cast):
         if name in FOLK_CAST:  # the folk characters always look the same
             prop = (cast[name] or {}).get("prop") or "none"
