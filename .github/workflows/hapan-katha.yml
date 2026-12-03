@@ -1,0 +1,94 @@
+name: Hapan Katha Bot
+
+# Page #3 "හපන් කතා" (Sinhala). The main alarm clock is cron-job.org at 7:30 AM, 12:30 PM and 8:30 PM
+# Sri Lanka time. These GitHub times are only backups: they post only if nothing was posted in the last
+# 2.5 hours, otherwise they stop in seconds. (GitHub uses UTC: Sri Lanka = UTC + 5:30.)
+on:
+  schedule:
+    - cron: "45 2 * * *"    # 8:15 AM Sri Lanka (backup for 7:30 AM)
+    - cron: "45 7 * * *"    # 1:15 PM Sri Lanka (backup for 12:30 PM)
+    - cron: "45 15 * * *"   # 9:15 PM Sri Lanka (backup for 8:30 PM)
+  workflow_dispatch:         # "Run workflow" button, and cron-job.org (which sends scheduled=true)
+    inputs:
+      scheduled:
+        description: "true when started by the cron-job.org alarm clock"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write            # lets the bot save backgrounds and story history
+
+concurrency: hapan-katha     # never run two at once
+
+jobs:
+  make-and-post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}   # always the newest history.json
+
+      - name: Skip if this slot already has a post
+        id: gate
+        if: github.event_name == 'schedule' || inputs.scheduled == 'true'
+        run: |
+          python3 - <<'PY'
+          import calendar, json, os, time
+          skip = "false"
+          try:
+              last = json.load(open("history.json"))[-1]["date"]
+              ago = time.time() - calendar.timegm(time.strptime(last, "%Y-%m-%d %H:%M"))
+              print(f"Last post was {ago / 60:.0f} minutes ago")
+              if ago < 150 * 60:
+                  skip = "true"
+          except Exception as e:
+              print("No history yet:", e)
+          print("skip =", skip)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"skip={skip}\n")
+          PY
+
+      - uses: actions/setup-python@v6
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg and fonts
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          sudo rm -f /var/lib/man-db/auto-update   # skips a slow step that adds minutes
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg libcairo2-dev pkg-config fonts-dejavu-core espeak-ng fonts-noto-core
+      - name: Install Python packages
+        if: steps.gate.outputs.skip != 'true'
+        run: pip install -r requirements.txt
+      - name: Make and publish reel
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DRY_RUN: ${{ vars.DRY_RUN || '0' }}      # set the variable to "preview" to make videos without posting
+          FORMAT: ${{ vars.FORMAT || 'auto' }}     # auto, or force one: secret / folk / history
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GRAPH_VERSION: ${{ vars.GRAPH_VERSION }}
+        run: python hapan_katha.py
+      - name: Save new backgrounds and story history
+        if: always() && steps.gate.outputs.skip != 'true'
+        run: |
+          git config user.name "hapan-katha-bot"
+          git config user.email "hapan-katha-bot@users.noreply.github.com"
+          if [ -d backgrounds ]; then git add backgrounds; fi
+          if [ -f history.json ]; then git add history.json; fi
+          git diff --cached --quiet || (git commit -m "Save backgrounds and story history" && git pull --rebase && git push)
+      - name: Keep a copy of the video for 7 days
+        if: always() && steps.gate.outputs.skip != 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: reel
+          path: output/
+          retention-days: 7
