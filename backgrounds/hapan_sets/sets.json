@@ -1,0 +1,14 @@
+{
+ "palace_courtyard": true,
+ "royal_hall": true,
+ "village_road": false,
+ "village_house": true,
+ "paddy_field": true,
+ "tank_bund": true,
+ "tea_estate": true,
+ "fishing_beach": false,
+ "village_market": false,
+ "classroom": false,
+ "railway_station": true,
+ "ancient_town": false
+}
