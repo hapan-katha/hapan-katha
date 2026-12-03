@@ -1,0 +1,56 @@
+name: Hapan Katha - paint backgrounds
+
+# One-time Seedream backgrounds (fal.ai, $0.04 each, at most 12 per run = $0.48).
+#   1. action = paint    -> paints the sets into backgrounds/hapan_sets/pending/ and makes a numbered check sheet
+#   2. look at backgrounds/hapan_sets/_check_sheet.jpg (in the repo, or the "check-sheet" download below)
+#   3. action = approve  -> puts them into use. Bad ones? numbers = e.g. 3,7 keeps those out (paint them again).
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "paint or approve"
+        type: choice
+        options: [paint, approve]
+        default: paint
+      numbers:
+        description: "paint: only these numbers again (e.g. 3,7). approve: numbers to REJECT. Empty = all"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency: hapan-katha     # never at the same time as the video bot
+
+jobs:
+  sets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-dejavu-core
+          pip install requests pillow
+      - name: Paint or approve
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+        run: python hapan_sets.py "${{ inputs.action }}" "${{ inputs.numbers }}"
+      - name: Save to the repo
+        run: |
+          git config user.name "hapan-katha-bot"
+          git config user.email "hapan-katha-bot@users.noreply.github.com"
+          git add -A backgrounds/hapan_sets
+          git diff --cached --quiet || (git commit -m "Backgrounds: ${{ inputs.action }} ${{ inputs.numbers }}" && git pull --rebase && git push)
+      - name: Check sheet to download
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: check-sheet
+          path: backgrounds/hapan_sets/_check_sheet.jpg
+          if-no-files-found: ignore
+          retention-days: 7
