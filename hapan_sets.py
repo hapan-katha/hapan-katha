@@ -35,9 +35,11 @@ SETS = [
     (2, "royal_hall", "the king's audience hall of an old Sri Lankan kingdom: a golden throne on a low stage at the "
         "back, carved wooden pillars at the sides, brass oil lamps, red and gold cloth hangings",
      "throne hall court audience minister ministers"),
-    (3, "village_road", "a Sri Lankan village road: red earth at the roadside, coconut palms, a small boutique shop "
-        "with bananas hanging at the front on one side, a roadside bus shelter, green hills far away",
-     "road junction boutique kade bus lane roadside"),
+    (3, "village_road", "an old Sri Lankan village path from the days of the kings: a wide red-earth road with no tar, "
+        "no road markings, no power lines, no vehicles, coconut palms, a small thatched boutique shop with bananas "
+        "hanging at the front on one side, a clay-tiled roadside rest hall (ambalama) on the other, green hills far "
+        "away",
+     "road junction boutique kade bus lane roadside path ambalama"),
     (4, "village_house", "inside a Sri Lankan village house: a polished red cement floor, wooden chairs at the "
         "sides, a window with wooden shutters, framed family photos on pastel walls, a doorway to the kitchen",
      "house home room kitchen inside indoor living veranda bedroom"),
@@ -50,14 +52,16 @@ SETS = [
     (7, "tea_estate", "a Sri Lankan hill country tea estate: rows of tea bushes on rolling green hills, a white tea "
         "factory with a red roof at one side, silver oak trees, a winding path",
      "tea estate plantation hills"),
-    (8, "fishing_beach", "a Sri Lankan south coast fishing beach: golden sand, outrigger canoes pulled up on the "
-        "sand at the sides, fishing nets drying, coconut palms leaning over a turquoise sea",
+    (8, "fishing_beach", "a Sri Lankan south coast fishing beach: the whole ground is soft golden sand (no tiles, no "
+        "paving, no deck), outrigger canoes pulled up on the sand at the sides, fishing nets drying, coconut palms "
+        "leaning over a turquoise sea",
      "beach sea coast fishing fisherman fishermen ocean boat boats harbour harbor shore"),
-    (9, "village_market", "a Sri Lankan village market with no people: wooden stalls at the sides with piles of "
-        "vegetables, fruits and coconuts, colourful umbrellas and tarpaulin roofs",
+    (9, "village_market", "a Sri Lankan village market (pola) with no people: wooden stalls at the sides with piles "
+        "of vegetables, fruits and coconuts, colourful umbrellas and tarpaulin roofs, packed red-earth ground, "
+        "coconut palms and blue sky at the far end",
      "market pola stall stalls vegetables fair bazaar fruit"),
-    (10, "classroom", "a Sri Lankan school classroom: rows of wooden desks and benches at the sides, a big blank "
-         "green chalkboard on the back wall, tall windows with trees outside",
+    (10, "classroom", "a Sri Lankan school classroom: rows of plain wooden desks and benches at the sides (nothing on "
+         "the desks), a big blank green chalkboard on the back wall, tall windows with trees outside, a wall clock",
      "class classroom school tuition teacher lesson"),
     (11, "railway_station", "an old colonial-era railway station in the Sri Lankan hill country: a stone platform, "
          "a small wooden station building with a round clock, a vintage steam train at the side of the platform, "
@@ -67,7 +71,9 @@ SETS = [
          "clay pots and cloth at the sides, a bullock cart, big shady trees",
      "ancient town old city traders trader cart"),
 ]
-NO_RELIGION = " No temples, no stupas, no statues, no religious symbols, no flags."
+NO_RELIGION = (" ABSOLUTELY NO religious buildings or objects anywhere, not even small or far away: no temples, no "
+               "stupas, no dagobas, no pagodas, no white or golden domes or spires, no shrines, no statues, no Buddha, "
+               "no lamps on altars, no religious symbols, no flags. The skyline shows only trees, hills, houses and sky.")
 
 
 def prompt_for(place):
