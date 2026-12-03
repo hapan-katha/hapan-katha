@@ -1,7 +1,7 @@
-"""Hapan Katha: the 12 Sri Lankan backgrounds, painted ONCE with Seedream 4.5 (fal.ai, $0.04 each) and then reused
+"""Hapan Katha: the 16 Sri Lankan backgrounds, painted ONCE with Seedream 4.5 (fal.ai, $0.04 each) and then reused
 for free in every video. Run from GitHub: Actions -> "Hapan Katha - paint backgrounds" -> Run workflow.
 
-  python hapan_sets.py paint            paints all 12 into backgrounds/hapan_sets/pending/ + a numbered sheet
+  python hapan_sets.py paint            paints every not-yet-approved set into backgrounds/hapan_sets/pending/ + a numbered sheet
   python hapan_sets.py paint 3,7        paints only numbers 3 and 7 again (2 x $0.04)
   python hapan_sets.py approve          moves every pending picture into use
   python hapan_sets.py approve 3,7      moves all EXCEPT 3 and 7 (those stay in pending/ to be painted again)
@@ -36,13 +36,13 @@ SETS = [
         "back, carved wooden pillars at the sides, brass oil lamps, red and gold cloth hangings",
      "throne hall court audience minister ministers"),
     (3, "village_road", "an old Sri Lankan village path from the days of the kings: a wide red-earth road with no tar, "
-        "no road markings, no power lines, no vehicles, coconut palms, a small thatched boutique shop with bananas "
+        "no road markings, NO electric poles, NO wires or cables anywhere, no vehicles, coconut palms, a small thatched boutique shop with bananas "
         "hanging at the front on one side, a clay-tiled roadside rest hall (ambalama) on the other, green hills far "
         "away",
      "road junction boutique kade bus lane roadside path ambalama"),
     (4, "village_house", "inside a Sri Lankan village house: a polished red cement floor, wooden chairs at the "
         "sides, a window with wooden shutters, framed family photos on pastel walls, a doorway to the kitchen",
-     "house home room kitchen inside indoor living veranda bedroom"),
+     "house home room kitchen inside indoor living bedroom"),
     (5, "paddy_field", "green Sri Lankan paddy fields with narrow mud bunds, a small watch hut on stilts at one "
         "side, coconut palms and blue mountains far away",
      "paddy field fields farm rice harvest farmer farmers"),
@@ -52,8 +52,8 @@ SETS = [
     (7, "tea_estate", "a Sri Lankan hill country tea estate: rows of tea bushes on rolling green hills, a white tea "
         "factory with a red roof at one side, silver oak trees, a winding path",
      "tea estate plantation hills"),
-    (8, "fishing_beach", "a Sri Lankan south coast fishing beach: the whole ground is soft golden sand (no tiles, no "
-        "paving, no deck), outrigger canoes pulled up on the sand at the sides, fishing nets drying, coconut palms "
+    (8, "fishing_beach", "a Sri Lankan south coast fishing beach: the whole ground right down to the bottom edge of "
+        "the picture is soft golden sand (no tiles, no paving, no wooden deck, no boardwalk, no platform), outrigger canoes pulled up on the sand at the sides, fishing nets drying, coconut palms "
         "leaning over a turquoise sea",
      "beach sea coast fishing fisherman fishermen ocean boat boats harbour harbor shore"),
     (9, "village_market", "a Sri Lankan village market (pola) with no people: wooden stalls at the sides with piles "
@@ -71,6 +71,24 @@ SETS = [
          "clay pots and cloth at the sides, a bullock cart, big shady trees",
      "ancient town old city traders trader cart"),
 ]
+SETS += [
+    (13, "old_hut", "inside an old Sri Lankan village hut from the days of the kings: smooth mud walls, a thatched "
+         "coconut-leaf roof on rough wooden beams, a polished clay floor with a woven mat at one side, clay pots and "
+         "a wooden chest at the sides, a small wooden window letting in warm light; no pictures, no modern things",
+     "hut mud thatched old house home room kitchen inside indoor"),
+    (14, "jungle_path", "a path through the jungle in old Sri Lanka: a wide sandy footpath through tall green forest, "
+         "huge trees with hanging vines, ferns and wild flowers at the sides, beams of sunlight",
+     "jungle forest path woods journey trail wilderness"),
+    (15, "river_bank", "a calm river bank in old Sri Lanka: a wide green river, a small wooden canoe tied at the bank "
+         "on one side, bamboo clumps and big trees, a sandy bank in front",
+     "river riverbank bank stream ferry crossing canoe"),
+    (16, "teacher_veranda", "the front veranda of an old Sri Lankan village teacher's house: a clay-tiled roof on "
+         "carved wooden pillars, a smooth raised mud floor, a wooden easy chair and a low wooden bench at the "
+         "sides, a small table with palm-leaf books at one side, a garden with a jak tree and coconut palms beyond",
+     "veranda mahadenamutta teacher disciples lesson garden porch"),
+]
+OLD_TIMES_SKIP = {"village_house", "classroom", "railway_station", "tea_estate"}  # modern sets: never in folk tales
+
 NO_RELIGION = (" ABSOLUTELY NO religious buildings or objects anywhere, not even small or far away: no temples, no "
                "stupas, no dagobas, no pagodas, no white or golden domes or spires, no shrines, no statues, no Buddha, "
                "no lamps on altars, no religious symbols, no flags. The skyline shows only trees, hills, houses and sky.")
@@ -191,11 +209,14 @@ def approve(arg):
     (SET_DIR / "sets.json").write_text(json.dumps({k: approved(k) for _, k, _, _ in SETS}, indent=1))
 
 
-def match(place):
-    """The approved set whose words best match a story's place, or None."""
+def match(place, old_times=False):
+    """The approved set whose words best match a story's place, or None. Folk tales (old_times) never get the
+    modern sets (a house with photo frames, a classroom, a railway, a tea estate)."""
     words = set(re.findall(r"[a-z]+", place.lower()))
     best, score = None, 0
     for _, key, _, kw in SETS:
+        if old_times and key in OLD_TIMES_SKIP:
+            continue
         hit = len(words & set(kw.split()))
         if hit > score and approved(key):
             best, score = key, hit

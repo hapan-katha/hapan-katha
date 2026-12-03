@@ -487,9 +487,12 @@ Rules:
 - "caption": 1-2 Sinhala sentences that tease the surprise, then one easy, fun question Sri Lankans want to answer
   (about their own life, e.g. "ඔයාගේ ගමේත් මහදැනමුත්තා කෙනෙක් ඉන්නවද? 😂").
 - "hashtags": 3 to 5, starting with "{PAGE_TAG}", e.g. "#සිංහල", "#SriLanka", "#SinhalaCartoon".
-- "place": prefer one of our painted Sri Lankan sets, named with its words: palace courtyard, royal throne hall,
-  village road with a boutique, village house room, paddy field, ancient irrigation tank bund, tea estate,
-  fishing beach, village market (pola), school classroom, old railway station, ancient kingdom town.
+- "place": prefer one of our painted Sri Lankan sets, named with its words.
+  Old times (folk tales, history): palace courtyard, royal throne hall, old village road, old village mud hut,
+  Mahadenamutta's veranda, jungle path, river bank, paddy field, ancient irrigation tank bund, fishing beach,
+  village market (pola), ancient kingdom town.
+  Modern (Sunil, Kamala Miss): village house room, school classroom, old railway station, tea estate, and the
+  village road, paddy field, beach and market too.
   Otherwise a vivid, specific ENGLISH description of a Sri Lankan place (it paints the background), WITH 2-3
   story props at the sides and ONE strong light source, e.g. "Sri Lankan village road with coconut palms, a red
   bus stop and a small boutique shop, bright afternoon sun", "old Sri Lankan kingdom palace courtyard with stone
@@ -676,6 +679,7 @@ def validate(story):
                 b["prop"] = "kastane"
     for name, look in story["cast"].items():
         beautify(name, look)
+    _ERA["old"] = story.get("format") == "folk"
     key = series_of(story)
     if key and not story.get("series"):  # "මහදැනමුත්තාගේ සැලසුම් #7" as the caption's first line
         n = 1 + sum(1 for h in cb.load_history() if h.get("series") == key)
@@ -1447,12 +1451,15 @@ def grade(img, light):
     return Image.fromarray((a * 255).astype("uint8"))
 
 
+_ERA = {"old": False}  # True while making a folk tale (set in validate): only old-times painted sets
+
+
 def ai_background(place):
     """A story place that matches one of the 12 painted Sri Lankan sets uses it (free); anything else is painted
     by the free AI painters as before."""
     import hapan_sets
     light = "night" if "at night" in place else "golden" if "golden hour" in place else "day"
-    path = hapan_sets.match(place)
+    path = hapan_sets.match(place, old_times=_ERA["old"])
     if path is not None:
         cb.log(f"Painted set: {path.stem} ({light})")
         img = Image.open(path).convert("RGB")
