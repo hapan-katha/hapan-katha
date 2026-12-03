@@ -36,10 +36,10 @@ SETS = [
         "back, carved wooden pillars at the sides, brass oil lamps, red and gold cloth hangings",
      "throne hall court audience minister ministers"),
     (3, "village_road", "an old Sri Lankan village path from the days of the kings: a wide red-earth road with no tar, "
-        "no road markings, NO electric poles, NO wires or cables anywhere, no vehicles, coconut palms, a small thatched boutique shop with bananas "
-        "hanging at the front on one side, a clay-tiled roadside rest hall (ambalama) on the other, green hills far "
-        "away",
-     "road junction boutique kade bus lane roadside path ambalama"),
+        "no road markings, NO electric poles, NO wires or cables anywhere, no vehicles, coconut palms, a small "
+        "thatched boutique shop with bananas hanging at the front on one side, a big shady tree with a plain "
+        "wooden bench under it on the other side, green hills far away",
+     "road junction boutique kade bus lane roadside path"),
     (4, "village_house", "inside a Sri Lankan village house: a polished red cement floor, wooden chairs at the "
         "sides, a window with wooden shutters, framed family photos on pastel walls, a doorway to the kitchen",
      "house home room kitchen inside indoor living bedroom"),
@@ -94,14 +94,25 @@ NO_RELIGION = (" ABSOLUTELY NO religious buildings or objects anywhere, not even
                "no lamps on altars, no religious symbols, no flags. The skyline shows only trees, hills, houses and sky.")
 
 
-def prompt_for(place):
+GROUND = {  # outdoor natural sets: the ground the characters stand on (the painter otherwise adds tiles or a deck)
+    "village_road": "red earth",
+    "fishing_beach": "soft golden sand",
+    "jungle_path": "a sandy forest footpath",
+    "river_bank": "a natural sandy river bank with grass",
+}
+
+
+def prompt_for(place, key=""):
     """The Toon Twist 3D-toon look (same words as cartoon_bot.toon3d_prompt), for a Sri Lankan place."""
+    floor = (f"the natural ground of {GROUND[key]} fills the bottom half right down to the bottom edge of the "
+             f"picture, open air with no roof or frame overhead, no tiles, no paving, no wooden deck, no platform, "
+             f"no steps, no pillars in the foreground"
+             if key in GROUND else "a clear floor with visible perspective fills the bottom half")
     return (f"Stylized 3D cartoon environment, {place}. Vertical 9:16 frame from a modern animated short film: "
             f"chunky simplified 3D shapes with hand-painted textures, crisp thin black ink outlines on every edge "
             f"and silhouette, bright rich saturated colours with strong contrast, clear light from one side with "
             f"coloured shadows (never muddy brown or grey). Everything in sharp focus from front to back: no fog, "
-            f"no mist, no haze, no depth-of-field blur, no bokeh. Eye-level camera, a clear floor with visible "
-            f"perspective fills the bottom half, the horizon a little below the middle. Keep the centre of "
+            f"no mist, no haze, no depth-of-field blur, no bokeh. Eye-level camera, {floor}, the horizon a little below the middle. Keep the centre of "
             f"the floor and the whole bottom third completely clear: no furniture, tables, tools or objects in the "
             f"middle, put all props at the left and right edges and in the far background, so characters can stand "
             f"in the empty middle. Empty scene: no people, no characters, no animals, no text, no letters, no logos."
@@ -118,7 +129,7 @@ def approved(key):
 
 def paint_one(key, place, fal_key):
     r = requests.post(f"https://fal.run/{MODEL}", headers={"Authorization": f"Key {fal_key}"},
-                      json={"prompt": prompt_for(place), "image_size": {"width": 1440, "height": 2560},
+                      json={"prompt": prompt_for(place, key), "image_size": {"width": 1440, "height": 2560},
                             "num_images": 1, "enable_safety_checker": True}, timeout=300)
     if r.status_code in (401, 403):
         raise SystemExit("fal.ai refused the key (check the FAL_KEY secret, and that the account has credit)")
