@@ -517,7 +517,8 @@ KIT_ACTIONS = {
 KIT_PROPS = {
     "old": {"clay_pot": "a clay pot (any pot, jar or bowl)", "money_bag": "a cloth pouch of gold coins",
             "coin": "one gold coin", "scroll": "a rolled letter", "lantern": "a lamp", "torch": "a burning torch",
-            "broom": "a broom", "fish": "a fish", "flowers": "a bunch of flowers", "map": "a map"},
+            "broom": "a broom", "fish": "a fish", "flowers": "a bunch of flowers", "map": "a map",
+            "door": "a whole wooden house door, carried (taken off its hinges)"},
     "new": {"phone": "a phone", "book": "a book", "letter": "a letter", "umbrella": "an umbrella", "mug": "a cup of tea",
             "gift": "a wrapped gift", "cake": "a cake", "flowers": "flowers", "magnifier": "a magnifying glass",
             "map": "a map", "ice_cream": "an ice cream", "broom": "a broom", "fish": "a fish", "coin": "a coin",
@@ -635,15 +636,9 @@ CLASSIC_TALES = [
     "Look after the door: Mahadenamutta goes to the fair and tells the disciple at home to 'look after the "
     "door'. The disciple wants to see the fair too, so he takes the door off its hinges and carries it there on "
     "his back, proud that he never took his eyes off it. Meanwhile the open house stands empty for anyone. "
-    "SHOW IT WITH: the disciple arrives at the market, proud; Mahadenamutta jumps in shock; the narrator tells "
-    "the carrying; picture cards: a wooden door standing alone in the market, a hut with an empty doorway.",
-    "The goat's head in the clay pot: a goat pushes its head into a clay pot and cannot pull it out. The "
-    "disciples run to Mahadenamutta. He thinks deeply and gives grander and sillier orders: tie a rope to the "
-    "goat and all pull, then take the roof off the house to get more light. Nothing works. A small village child "
-    "walks up and simply cracks the pot with a stone; the goat is free. Mahadenamutta: 'exactly my next order!' "
-    "SHOW IT WITH: point, pull (the disciples together on one rope), shrug; the child is the one extra person "
-    "(arrive); the narrator tells the cracking; picture cards: the goat with the pot on its head, a hut with no "
-    "roof, the broken pot and the happy goat.",
+    "SHOW IT WITH: the disciple walks in holding the whole door (prop 'door') on the carrying line and keeps it "
+    "at the market; Mahadenamutta jumps in shock; picture card: the empty hut with no door, its pots and chest "
+    "gone and muddy footprints going in (thieves were there).",
     "Whatever falls from the cart: Mahadenamutta tells the disciples walking behind the bullock cart to pick up "
     "anything that falls off it. When the bull drops dung on the road, they proudly pick it up and put it in the "
     "cart next to Mahadenamutta's lunch. "
@@ -913,7 +908,8 @@ Return ONLY JSON: {{"what_happened": "", "punchline": "", "lost": [], "laugh": 0
 
 def review_story(story):
     """The editor, director and safety reviewer, for Sri Lankan viewers and natural spoken Sinhala."""
-    hooks = [h for h in [story.get("hook")] + list(story.get("hook_options") or []) if h]
+    hooks = [h for h in [story.get("hook")] + list(story.get("hook_options") or [])
+             if h and len(str(h).split()) <= HOOK_WORDS]  # the editor once chose an 8-word hook
     prompt = f"""You are a harsh Sri Lankan comedy editor, the director and the safety reviewer of a family-friendly
 Sinhala cartoon page on Facebook. The video is simple cartoon animation with Sinhala captions of the spoken words.
 Story:
@@ -1038,11 +1034,13 @@ HOOK_WORDS = 5  # the hook is the big title on the cover and over the first seco
 def short_hook(story):
     """Keeps the hook to 5 words: a shorter one of the writer's own options, else its first 5 words."""
     opts = [str(h).strip() for h in list(story.get("hook_options") or []) if str(h or "").strip()]
-    story["hook_options"] = [h for h in opts if len(h.split()) <= HOOK_WORDS] or opts[:1]
+    story["hook_options"] = [h for h in opts if len(h.split()) <= HOOK_WORDS]
     hook = str(story.get("hook") or "").strip()
     if len(hook.split()) > HOOK_WORDS:
         short = [h for h in opts if len(h.split()) <= HOOK_WORDS]
-        story["hook"] = short[0] if short else " ".join(hook.split()[:HOOK_WORDS]).rstrip(",;:-") + "..."
+        title = str(story.get("title") or "").strip()
+        story["hook"] = (short[0] if short else title if title and len(title.split()) <= HOOK_WORDS
+                         else " ".join(hook.split()[:HOOK_WORDS]).rstrip(",;:-") + "...")
         cb.log(f"Hook too long ({len(hook.split())} words): now '{story['hook']}'")
     return story
 
@@ -1542,11 +1540,49 @@ def _p_walking_stick(ctx, t):  # drawn by draw_prop() below, which knows where t
     pass
 
 
+def _draw_door(ctx, hand, face):
+    """A whole wooden house door taken off its hinges, held upright by its edge beside the person (owner: "a
+    picture of the disciple carrying the door would be lovely" - the Look after the door tale)."""
+    hx, hy = hand
+    if hy > -60:  # sitting on the floor: the door is not drawn
+        return
+    f = 1 if face >= 0 else -1
+    w, top, bot = 210.0, -500.0, -14.0  # a real house door standing on the ground beside him, his hand on its edge
+    x0, x1 = hx - f * 18, hx - f * 18 + f * w
+    left, right = min(x0, x1), max(x0, x1)
+    wood, dark, ink = (0.62, 0.38, 0.18), (0.45, 0.26, 0.11), cb.OUTLINE
+    ctx.save()
+    ctx.rectangle(left, top, right - left, bot - top)
+    cb.fill_stroke(ctx, wood, 6)
+    for k in (0.33, 0.66):  # planks
+        xx = left + (right - left) * k
+        ctx.move_to(xx, top + 6)
+        ctx.line_to(xx, bot - 6)
+    ctx.set_source_rgb(*dark)
+    ctx.set_line_width(3)
+    ctx.stroke()
+    for yy in (top + 70, bot - 70):  # the two cross battens
+        ctx.rectangle(left + 8, yy - 11, right - left - 16, 22)
+        cb.fill_stroke(ctx, dark, 4)
+    ctx.arc(x1 - f * 22, (top + bot) / 2, 9, 0, 2 * math.pi)  # the round iron ring handle
+    ctx.set_source_rgb(*ink)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    for yy in (top + 60, bot - 60):  # the hinges on the edge he holds
+        ctx.rectangle(x0 - 6 if f > 0 else x0 - 22, yy - 8, 28, 16)
+        cb.fill_stroke(ctx, (0.25, 0.25, 0.28), 3)
+    ctx.restore()
+    ctx.arc(hx, hy, 15, 0, 2 * math.pi)  # the hand over the door's edge
+    cb.fill_stroke(ctx, ink, 2)
+
+
 def draw_prop(ctx, name, hand, elbow, face, t):
     """Mahadenamutta's walking stick (polla): from the hand straight down to the floor, a curved handle on top.
     Every other prop is drawn by the engine as before."""
     if name == "kastane":
         return _draw_kastane(ctx, hand, elbow, face)
+    if name == "door":
+        return _draw_door(ctx, hand, face)
     if name != "walking_stick":
         return _engine["draw_prop"](ctx, name, hand, elbow, face, t)
     hx, hy = hand
@@ -2428,7 +2464,8 @@ def add_inserts(story):
    idea, zzz = sleeping, sparkles = something magic or shiny, money_rain = money, confetti = celebration,
    bees = bees or wasps attacking).
    "prop" (optional): what the speaker HOLDS when the story is about a thing: clay_pot (any pot, jar or
-   bowl), money_bag, coin, scroll, lantern, torch, broom, fish, letter, umbrella, book. Mahadenamutta always
+   bowl), money_bag, coin, scroll, lantern, torch, broom, fish, letter, umbrella, book, door (a whole house
+   door carried by a person). Mahadenamutta always
    holds his walking stick and the king his sword: NEVER give those two a prop (a thing they use is held by
    the person giving it to them, or shown as a picture). Nobody who pulls a rope holds a prop.
 2) {f"PICTURES: a picture card appears above the characters while they talk. Choose up to {want} beat(s) "
@@ -2444,6 +2481,9 @@ def add_inserts(story):
     f"Good: 'looking straight down into a round stone well: dark water fills the middle of the picture and one "
     f"bright full moon is reflected in that water, at night'. "
     f"Good: 'a white goat standing in a yard with its whole head stuck inside a round brown clay pot'. "
+    f"When the line is about people doing something off screen (thieves came, the house was robbed), show the "
+    f"TRACES, never the people: 'an empty mud hut with no door, its clay pots knocked over, the wooden chest "
+    f"open and empty, muddy footprints going in through the doorway'. "
     f"Good: 'an empty stone stand in a palace room where a golden treasure box used to be, two gold coins left "
     f"on the floor, at night'. Old Sri Lankan village or palace world, no text."
     if want else "PICTURES: none needed, return []."}
@@ -2467,6 +2507,9 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
             b, on = beats[i], set(scene_of[i].get("characters", []))
             if it.get("emotion") in cb.EMOTIONS:
                 b["emotion"] = it["emotion"]
+            if re.search(r"ලණු|කඹ", b.get("text", "")) and re.search(r"ඇද|අදි|අදින", b.get("text", "")) \
+                    and it.get("action") in ("tremble", "idle", "", None):
+                it["action"] = "pull"  # "we pull the rope hard!" acted with trembling: show the rope
             if it.get("action") == "pull" and not re.search(r"ලණු|ඇද|කඹ", b.get("text", "")):
                 it["action"] = "tremble"  # a rope is drawn only when the line talks about one (a door is not a rope)
             if it.get("action") in ACT_OK and not b.get("event_locked"):
@@ -2490,8 +2533,9 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
             new_scene = i > 0 and scene_of[i] is not scene_of[i - 1]
             new_face = b.get("speaker") not in ("narrator", None) and all(
                 x.get("speaker") != b["speaker"] for x in beats[:i])
-            if lab and i > 0 and (new_scene or new_face) and len(lab.split()) <= 4 and labels < 4 \
-                    and repeats == 0 and not prev_has:
+            ours = re.search(r"මහ|දැනමු|දේනමු|ගෝල|රජ|අන්දරේ", lab)  # viewers know them; Gemini misspelt the name
+            if lab and i > 0 and (new_scene or new_face) and len(lab.split()) <= 3 and len(lab) <= 18 \
+                    and labels < 4 and repeats == 0 and not prev_has and not ours:
                 b["label"] = lab
                 labels += 1
             if it.get("icon") in ICONS_OK and b.get("event", "none") in ("", "none", None, "brawl_cloud"):
@@ -2688,6 +2732,13 @@ def stage_shot(beat, xs, feet, s, fall=0.0, ext=0.0):
         cx = sum(xs.values()) / max(1, len(xs))
         cy = feet - 0.34 * cb.H / z  # feet at 84 %, heads (crowns too) below the card
         rot = 0.0
+    if beat.get("prop") == "door" and not beat.get("insert"):  # the whole door must be in the picture: it
+        x = xs.get(beat.get("focus"), cx)                       # stands beside him, on the side he faces
+        f = 1 if len(xs) == 1 or x < cb.W / 2 else -1
+        z = 2.3 if len(xs) == 1 else 1.9
+        cx = x + f * 0.07 * cb.W
+        cy = feet - 0.3 * cb.H / z
+        rot = 0.0
     # the painted place slides up, so the feet stand in the middle of its floor, never on its far edge
     return z, cx, cy, rot, bg_dy - 0.07 * cb.H
 
@@ -2814,7 +2865,10 @@ def get_good_story():
                 if best is story:
                     best, best_score = None, -1
                 continue
-            if score >= cb.MIN_SCORE:
+            known = str(story.get("theme", "")).startswith(("classic:", "owner idea:"))
+            if score >= cb.MIN_SCORE or (known and score >= cb.MIN_SCORE - 1):
+                # a classic tale or the owner's own joke is already proven: one point short is good enough
+                # (the log: 5 more drafts all stuck at 7, ~10 minutes and 5 paid writing calls for nothing)
                 return add_inserts(story)
             if score > best_score:
                 best, best_score = story, score
@@ -3065,6 +3119,7 @@ def install(module):
     cb.PROPS["walking_stick"] = (_p_walking_stick, "upright")
     cb.PROPS["kastane"] = (_p_kastane, "upright")
     cb.PROPS["clay_pot"] = (_p_clay_pot, "upright")
+    cb.PROPS["door"] = (_p_clay_pot, "upright")  # drawn by this page's draw_prop (the entry only makes it valid)
     cb.PROPS["money_bag"] = (_p_coin_pouch, cb.PROPS["money_bag"][1])
     if "bees" not in cb.EVENTS:
         cb.EVENTS["bees"] = (_ev_bees, "front", True)
