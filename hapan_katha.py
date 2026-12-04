@@ -1710,8 +1710,9 @@ def gemini(prompt, temperature=1.0):
         order = (full + lite) if _QUALITY["on"] else (lite + full)
         for model in order[:6]:
             try:
+                paid = _QUALITY["on"] and TTS_KEY and PAID_WRITING and "lite" not in model
                 r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                  params={"key": cb.GEMINI_KEY}, json=body, timeout=180)
+                                  params={"key": TTS_KEY if paid else cb.GEMINI_KEY}, json=body, timeout=180)
             except requests.RequestException as e:
                 cb.log(f"Model {model} network error ({e}), trying another")
                 continue
@@ -1731,10 +1732,12 @@ def gemini(prompt, temperature=1.0):
             try:
                 text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
                 out = json.loads(text.strip().removeprefix("```json").removesuffix("```"))
+                if isinstance(out, list) and len(out) == 1 and isinstance(out[0], dict) and "scenes" in out[0]:
+                    out = out[0]  # a story wrapped in a list ("'list' object has no attribute 'update'")
             except (KeyError, IndexError, ValueError) as e:
                 cb.log(f"Model {model} gave an unreadable answer ({e}), trying another")
                 continue
-            cb.log(f"Gemini: {model}{' (writing)' if _QUALITY['on'] else ''}")
+            cb.log(f"Gemini: {model}{' (writing)' if _QUALITY['on'] else ''}{' [paid key]' if paid else ''}")
             return out
         if rnd < GEMINI_ROUNDS - 1:
             cb.log(f"All Gemini models busy: waiting {GEMINI_WAIT} s before trying again")
@@ -1796,7 +1799,7 @@ def get_good_story():
         except Exception as e:
             cb.log(f"Draft {attempt} failed: {e}")
         time.sleep(15)
-    if overall is not None and overall_score >= cb.MIN_SCORE - 1:
+    if overall is not None and overall_score >= cb.MIN_SCORE - 2:  # 6+: better a decent video than a missed slot
         cb.log(f"Using the best draft '{overall['title']}' (score {overall_score}) so today's slot is not missed")
         return overall
     raise RuntimeError("Could not get a good enough story after 6 tries")
@@ -1827,6 +1830,9 @@ EMOTION_STYLE = {"angry": "angry", "shocked": "shocked", "happy": "happy", "smug
 # GEMINI_TTS_KEY can hold a key from a separate Google project with billing on: then only the voices are paid
 # (about 1-2 US cents a video) and the story writing stays on the free key.
 TTS_KEY = os.getenv("GEMINI_TTS_KEY", "").strip()
+# With the variable PAID_WRITING = yes, the script writing (about 6 calls a video) also uses that paid key, so it
+# gets the big Flash model instead of the small Lite one whenever the free Flash quota is used up.
+PAID_WRITING = (os.getenv("PAID_WRITING") or "").strip().lower() in ("yes", "true", "1")
 
 
 def voice_engine():
