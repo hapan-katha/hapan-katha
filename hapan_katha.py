@@ -784,8 +784,27 @@ def revise_story(story, note):
 FOLK_ONLY = {"Mahadenamutta", "Golaya", "Golaya2", "Andare"}  # legends: never in a history video
 
 
+FOREIGN = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u0900-\u0D7F\u0E00-\u0FFF]")  # Arabic, Indic (not Sinhala), Thai...
+
+
 def validate(story):
     cast = story.get("cast") or {}
+    for sc in story.get("scenes") or []:  # Gemini once put Arabic letters inside a Sinhala word ("ගැااුවා")
+        for b in sc.get("beats") or []:
+            if FOREIGN.search(b.get("text", "")):
+                bad, b["text"] = b["text"], re.sub(r"\s+", " ", FOREIGN.sub("", b["text"])).strip()
+                try:
+                    fixed = str(cb.gemini(f"""This spoken Sinhala line has broken letters: {bad}
+Rewrite it as correct, natural spoken Sinhala with the same meaning (Sinhala script only).
+Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
+                    if fixed and not FOREIGN.search(fixed):
+                        b["text"] = fixed
+                        cb.log(f"Fixed broken letters: {bad} -> {fixed}")
+                except Exception:
+                    pass
+    for k in ("hook", "title"):
+        if isinstance(story.get(k), str):
+            story[k] = FOREIGN.sub("", story[k])
     for sc in story.get("scenes") or []:  # whoever speaks must be on screen (the engine keeps only 3)
         talk = []
         for b in sc.get("beats") or []:
@@ -795,6 +814,8 @@ def validate(story):
             raise ValueError(f"{len(talk)} characters speak in one scene (max 3): writing again")
         listed = [c for c in sc.get("characters") or [] if c in cast]
         sc["characters"] = (talk + [c for c in listed if c not in talk])[:3]
+        if os.getenv("HAPAN_STAGE") != "old" and sc["characters"]:
+            sc["positions"] = STAGE_POS[len(sc["characters"])]
     lead = star_of(story.get("theme")) if story.get("format") != "history" else None
     if lead and lead not in cast:
         raise ValueError(f"the topic '{story.get('theme')}' needs {lead} as the lead, but he/she is not in it: writing again")
@@ -920,7 +941,7 @@ def word_set(text):
 CAPTION_SIZE = 72      # px on a 1080x1920 video
 CAPTION_WORDS = 3      # up to this many words on screen at once
 CAPTION_LETTERS = 13   # ...if together they have at most this many visible letters
-CAPTION_Y = 0.78       # height on screen (0.80 = lower, nearer the bottom)
+CAPTION_Y = float(os.getenv("CAPTION_Y") or 0.78)  # height on screen (GitHub variable CAPTION_Y; 0.80 = lower)
 HOOK_ON_SCREEN = True  # the hook words also appear big at the top for the first 2.5 seconds
 
 
@@ -1786,6 +1807,53 @@ def insert_prompt(desc):
             f"moment filling the frame. No text, no letters, no logos, no realistic people, no religious items.")
 
 
+def add_inserts(story):
+    """The writer often forgets the cutaway pictures, so the funniest moment was only talked about (the ink on the
+    sleeping master's forehead, the mirror). A small extra call picks the 2 beats to show as full-screen pictures."""
+    beats = [b for sc in story["scenes"] for b in sc["beats"]]
+    if sum(1 for b in beats if b.get("insert")) >= 2 or cb.OFFLINE:
+        return story
+    lines = "\n".join(f"{i}. {b['speaker']}: {b['text']}" for i, b in enumerate(beats))
+    q, _QUALITY["on"] = _QUALITY["on"], False
+    try:
+        r = cb.gemini(f"""A short Sinhala folk cartoon. Beats:
+{lines}
+Choose the 2 beats where a full-screen funny PICTURE helps most: the funny thing HAPPENING (the action the joke is
+about) and the final punchline moment. Describe each picture in English, one sentence, naming our characters
+(Mahadenamutta, Golaya, Golaya2, Andare, Raja) and exactly what they do and their faces. Old Sri Lankan village or
+palace world, no text in the picture.
+Return ONLY JSON: {{"inserts": [{{"beat": 0, "picture": ""}}, {{"beat": 0, "picture": ""}}]}}""", temperature=0.4)
+        for it in (r or {}).get("inserts", [])[:2]:
+            i = int(it.get("beat", -1))
+            if 0 <= i < len(beats) and str(it.get("picture") or "").strip() and not beats[i].get("insert"):
+                beats[i]["insert"] = it["picture"].strip()
+                cb.log(f"Added a cutaway picture to beat {i}: {beats[i]['insert']}")
+    except Exception as e:
+        cb.log(f"Could not add cutaway pictures ({e})")
+    finally:
+        _QUALITY["on"] = q
+    return story
+
+
+# The painted sets put the far end of the floor where the engine stands people (63 % down), so in wide shots
+# the characters looked tiny, at the back wall, "floating" (owner: "like jumping up and about to fall").
+# Here people stand closer together, bigger, with their feet on the near floor.
+STAGE_POS = {1: [0.5], 2: [0.42, 0.58], 3: [0.36, 0.5, 0.64]}
+
+
+def stage_shot(beat, xs, feet, s, fall=0.0, ext=0.0):
+    z, cx, cy, rot, bg_dy = _engine["stage_shot"](beat, xs, feet, s, fall, ext)
+    if os.getenv("HAPAN_STAGE") == "old":
+        return z, cx, cy, rot, bg_dy
+    if beat["shot"] in ("wide", "far") and not fall:
+        span = (max(xs.values()) - min(xs.values())) if xs else 0
+        z = max(1.45, min(2.0, 0.78 * cb.W / (span + 0.17 * cb.W)))  # bigger, but nobody cut at the sides
+        cx = sum(xs.values()) / max(1, len(xs))
+        cy = feet - 0.30 * cb.H / z  # feet at 80 % of the frame
+    # the painted place slides up, so the feet stand in the middle of its floor, never on its far edge
+    return z, cx, cy, rot, bg_dy - 0.07 * cb.H
+
+
 def get_good_story():
     """The engine's loop, but one idea is polished at most twice: if it is still not funny, a fresh story is
     written (the log showed one weak idea polished 5 times with the viewer stuck at laugh 6)."""
@@ -1820,7 +1888,7 @@ def get_good_story():
                     best, best_score = None, -1
                 continue
             if score >= cb.MIN_SCORE:
-                return story
+                return add_inserts(story)
             if score > best_score:
                 best, best_score = story, score
             if score > overall_score:
@@ -1831,7 +1899,7 @@ def get_good_story():
         time.sleep(15)
     if overall is not None and overall_score >= cb.MIN_SCORE - 2:  # 6+: better a decent video than a missed slot
         cb.log(f"Using the best draft '{overall['title']}' (score {overall_score}) so today's slot is not missed")
-        return overall
+        return add_inserts(overall)
     raise RuntimeError("Could not get a good enough story after 6 tries")
 
 
@@ -1977,7 +2045,7 @@ def install(module):
     if cb.LANGUAGE != "sinhala":
         raise RuntimeError("LANGUAGE must be sinhala before cartoon_bot is imported")
     for name in ("validate", "revise_story", "ensure_fonts", "load_background", "ai_background", "draw_prop",
-                 "draw_hat", "synth_story"):
+                 "draw_hat", "synth_story", "stage_shot"):
         _engine.setdefault(name, getattr(cb, name))
     cb.load_background = load_background
     _engine.setdefault("save_history", cb.save_history)
@@ -1989,6 +2057,7 @@ def install(module):
     cb.synth_story = synth_story
     cb.get_good_story = get_good_story
     cb.insert_prompt = insert_prompt
+    cb.stage_shot = stage_shot
     cb.ai_background = ai_background
     cb.procedural_background = procedural_background
     cb.FAMILY = {**cb.FAMILY, **FOLK_CAST}
