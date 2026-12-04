@@ -899,3 +899,16 @@ well small, far, in the left third, lower half empty; the kitchen "INDOORS ... r
   the well, whole well in the frame, fall away from it when it snaps.
 - NEXT: the owner repaints 17 and 19 and sends the sheet. If 17 is right: measure the well's mouth on the tile
   (x / 360, y / 640), put it in `PULL_AT`, send hapan_sets.py, then approve.
+
+**Update 4 Dec 2026 (no. 55): previews show a different story every run; the owner asks "will this ever end?".**
+- Owner: "are these pictures only for this story? does everything fit the storyline by itself, or do we keep
+  building one thing after another? the page has to reach a level where videos can be posted". Answer given: the
+  19 sets are paid ONCE and reused by every story in that place; picture cards are painted for each story by
+  the bot for free; nothing is built per story. What is NOT promised: every action acted out (only the kit's 14
+  actions; the rest is told by the narrator with a picture card), and every video being good.
+- AGREED WAY OF WORKING FROM HERE: no new abilities. Run 7 previews, judge each with one question ("would I post
+  this?"), fix only a fault that shows up in SEVERAL videos, then go live. The rope-to-the-well spot (`PULL_AT`)
+  is optional polish and blocks nothing.
+- hapan_katha.py: `next_unused()`: in a PREVIEW run (never saved in the history) `classic_tale()` and
+  `owner_idea()` walk through the unused items by `GITHUB_RUN_NUMBER`, so 7 previews = the 7 classic tales
+  (before, every preview took the first one: the moon tale again and again). Live runs: unchanged (first unused).

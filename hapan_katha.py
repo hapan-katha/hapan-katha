@@ -599,14 +599,22 @@ CLASSIC_TALES = [
 ]
 
 
+def next_unused(items):
+    """The first item not used yet. A PREVIEW run is never written into the history, so it would take the same
+    first item every time (the owner got the moon tale again and again): previews walk through the unused
+    items by the run's number instead, so every preview shows a different story."""
+    if not items:
+        return None
+    if cb.DRY_RUN and not cb.OFFLINE:
+        return items[int(os.getenv("GITHUB_RUN_NUMBER") or 0) % len(items)]
+    return items[0]
+
+
 def classic_tale(hist):
     if (os.getenv("CLASSICS") or "yes").lower() == "no":
         return None
     used = {h.get("theme", "") for h in hist}
-    for tale in CLASSIC_TALES:
-        if f"classic: {tale[:60]}" not in used:
-            return tale
-    return None
+    return next_unused([t for t in CLASSIC_TALES if f"classic: {t[:60]}" not in used])
 
 
 def owner_idea(hist):
@@ -616,11 +624,8 @@ def owner_idea(hist):
     except OSError:
         return None
     used = {h.get("theme", "") for h in hist}
-    for line in lines:
-        line = line.strip()
-        if line and not line.startswith("#") and f"owner idea: {line}" not in used:
-            return line
-    return None
+    lines = [ln.strip() for ln in lines]
+    return next_unused([ln for ln in lines if ln and not ln.startswith("#") and f"owner idea: {ln}" not in used])
 
 
 def star_of(theme):
