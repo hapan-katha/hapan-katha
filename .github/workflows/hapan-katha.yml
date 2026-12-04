@@ -67,11 +67,10 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TTS_KEY: ${{ secrets.GEMINI_TTS_KEY }}   # optional: a paid key only for the voices
-          FAL_KEY: ${{ secrets.FAL_KEY }}                 # cutaway pictures when Cloudflare's free quota is out (~$0.003 each)
+          FAL_KEY: ${{ secrets.FAL_KEY }}                 # picture cards (things only), about $0.003 each
           PAID_WRITING: ${{ vars.PAID_WRITING }}           # yes = script writing also uses that paid key
           HAPAN_MUSIC: ${{ vars.HAPAN_MUSIC }}             # empty = Sri Lankan village tune, engine = old marimba
           CAPTION_Y: ${{ vars.CAPTION_Y }}                 # empty = 0.78
-          INSERT_STYLE: ${{ vars.INSERT_STYLE }}           # empty = 3D pictures, flat = plain 2D
           INSERT_PAINTER: ${{ vars.INSERT_PAINTER }}       # empty = fal first (~$0.003), cloudflare = free first
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
