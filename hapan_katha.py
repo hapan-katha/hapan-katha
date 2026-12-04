@@ -622,7 +622,10 @@ CLASSIC_TALES = [
     "backs and see the moon up in the sky. Mahadenamutta, proud: 'see? I saved the moon!' "
     "SHOW IT WITH: place 'village well' at night; point, run (both disciples), pull (all three together on one "
     "rope), fall (all three together); picture cards: looking straight down into the well with the moon "
-    "reflected in the dark water (on the line where they first see it), the full moon in the night sky.",
+    "reflected in the dark water (on the line where they first see it); at the end, lying on their backs, they "
+    "look UP and point: 'the moon is back in the sky!' with a card of the full moon high in the sky, and "
+    "Mahadenamutta proudly takes the credit ('see? I put the moon back!'). The viewer must understand it was only "
+    "the moon's reflection in the water.",
     "The disciples count themselves after crossing a river: Mahadenamutta tells them to count everyone after "
     "they wade across. Each disciple counts the others and forgets himself, so one is 'missing'. They run up "
     "and down the bank crying for the lost one. A village boy makes each one shout his own number; they are "
@@ -1089,7 +1092,7 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
     for name in list(cast):
         if name in FOLK_CAST:  # the folk characters always look the same
             prop = (cast[name] or {}).get("prop") or "none"
-            if name == "Mahadenamutta" and prop == "none":  # never without his walking stick
+            if name == "Mahadenamutta":  # always his walking stick (the writer once gave him a torch)
                 prop = "walking_stick"
             if name == "Raja" and prop not in ROYAL_PROPS:  # the king holds royal things only: his kastane
                 prop = "kastane"
@@ -2268,6 +2271,7 @@ GEMINI_WAIT, GEMINI_ROUNDS = 65, 3
 
 
 _SLOW = set()
+_BUSY = set()  # Flash models that stayed busy through the waits once in this run
 
 
 def gemini(prompt, temperature=1.0):
@@ -2281,8 +2285,20 @@ def gemini(prompt, temperature=1.0):
         for model in [m for m in order if m not in _SLOW][:6] or order[:6]:
             try:
                 paid = _QUALITY["on"] and TTS_KEY and PAID_WRITING and "lite" not in model
-                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                  params={"key": TTS_KEY if paid else cb.GEMINI_KEY}, json=body, timeout=90)
+                # Writing with Flash: Google's "busy" (503) usually clears in seconds (the log: every writing call
+                # fell to Lite after ONE 503), so wait and ask the same model again twice before going down.
+                patient = _QUALITY["on"] and "lite" not in model and model not in _BUSY
+                for wait in ((0, 8, 20) if patient else (0,)):
+                    if wait:
+                        cb.log(f"Model {model} busy (HTTP {r.status_code}): asking it again in {wait} s")
+                        time.sleep(wait)
+                    r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                      params={"key": TTS_KEY if paid else cb.GEMINI_KEY}, json=body, timeout=90)
+                    if r.status_code not in (500, 502, 503, 504):
+                        break
+                else:
+                    if patient:
+                        _BUSY.add(model)  # still busy after 28 s: one try only from now on (this run)
             except requests.RequestException as e:
                 cb.log(f"Model {model} network error ({e}), trying another")
                 if "timed out" in str(e).lower():
@@ -2362,7 +2378,9 @@ def insert_prompt(desc):
             f"Thick dark outlines, flat bright colours with simple soft shading, simple rounded shapes, funny and "
             f"charming, details of {era}. The main thing is big and clear in the middle and easy to understand "
             f"in one second. {back}. Landscape picture. Only things in the picture: nobody there, no people, "
-            f"no human figures, no hands, no text, no letters, no logos, no religious items.")
+            f"no human figures, no hands, no text, no letters, no logos. ABSOLUTELY NO religious buildings or "
+            f"objects anywhere, not even far away: no temples, no stupas, no pagodas, no spires, no shrines, no "
+            f"statues. Buildings, if any, are only plain village huts with thatched roofs.")
 
 
 ICONS_OK = ["question_marks", "lightbulb", "zzz", "sparkles", "money_rain", "confetti", "bees"]
@@ -2414,7 +2432,9 @@ def add_inserts(story):
    holds his walking stick and the king his sword: NEVER give those two a prop (a thing they use is held by
    the person giving it to them, or shown as a picture). Nobody who pulls a rope holds a prop.
 2) {f"PICTURES: a picture card appears above the characters while they talk. Choose up to {want} beat(s) "
-    f"(never two beats in a row; beat 0 is fine) where SEEING THE THING makes the viewer follow or laugh: the "
+    f"(never two beats in a row; beat 0 is fine) where SEEING THE THING makes the viewer follow or laugh. The "
+    f"FIRST card ALWAYS goes on the line where the story's strange thing is first seen or said (the moon in the "
+    f"well, the door in the market, the goat with the pot): the viewer must SEE it right away. Then: the "
     f"object, animal, place or result that line is about, ON the line that talks about it. The painter has not "
     f"read the story and paints exactly the words, so write ONE English sentence of 14 to 28 words that says "
     f"WHAT fills the picture, WHERE each thing is, and from where we look. Only THINGS: objects, animals, food, "
@@ -2456,6 +2476,9 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
                 b["reactions"] = reac
             crew = [n for n in (it.get("together") or []) if n in on and n != b.get("focus")
                     and story["cast"].get(n, {}).get("role") != "kandyan_king"]
+            if re.search(r"තුන්දෙනාම|තුන්දෙනා|දෙන්නාම|දෙන්නා|ඔක්කොම|සේරම|හැමෝම|එකට", b.get("text", "")):
+                crew = [n for n in on if n != b.get("focus")  # "all three pulled": then all three DO it
+                        and story["cast"].get(n, {}).get("role") != "kandyan_king"]
             if crew and b.get("action") in ("run", "fall", "celebrate", "jump", "tremble", "walk", "pull"):
                 b["together"] = crew
             else:
@@ -2714,9 +2737,11 @@ Look at the picture as a viewer who sees it for two seconds.
 "shows": true only when the main thing is there AND arranged as the text says (for a moon reflected in the water
 inside a well: false when the moon is only up in the sky, or when no water is seen inside the well).
 "people": true when any person, face or hand is in it. "text": true when letters or words are in it.
+"religious": true when ANY temple, stupa, pagoda, spire, shrine, statue or religious symbol is in it, even small
+or far away (a fancy palace-like building with golden spires counts).
 "fix": when shows is false, ONE English sentence (14 to 28 words) telling the painter more exactly what must fill
 the picture, where each thing is and from where we look. Only things, no people.
-Return ONLY JSON: {{"shows": true, "people": false, "text": false, "sees": "what the picture really shows", "fix": ""}}""",
+Return ONLY JSON: {{"shows": true, "people": false, "text": false, "religious": false, "sees": "what the picture really shows", "fix": ""}}""",
                          [buf.getvalue()])
     return r if isinstance(r, dict) else None
 
@@ -2745,10 +2770,11 @@ def insert_image(desc):
         if r is None:
             cb.log("Picture check could not run: the picture is used as it is")
             return img
-        if r.get("shows") and not r.get("people") and not r.get("text"):
+        if r.get("shows") and not r.get("people") and not r.get("text") and not r.get("religious"):
             cb.log(f"Picture check OK (try {attempt}): {r.get('sees', '')}")
             return img
-        why = "people in it" if r.get("people") else "letters in it" if r.get("text") else "it does not show the idea"
+        why = ("a temple or other religious thing in it" if r.get("religious") else "people in it" if r.get("people")
+               else "letters in it" if r.get("text") else "it does not show the idea")
         cb.log(f"Picture check FAILED (try {attempt}, {why}): the painter drew '{r.get('sees', '')}'")
         text = thing_only(r.get("fix")) or desc
     cb.log("No picture for this moment (two wrong pictures): it stays on the stage")

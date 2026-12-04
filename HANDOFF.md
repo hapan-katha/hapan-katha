@@ -953,3 +953,31 @@ although the narrator says "that night"; the key moment (eyes wide open while th
 card text was the key "gold_box", so the painter drew a box still standing there. Fixes: `thing_only()` drops
 picture texts under 4 words (the director then writes a real one); `SERIES_FORMULA` asks to SHOW what they did
 and to start a new scene with its own light when time passes.
+
+**Update 4 Dec 2026 (no. 60): new free Gemini project for this page (owner).** The run's log: no more 429 (quota)
+but Flash answered 503 ("busy", Google's servers) on every writing call, so all drafts were still written by
+Lite (scores 5-7, best 6 used). `gemini()`: a writing call to a Flash model that answers 500/502/503/504 asks the
+same model again after 8 s and 20 s before going down; a model that stays busy through that is put in `_BUSY`
+and gets one try only for the rest of the run (gemini-4-hydrogen was busy all the time). Log line: "Model X busy
+(HTTP 503): asking it again in 8 s".
+
+**Update 4 Dec 2026 (no. 61): reel "the moon in the well" (series mode, director working).**
+Good: 7 lines, night scenes, acting on every line, pull then fall together, picture check passed.
+Faults and fixes (hapan_katha.py):
+- The last card ("the full moon in the night sky") showed a big TEMPLE with golden spires (the page never shows
+  religion). `insert_prompt()` now says no temples/stupas/spires/shrines/statues, only thatched huts; the
+  `picture_check()` answer has "religious": true -> painted again, then no card. Log: "a temple or other
+  religious thing in it".
+- Mahadenamutta held a TORCH all video (the writer gave it in the cast): `validate()` now always gives him his
+  walking stick.
+- No card where the strange thing is first seen (the moon in the well): the director prompt now says the FIRST
+  card always goes on the line where the story's strange thing is first seen or said.
+
+**Update 4 Dec 2026 (no. 62): owner on the moon reel: "the other disciple does not pull; the moon only being a
+reflection is not shown; not funny".** Fixes: a line with තුන්දෙනාම / දෙන්නාම / ඔක්කොම / සේරම / හැමෝම / එකට
+makes EVERYONE on screen do the action (director's "together" no longer decides alone); the moon tale's hint now
+ends with them on their backs pointing up at the moon "back in the sky" + Mahadenamutta taking the credit.
+Not funny = the Lite writer (Flash busy). Options given: A paid writing, B Claude writes scripts the owner
+approves, C both. Owner chose A (PAID_WRITING = yes). NOTE (corrected to the owner): with PAID_WRITING every
+WRITING call to a Flash model uses the paid key (`paid = _QUALITY and TTS_KEY and PAID_WRITING and not lite`),
+not only when the free quota is busy; reviews, director and checks stay on the free key.
