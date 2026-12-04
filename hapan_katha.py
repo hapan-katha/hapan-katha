@@ -442,6 +442,46 @@ Return ONLY JSON: {{"pick": 0, "why": "one sentence"}}""", temperature=0.3)
 IDEAS_FILE = Path("ideas.txt")
 
 
+# Classic village folk tales Sri Lankans already know and laugh at (old folklore, retold in our own words).
+# Gemini's brand-new jokes kept landing flat; these have made people laugh for generations. Used one per folk
+# slot after the owner's own ideas, each once. Variable CLASSICS = no turns them off.
+CLASSIC_TALES = [
+    "Mahadenamutta and the goat's head stuck in a clay pot: a goat pushes its head into a clay pot and cannot "
+    "pull it out. Mahadenamutta thinks deeply and orders the disciples to cut off the goat's head. The head is "
+    "still inside the pot, so he orders them to break the pot. They lose the goat AND the pot, and he is proud: "
+    "'without my wisdom you would still be stuck'.",
+    "The disciples count themselves after crossing a river: Mahadenamutta tells them to count everyone after "
+    "they wade across. Each disciple counts the others and forgets himself, so one is 'missing'. They weep that "
+    "one drowned. A village boy makes each one shout his own number; they are amazed the drowned one came back.",
+    "The moon fell in the well: the disciples see the moon in the village well at night and run to "
+    "Mahadenamutta. He orders them to pull it out with a hook on a rope. The hook catches a stone, the rope snaps, "
+    "they all fall on their backs and see the moon in the sky. Mahadenamutta: 'we saved the moon!'",
+    "Pull the door after you: Mahadenamutta goes to the fair and tells the disciple to 'look after the door' "
+    "of the house. The disciple takes the door off its hinges and carries it to the fair on his back so he can "
+    "look after it. Thieves walk into the open house.",
+    "Whatever falls from the cart: Mahadenamutta tells the disciples walking behind the bullock cart to pick up "
+    "anything that falls off it. When the bull drops dung on the road, they proudly pick it up and put it in the "
+    "cart next to Mahadenamutta's lunch.",
+    "Andare and his wife both 'die': short of money, Andare tells the king his wife died and gets money for the "
+    "funeral; his wife tells the queen Andare died and gets money too. The king and queen argue about who died "
+    "and come to the house: both lie still on mats. The king says he will reward whoever died first, and Andare "
+    "sits up: 'I did, Your Majesty!'",
+    "Keep your eyes open (the page's best joke): Mahadenamutta must guard the king's gold box at night and orders "
+    "the disciples to keep their eyes open all night. A thief comes and takes the box while they watch with eyes "
+    "wide open. Next morning: 'you only told us to keep our eyes open!'",
+]
+
+
+def classic_tale(hist):
+    if (os.getenv("CLASSICS") or "yes").lower() == "no":
+        return None
+    used = {h.get("theme", "") for h in hist}
+    for tale in CLASSIC_TALES:
+        if f"classic: {tale[:60]}" not in used:
+            return tale
+    return None
+
+
 def owner_idea(hist):
     """The owner's own joke ideas (ideas.txt in the repo, one per line) go first, one per folk slot, each once."""
     try:
@@ -477,6 +517,10 @@ def write_story():
     mine = owner_idea(hist) if fmt == "folk" and os.getenv("FORMAT", "auto").lower() in ("auto", "folk") else None
     if mine:
         theme = f"owner idea: {mine}"
+    elif fmt == "folk":
+        mine = classic_tale(hist)
+        if mine:
+            theme = f"classic: {mine[:60]}"
     cb.log(f"Format: {fmt} | topic: {theme}")
     made = "\n".join(f"- {h['title']}: {h['first']} ... {h['punchline']}" for h in hist[-40:]) or "- (none yet)"
     try:
@@ -491,8 +535,9 @@ def write_story():
         fmt = "folk"
         theme = random.choice(FOLK_SI)
     idea_text = (f"""
-THE PAGE OWNER'S OWN JOKE IDEA (he knows what makes Sri Lankans laugh; build the whole video around it, keep
-its funny core exactly, add the setup, the build-up and a strong final punchline):
+THE STORY TO TELL (the page owner's own joke, or a classic Sri Lankan folk tale people already love: tell it in
+your own words, keep its funny core and its ending exactly, act the key moment out on screen, clear setup,
+build-up and a strong final punchline):
 {mine}
 """ if mine else f"""
 BUILD THE VIDEO AROUND THIS IDEA:
@@ -528,7 +573,7 @@ whole funny picture, in the old Sri Lankan village or palace world.
 ACT OUT THE STORY, DON'T NARRATE IT: the event the joke depends on (a thief comes and steals, the disciples
 paint the master's face, the king's cake falls) HAPPENS ON SCREEN, played by the characters in its own scene:
 the person walks in ("arrive"), does it (with a prop if one fits: money_bag, coin, scroll, lantern, torch,
-broom, fish, letter, umbrella...), runs off ("run") or falls ("fall"), while the others watch with big
+broom, fish, letter, umbrella, clay_pot...), runs off ("run") or falls ("fall"), while the others watch with big
 reactions. The narrator only adds a few words. A minor person (a thief, a merchant, a farmer) may join the
 cast for this, with "gender" and "role": "villager".
 WHO SPEAKS IS ON SCREEN: every character who speaks in a scene is in that scene's "characters" (max 3).
@@ -1305,6 +1350,53 @@ def _ev_gold_rain(ctx, lt, g, t):
         ctx.restore()
 
 
+def _p_clay_pot(ctx, t):
+    """A Sri Lankan clay pot (kalaya) with a red cloth tied over its mouth."""
+    ctx.move_to(-30, -112)
+    ctx.curve_to(-78, -96, -84, -20, -40, -4)
+    ctx.line_to(40, -4)
+    ctx.curve_to(84, -20, 78, -96, 30, -112)
+    ctx.close_path()
+    cb.fill_stroke(ctx, (0.72, 0.36, 0.2), 5)
+    cb.ellipse(ctx, 0, -62, 54, 6)
+    ctx.set_source_rgba(0.5, 0.22, 0.1, 0.6)
+    ctx.fill()
+    cb.ellipse(ctx, 0, -114, 36, 12)
+    cb.fill_stroke(ctx, (0.85, 0.18, 0.16), 4)
+    ctx.move_to(-30, -108)
+    ctx.line_to(-38, -92)
+    ctx.move_to(30, -108)
+    ctx.line_to(38, -92)
+    ctx.set_source_rgb(0.85, 0.18, 0.16)
+    ctx.set_line_width(5)
+    ctx.stroke()
+
+
+def _ev_bees(ctx, lt, g, t):
+    """A buzzing swarm of bees around the person (yellow and black, little wings)."""
+    s = g["s"]
+    rnd = random.Random(7)
+    for j in range(16):
+        a = lt * rnd.uniform(3, 6) + j
+        rx, ry = rnd.uniform(120, 260) * s, rnd.uniform(80, 200) * s
+        x = g["x"] + math.cos(a) * rx + math.sin(lt * 23 + j) * 8 * s
+        y = g["head"] + math.sin(a * 1.3) * ry
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(math.cos(a) * 0.6)
+        for side in (-1, 1):  # wings
+            cb.ellipse(ctx, side * 9 * s, -14 * s, 9 * s, 12 * s * abs(math.sin(lt * 40 + j)))
+            ctx.set_source_rgba(0.9, 0.95, 1, 0.8)
+            ctx.fill()
+        cb.ellipse(ctx, 0, 0, 16 * s, 11 * s)
+        cb.fill_stroke(ctx, (1.0, 0.8, 0.1), 3 * s)
+        for k in (-5, 5):
+            ctx.rectangle((k - 2) * s, -10 * s, 4 * s, 20 * s)
+            ctx.set_source_rgb(0.1, 0.1, 0.12)
+            ctx.fill()
+        ctx.restore()
+
+
 _PHONE = {}
 
 
@@ -2004,7 +2096,7 @@ def insert_prompt(desc):
             f"No text, no letters, no logos, no realistic people, no religious items.")
 
 
-ICONS_OK = ["question_marks", "lightbulb", "zzz", "sparkles", "money_rain", "confetti"]
+ICONS_OK = ["question_marks", "lightbulb", "zzz", "sparkles", "money_rain", "confetti", "bees"]
 ACT_OK = ["idle", "point", "shrug", "celebrate", "jump", "tremble", "dizzy", "fall", "sit", "walk", "run"]
 
 
@@ -2032,14 +2124,20 @@ def add_inserts(story):
    Use "neutral" only when nothing happens. "fall" only if they really fall down.
    "label" (only on 3 to 5 beats, never on beat 0): a short Sinhala NAME TAG shown at the top so a viewer without sound still
    follows: the key person, place, thing, number or "X = Y" at that moment (1 to 4 words, e.g. "රන් පෙට්ටිය",
-   "නොපෙනෙන පාලම", "පහුවදා උදේ"). Never a whole sentence, never the same words as the spoken line.
+   "නොපෙනෙන පාලම", "පහුවදා උදේ"). Never a whole sentence, NEVER any word that is in that beat's spoken line
+   (the caption already shows those), never on two beats in a row.
    "icon" (optional, only where it really fits): one of {ICONS_OK} (question_marks = confusion, lightbulb = an
-   idea, zzz = sleeping, sparkles = something magic or shiny, money_rain = money, confetti = celebration).
+   idea, zzz = sleeping, sparkles = something magic or shiny, money_rain = money, confetti = celebration,
+   bees = bees or wasps attacking).
+   "prop" (optional): what the speaker HOLDS when the story is about a thing: clay_pot (any pot, jar or
+   bowl), money_bag, coin, scroll, lantern, torch, broom, fish, letter, umbrella, book. The king holds only
+   royal things, so a thing the king uses is held by the person giving it to him or shown as a picture.
 2) {f"PICTURES: choose the {want} beat(s) where a full-screen funny picture helps most (the funny thing "
     f"HAPPENING, the final punchline moment, then any other big moment); describe each in one English sentence, "
     f"naming our characters, what they do and their faces, old Sri Lankan village or palace world, no text."
     if want else "PICTURES: none needed, return []."}
-Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "reactions": {{}}, "label": "", "icon": ""}}],
+Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "reactions": {{}}, "label": "", "icon": "",
+ "prop": ""}}],
  "inserts": [{{"beat": 0, "picture": ""}}]}}""", temperature=0.5) or {}
         acted = labels = 0
         for it in r.get("beats", []):
@@ -2055,11 +2153,16 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "reactions"
             if reac:
                 b["reactions"] = reac
             lab = FOREIGN.sub("", str(it.get("label") or "")).strip()
-            if lab and len(lab.split()) <= 5 and labels < 5:
+            said = {_clean(w) for w in b.get("text", "").split()}
+            repeats = sum(1 for w in lab.split() if _clean(w) in said)
+            prev_has = i > 0 and beats[i - 1].get("label")
+            if lab and len(lab.split()) <= 4 and labels < 4 and repeats == 0 and not prev_has:
                 b["label"] = lab
                 labels += 1
-            if it.get("icon") in ICONS_OK and b.get("event", "none") in ("", "none", None):
+            if it.get("icon") in ICONS_OK and b.get("event", "none") in ("", "none", None, "brawl_cloud"):
                 b["event"] = it["icon"]
+            if it.get("prop") in cb.PROPS and (b.get("focus") != "Raja" or it["prop"] in ROYAL_PROPS):
+                b["prop"] = it["prop"]
             acted += 1
         cb.log(f"Director: acting set on {acted} of {len(beats)} lines, {labels} name tags")
         for it in (r.get("inserts") or [])[:want]:
@@ -2411,6 +2514,9 @@ def install(module):
     cb.save_history = save_history
     cb.PROPS["walking_stick"] = (_p_walking_stick, "upright")
     cb.PROPS["kastane"] = (_p_kastane, "upright")
+    cb.PROPS["clay_pot"] = (_p_clay_pot, "upright")
+    if "bees" not in cb.EVENTS:
+        cb.EVENTS["bees"] = (_ev_bees, "front", True)
     cb.draw_prop = draw_prop
     cb.draw_hat = draw_hat
     cb.synth_story = synth_story
