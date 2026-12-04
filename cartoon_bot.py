@@ -4328,8 +4328,8 @@ def render(story, voice, audio, beats, out_path, tmp):
                 continue
             fn, layer, lasting = EVENTS[b2["event"]]
             st = b2["start"] + EVENT_DELAY
-            if story.get("hook") and not toon_twist() and b2["event"] in ("question_marks", "lightbulb", "zzz",
-                                                                           "hearts"):
+            if story.get("hook") and (HOOK_IN_VIDEO if HOOK_IN_VIDEO is not None else not toon_twist()) \
+                    and b2["event"] in ("question_marks", "lightbulb", "zzz", "hearts"):
                 st = max(st, 2.6)  # don't stack gags on top of the hook title
             end2 = (beats[k2 + 1]["start"] + 0.15 if k2 + 1 < len(beats) else dur) if lasting else st + 2.2
             if st <= t <= end2:
