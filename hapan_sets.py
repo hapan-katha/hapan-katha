@@ -88,26 +88,40 @@ SETS += [
      "veranda mahadenamutta teacher disciples lesson garden porch"),
 ]
 SETS += [  # added for the classic folk tales (a story needs a place the kit did not have: paint it ONCE here)
-    (17, "village_well", "the village well of an old Sri Lankan village in the days of the kings: ONE big round "
-         "old stone well with a low mossy stone wall, a wooden frame over it with a rope and a wooden bucket, "
-         "standing at the LEFT edge of the picture; all the rest is wide open flat red-earth ground; coconut palms, "
-         "banana trees and one mud hut with a thatched roof far behind",
+    (17, "village_well", "a wide open village ground in old Sri Lanka in the days of the kings, with the village "
+         "well in the background: ONE small round old stone well with a low mossy stone wall and a wooden frame "
+         "with a rope and a wooden bucket over it. The well is FAR from the camera, in the middle distance, in the "
+         "LEFT third of the picture (not touching the left edge, not in the centre). It is small in the picture, "
+         "only about one eighth of the picture's width, and stands on the ground just below the horizon. NOTHING "
+         "in the foreground: the whole lower half of the picture, from the left edge to the right edge, is only "
+         "empty flat red earth. Coconut palms, banana trees and one mud hut with a thatched roof far behind",
      "well stone water bucket linda"),
     (18, "walauwa", "the front yard of a rich man's old manor house (walauwa) in old Sri Lanka: a long white house "
          "with a clay-tiled roof and a veranda with round white pillars across the far side, a wide sandy front "
          "yard, flower bushes and a big mango tree at the sides, a bullock cart parked at the far side",
      "walauwa manor mansion rich mudalali merchant landlord yard house"),
-    (19, "old_kitchen", "inside the kitchen of an old Sri Lankan village house in the days of the kings: at one "
-         "side a clay hearth of three stones with a clay cooking pot over a small fire and firewood stacked beside "
-         "it, at the other side clay pots and coconut-shell spoons on a rough wooden shelf and a grinding stone, "
-         "smoke-darkened mud walls, a smooth clay floor, a small wooden window",
+    (19, "old_kitchen", "INDOORS, inside the closed kitchen room of an old Sri Lankan village house in the days of "
+         "the kings: a low thatched coconut-leaf roof on rough wooden beams covers the whole top of the picture, a "
+         "smoke-darkened mud back wall goes across the whole width; NO sky, no open top, no outdoor view (only "
+         "one small wooden window in a side wall). At one side a clay hearth of three stones with a clay cooking "
+         "pot over a small fire and firewood stacked beside it; at the other side clay pots and coconut-shell "
+         "spoons on a rough wooden shelf and a grinding stone; a smooth clay floor",
      "kitchen hearth cooking cook fire stove"),
 ]
 OLD_TIMES_SKIP = {"village_house", "classroom", "railway_station", "tea_estate"}  # modern sets: never in folk tales
 # Until a new set is painted and approved, its stories play in the nearest old one
 FALLBACK = {"village_well": "village_road", "walauwa": "ancient_town", "old_kitchen": "old_hut"}
-# Where the thing people PULL on stands in a set: -1 = at the left (the rope goes out to the left), 1 = right
+# Where the thing people PULL on stands in a set: -1 = at the left (the rope goes out to the left), 1 = right.
+# These sets are never mirrored.
 PULL_SIDE = {"village_well": -1}
+# The exact spot in the painted picture where a pulled rope ends (the top of the well), as shares of its width
+# and height. MEASURED from the approved picture, so it is filled in after a set is approved (None = the rope
+# just leaves the picture on PULL_SIDE).
+PULL_AT = {}
+# People stand this much further from the pulled thing (a share of the frame's width), so they never stand on it
+STAGE_SHIFT = {"village_well": 0.12}
+# A painter sometimes draws a thin dark frame around the picture: this share is cut off every edge
+TRIM = {"walauwa": 0.02}
 
 NO_RELIGION = (" ABSOLUTELY NO religious buildings or objects anywhere, not even small or far away: no temples, no "
                "stupas, no dagobas, no pagodas, no white or golden domes or spires, no shrines, no statues, no Buddha, "
@@ -282,6 +296,30 @@ def pull_side(place, old_times=False):
     """Which way a rope goes in this place (-1 left, 1 right), or None when the set in use has nothing to pull on."""
     p = match(place, old_times)
     return PULL_SIDE.get(p.stem) if p else None
+
+
+def pull_at(place, old_times=False):
+    """The spot in the set in use where a rope ends, as (share of width, share of height), or None."""
+    p = match(place, old_times)
+    return PULL_AT.get(p.stem) if p else None
+
+
+def stage_shift(place, old_times=False):
+    """How far the people stand away from the thing they pull on, as a signed share of the frame's width."""
+    p = match(place, old_times)
+    if not p or p.stem not in PULL_SIDE:
+        return 0.0
+    return -PULL_SIDE[p.stem] * STAGE_SHIFT.get(p.stem, 0.0)
+
+
+def open_set(path):
+    """The painted picture of a set, ready to use (a painted frame around it cut off)."""
+    img = Image.open(path).convert("RGB")
+    cut = TRIM.get(Path(path).stem, 0)
+    if cut:
+        w, h = img.size
+        img = img.crop((int(w * cut), int(h * cut), int(w * (1 - cut)), int(h * (1 - cut))))
+    return img
 
 
 if __name__ == "__main__":

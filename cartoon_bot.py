@@ -65,7 +65,7 @@ NIGHT_DIM = None  # pages may set e.g. 0.35: characters darken and turn moon-blu
 RUN_EXIT = None  # pages may set True: a "run" leaves the picture (all runners the same way) and the runner stays
 #                  away until they speak or act again (default None = the short dash toward the others)
 GROUP_FACE = None  # pages may set a tuple of actions (e.g. ("pull",)): group_dir() says which way they all face
-CAST_OVERLAY = None  # pages may set a function(ctx, t) drawn over the whole cast (a rope they all hold)
+CAST_OVERLAY = None  # pages may set a function(ctx, t, view) drawn over the whole cast (a rope they all hold)
 HOOK_CARD_AT = 1.5  # with INSERT_PANEL: a picture card on the very first line comes after this many seconds
 INSERT_PANEL = None  # pages may set (top, height) as shares of H: a cutaway picture becomes a framed panel above
 #                      the characters, who stay on screen (default None = the picture fills the screen)
@@ -4293,6 +4293,8 @@ def render(story, voice, audio, beats, out_path, tmp):
                     rot = (0.06 if bi % 2 else -0.06) * smootherstep(frames / 18)
             else:  # every hold keeps pushing in, never a dead-still camera
                 push = creep ** frames
+            if beat.get("steady"):  # (pages) a line framed exactly, e.g. everybody on one rope: barely any push
+                push, rot = min(push, 1.04), 0.0
             z *= min({"far": 1.6, "wide": 1.45, "closeup": 1.12, "extreme_closeup": 1.08}.get(shot, 1.3), push)
             if rot:
                 z *= 1 + abs(rot)
@@ -4418,8 +4420,8 @@ def render(story, voice, audio, beats, out_path, tmp):
                            levels[i] if talking_now == name else 0, talking_now == name,
                            any(0 <= t - b < 0.11 for b in blinks[name]), t + hash(name) % 7, hop,
                            draw_act, draw_at, loom, None if draw_act == "hug" else prop_at[bi][name])
-        if CAST_OVERLAY:
-            CAST_OVERLAY(ctx, t)
+        if CAST_OVERLAY:  # view: where the background sits on screen right now, so a page can find a spot in it
+            CAST_OVERLAY(ctx, t, {"bg": (zb, cxb, cyb, bg_dy, rot), "scene": si, "beat": beat})
         for _, fn, layer, lt, geo in active:
             if layer == "front":
                 fn(ctx, lt, geo, t)

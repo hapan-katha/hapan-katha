@@ -1008,7 +1008,9 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
         listed = [c for c in sc.get("characters") or [] if c in cast]
         sc["characters"] = (talk + [c for c in listed if c not in talk])[:3]
         if os.getenv("HAPAN_STAGE") != "old" and sc["characters"]:
-            sc["positions"] = STAGE_POS[len(sc["characters"])]
+            import hapan_sets
+            shift = hapan_sets.stage_shift(sc.get("place", ""), old_times=story.get("format") == "folk")
+            sc["positions"] = [min(0.88, max(0.12, p + shift)) for p in STAGE_POS[len(sc["characters"])]]
     picture_rules(story)
     lead = star_of(story.get("theme")) if story.get("format") != "history" else None
     if lead and lead not in cast:
@@ -1071,6 +1073,7 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
                 b["prop"] = "kastane"
     for name, look in story["cast"].items():
         beautify(name, look)
+    picture_rules(story)  # once more: the engine's own check may have changed a shot
     _ERA["old"] = story.get("format") == "folk"
     key = series_of(story)
     if key and not story.get("series"):  # "මහදැනමුත්තාගේ සැලසුම් #7" as the caption's first line
@@ -1956,12 +1959,15 @@ def ai_background(place):
     by the free AI painters as before."""
     import hapan_sets
     light = "night" if "at night" in place else "golden" if "golden hour" in place else "day"
-    path = hapan_sets.match(place, old_times=_ERA["old"])
+    plain = place
+    for words in cb.LIGHT_WORDS.values():  # ("... warm glowing windows and street lamps" must not pick the road)
+        plain = plain.replace(words, "")
+    path = hapan_sets.match(plain, old_times=_ERA["old"])
     if path is not None:
         cb.log(f"Painted set: {path.stem} ({light})")
-        img = Image.open(path).convert("RGB")
-        if random.random() < 0.5:  # mirror half the time, so the same set looks a little different
-            img = img.transpose(Image.FLIP_LEFT_RIGHT)
+        img = hapan_sets.open_set(path)
+        if path.stem not in hapan_sets.PULL_SIDE and random.random() < 0.5:
+            img = img.transpose(Image.FLIP_LEFT_RIGHT)  # mirror half the time: the same set looks a little different
         return soften(grade(img, light))
     return _engine["ai_background"](place)
 
@@ -2413,6 +2419,7 @@ def picture_rules(story):
                 if b.get("event") in HEAD_ICONS:
                     b["event"] = "none"
             if b.get("action") == "pull":
+                b["steady"] = True  # framed exactly (everybody and the rope): the camera barely pushes in
                 b.pop("prop", None)
                 if b.get("shot") in ("closeup", "over_shoulder", "low_angle"):
                     b["shot"] = "wide"  # the rope and everybody on it must be seen
@@ -2455,10 +2462,41 @@ def group_dir(pos, acts, action, scene=None, before=None):
     return _engine["group_dir"](pos, acts, "pull", scene)
 
 
-def cast_overlay(ctx, t):
+_SPOT = {}
+
+
+def pull_spot(beat):
+    """Where a pulled rope ends in this line's set (the top of the painted well), as a point in the engine's
+    background space before the background's own up/down shift; None = this set has no such spot."""
+    try:
+        place = _RENDER["story"]["scenes"][beat["scene"]].get("place", "")
+    except (TypeError, KeyError, IndexError):
+        return None
+    if place not in _SPOT:
+        import hapan_sets
+        spot, at = None, hapan_sets.pull_at(place, old_times=_ERA["old"])
+        if at:
+            w, h = hapan_sets.open_set(hapan_sets.match(place, old_times=_ERA["old"])).size
+            sc = max(cb.BG_W / w, cb.BG_H / h)  # the engine fills its background canvas and crops the middle
+            spot = (cb.W / 2 - cb.BG_W / 2 + at[0] * w * sc - (w * sc - cb.BG_W) / 2,
+                    cb.H / 2 - cb.BG_H / 2 + at[1] * h * sc - (h * sc - cb.BG_H) / 2)
+        _SPOT[place] = spot
+    return _SPOT[place]
+
+
+def cast_overlay(ctx, t, view=None):
+    """The one rope, over the whole cast. When the set has a measured spot for it, the rope ends there."""
     rig = cb.toon_rig()
-    if rig is not None and hasattr(rig, "overlay"):
-        rig.overlay(ctx)
+    if rig is None or not hasattr(rig, "overlay"):
+        return
+    to = None
+    spot = pull_spot(view["beat"]) if view else None
+    if spot:
+        zb, cxb, cyb, bg_dy, rot = view["bg"]
+        dx, dy = (spot[0] - cxb) * zb, (spot[1] + bg_dy - cyb) * zb
+        c, sn = math.cos(rot), math.sin(rot)
+        to = (cb.W / 2 + dx * c - dy * sn, cb.H / 2 + dx * sn + dy * c)
+    rig.overlay(ctx, to)
 
 
 def char_shift(action, at, face):
@@ -2485,9 +2523,23 @@ def stage_shot(beat, xs, feet, s, fall=0.0, ext=0.0):
         cy = feet - 0.30 * cb.H / z
         rot = 0.0
     elif beat.get("action") == "pull" and not beat.get("insert"):  # everybody on the rope, and the rope itself
-        span = (max(xs.values()) - min(xs.values())) if xs else 0
-        z = max(1.4, min(2.0, 0.76 * cb.W / (span + 0.2 * cb.W)))
-        cx = sum(xs.values()) / max(1, len(xs)) - pull_way(beat, xs) * 0.07 * cb.W  # they lean away from the rope
+        way = pull_way(beat, xs)
+        lo, hi = (min(xs.values()), max(xs.values())) if xs else (cb.W / 2, cb.W / 2)
+        front, back = 0.09 * cb.W, 0.13 * cb.W  # the fists reach forward, the heads lean back
+        left, right = (lo - front, hi + back) if way < 0 else (lo - back, hi + front)
+        z = max(1.3, min(2.0, 0.9 * cb.W / (right - left)))
+        cx = (left + right) / 2
+        spot = pull_spot(beat)
+        if spot:  # the rope's end (the well) belongs in the picture: look toward it as far as the pullers allow
+            for z_try in (z, 1.6, 1.5, 1.4, 1.3):
+                if z_try > z:
+                    continue
+                edge = 0.46 * cb.W / z_try
+                z, cx = z_try, (right - edge if way < 0 else left + edge)  # the last puller at the frame's edge
+                zb = max(1.0, z) ** 0.3
+                sx = cb.W / 2 + (spot[0] - (cb.W / 2 + (cx - cb.W / 2) * 0.5)) * zb
+                if 0.14 * cb.W <= sx <= 0.86 * cb.W:  # the whole well, not half of it at the frame's edge
+                    break
         cy = feet - 0.22 * cb.H / z  # a little higher than usual: the rope and the fists stay above the caption
         rot = 0.0
     elif fall and not beat.get("insert") and (beat.get("together") or beat["shot"] in ("wide", "far")):

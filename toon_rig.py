@@ -1304,9 +1304,11 @@ def draw(ctx, look, x, feet, s, face, emo, mouth, talking, blink, t, hop=0.0, ac
 _ROPE = {}  # the fists of everybody who is pulling in this frame (screen points, one entry a person): overlay()
 
 
-def overlay(ctx):
-    """Drawn once over the whole cast: one taut rope through the fists of everyone who is pulling, out of the
-    picture the way they face, with a loose end behind the last puller. Nothing when nobody pulls."""
+def overlay(ctx, to=None):
+    """Drawn once over the whole cast: one taut rope through the fists of everyone who is pulling, with a loose
+    end behind the last puller. to = a screen point where the rope ends (a well painted in the set): the rope
+    runs there and gets thinner with the distance; without it the rope leaves the picture the way they face.
+    Nothing when nobody pulls."""
     if not _ROPE:
         return
     ropes = list(_ROPE.values())
@@ -1317,31 +1319,47 @@ def overlay(ctx):
     ctx.identity_matrix()
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
-    lead = hands[-1]
-    line = hands + [(lead[0] + f * 90 * s, lead[1] - 6 * s), (lead[0] + f * 6000, lead[1] - 6 * s)]
-    tail = hands[0]
+    lead, tail = hands[-1], hands[0]
+    if to is not None and f * (to[0] - lead[0]) < 40 * s:
+        to = None  # the spot is behind them or right at their hands: the rope just leaves the picture
+    far = [to] if to is not None else [(lead[0] + f * 90 * s, lead[1] - 6 * s), (lead[0] + f * 6000, lead[1] - 6 * s)]
+    line = hands + far
     for width, col in ((20 * s, INK), (11.5 * s, (0.84, 0.69, 0.42))):
         ctx.set_line_width(width)
         ctx.set_source_rgb(*col)
         ctx.move_to(tail[0] - f * 30 * s, tail[1] + 78 * s)  # the loose end hangs down behind the last fist
         ctx.curve_to(tail[0] - f * 62 * s, tail[1] + 50 * s, tail[0] - f * 44 * s, tail[1] + 4 * s, *tail)
-        for q in line[1:]:
+        for q in hands[1:]:
             ctx.line_to(*q)
-        ctx.stroke()
+        if to is None:
+            for q in far:
+                ctx.line_to(*q)
+            ctx.stroke()
+        else:  # to a spot farther away: the same rope in short pieces, each a little thinner
+            ctx.stroke()
+            n = 14
+            for i in range(n):
+                k0, k1 = i / n, (i + 1) / n
+                ctx.set_line_width(width * (1 - 0.5 * (k0 + k1) / 2))
+                ctx.move_to(lead[0] + (to[0] - lead[0]) * k0, lead[1] + (to[1] - lead[1]) * k0)
+                ctx.line_to(lead[0] + (to[0] - lead[0]) * k1, lead[1] + (to[1] - lead[1]) * k1)
+                ctx.stroke()
     ctx.set_source_rgba(0.42, 0.29, 0.14, 0.9)  # the twist of the strands: short slanted marks along the rope
-    ctx.set_line_width(2.6 * s)
     for (x0, y0), (x1, y1) in zip(line, line[1:]):
         n = math.hypot(x1 - x0, y1 - y0)
         if n < 1:
             continue
         ux, uy = (x1 - x0) / n, (y1 - y0) / n
+        thin = to is not None and (x1, y1) == tuple(to)
         d = 9 * s
         while d < min(n, 3000):
+            k = s * (1 - 0.5 * d / n) if thin else s
             cx_, cy_ = x0 + ux * d, y0 + uy * d
-            ctx.move_to(cx_ - (ux * 4 - uy * 4.6) * s, cy_ - (uy * 4 + ux * 4.6) * s)
-            ctx.line_to(cx_ + (ux * 4 - uy * 4.6) * s, cy_ + (uy * 4 + ux * 4.6) * s)
-            d += 17 * s
-        ctx.stroke()
+            ctx.set_line_width(2.6 * k)
+            ctx.move_to(cx_ - (ux * 4 - uy * 4.6) * k, cy_ - (uy * 4 + ux * 4.6) * k)
+            ctx.line_to(cx_ + (ux * 4 - uy * 4.6) * k, cy_ + (uy * 4 + ux * 4.6) * k)
+            ctx.stroke()
+            d += 17 * k
     for hx_, hy_ in hands:  # every fist closed over the rope: palm, three knuckles on top
         ctx.set_source_rgb(*(INK if HAND_STYLE == "black" else (1, 1, 1)))
         ctx.arc(hx_, hy_, 17 * s, 0, 2 * PI)

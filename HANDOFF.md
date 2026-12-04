@@ -505,3 +505,397 @@ not understand". The "palace upside down" sample = not funny. Changes:
 - New fixed characters `Golaya` (bald, short, brown sarong) and `Golaya2` (round, blue sarong): Mahadenamutta's
   disciples who obey WORD FOR WORD. Folk brief: this is the best shape. `MAX_CAST = 4` on this page (3 per scene).
 - Sample: `sample_hapan_eyes_open.mp4` (story A, 29 s; espeak voice, fallback sets, hand-drawn thief cutaway).
+
+**Update 3 Dec 2026 (22), first Seedream paint run:** repo `hapan-katha/hapan-katha` (public, own GitHub account).
+12 sets painted. Good: 1, 2, 4, 5, 6, 7, 11 (+8 except the floor). Rejected: 3 village_road (small stupa by the bus
+shelter), 9 village_market (big white stupa + golden pagoda), 10 classroom (small golden stupa on a desk),
+12 ancient_town (stupa on the skyline), 8 fishing_beach (tiled floor on a beach). `NO_RELIGION` made much stronger
+(no stupas/dagobas/pagodas/domes/spires/shrines, skyline = trees, hills, houses, sky); beach = sand only; market =
+red-earth ground, palms at the far end; classroom desks empty. Owner to: replace hapan_sets.py, approve with
+numbers 3,8,9,10,12 rejected, paint 3,8,9,10,12 again ($0.20), check, approve.
+- Owner: "no tar roads in the old days" -> set 3 is now an old red-earth village path (no tar, markings, power
+  lines or vehicles), a thatched boutique and a roadside ambalama instead of the bus shelter.
+
+**Update 3 Dec 2026 (23), 16 sets and old-times matching:** 7 approved (1,2,4,5,6,7,11). Repaint 2: 9, 10, 12 good;
+3 (red-earth road) had electric poles/wires, 8 (beach) a wooden deck strip at the bottom -> prompts tightened.
+New sets 13 old_hut (mud walls, thatched roof, no pictures), 14 jungle_path, 15 river_bank, 16 teacher_veranda
+(Mahadenamutta's veranda). `OLD_TIMES_SKIP` = village_house, classroom, railway_station, tea_estate:
+`match(place, old_times=True)` for folk tales (`_ERA` set in validate from the story's format), so a folk "house"
+gets the old hut. The writer's place list is split into old-times and modern sets.
+Owner next: replace hapan_sets.py + hapan_katha.py; approve with numbers 3,8 (keeps 9,10,12); paint 3,8,13,14,15,16
+($0.24); check; approve.
+
+**Update 3 Dec 2026 (24), repaint 3:** in use now: 1,2,4,5,6,7,9,10,11,12. New good: 13 old_hut, 14 jungle_path,
+16 teacher_veranda. Rejected: 3 village_road (a seated Buddha statue inside the "ambalama" rest hall: the word
+ambalama is removed, a plain bench under a tree instead), 8 fishing_beach and 15 river_bank (tiles/deck in front
+again). Cause: the shared prompt asked for "a clear floor". New `GROUND` dict + `prompt_for(place, key)`: for
+village_road, fishing_beach, jungle_path, river_bank the prompt asks for natural ground to the bottom edge, open
+air, no tiles/paving/deck/platform/steps/foreground pillars. Owner next: replace hapan_sets.py; approve with 3,8,15;
+paint 3,8,15 ($0.12).
+
+**Update 3 Dec 2026 (25), first REAL preview (GitHub, Gemini + Sameera):** a "village well" story. Owner: "it all
+runs together, can't follow it, too fast; the hands moving around look cut off; why does he hit his head over his
+eyes" (= facepalm). Changes:
+- cartoon_bot.py: new setting `BEAT_GAPS = None` (silences lead/between/scene/pause/tail; None = old behaviour, Toon
+  Twist re-checked). Hapan: `BEAT_GAPS = (0.25, 0.4, 0.7, 0.8, 1.2)` (Toon Twist tight = 0.06 s between lines),
+  `VOICE_RATE -4`, last line -10, `MAX_LEN 42`, `SECRET_MAX_LEN 55`.
+- Shots: full 40 %, medium 35 %, wide 15 %, closeup max 1 (punchline only); keep the shot while the same character
+  talks; never extreme_closeup or dutch (validate turns them into medium).
+- No facepalm on this page (removed from the writer's list; validate turns it into shrug).
+- Offline demo pace: 2.0 words/s while talking, 1.6 overall. Owner asked to send the real preview video to check
+  the "hands cut off" point exactly.
+
+**Update 3 Dec 2026 (26), the real preview video checked frame by frame** (owner sent reel.zip: "ලිඳේ වතුර උඩට එන්නේ
+කොහොමද", secret format, 17.7 s, `idea: null` = the idea search had failed):
+- Hands looked "cut off": bare arms were 12 px skin-coloured sticks with no outline, invisible on bright
+  backgrounds, so the hands floated. With `wide_cheer` (this page) arms are now 22 px with an ink outline.
+- Facepalm frames confirmed (already removed in update 25).
+- The story was pseudo-science ("air pressure lifts the bucket") and still passed: review's facts rule now names
+  this kind of mistake; and when the idea search returns nothing, a secret/history slot becomes a folk tale (no
+  unchecked fact stories). Tested with a fake Gemini.
+- The background put a big well in the middle (place "village well..."): the writer is told a place is a wide
+  space, objects at the side ("village garden with a well at the side").
+- Preview: `sample_hapan_arms.png`.
+
+**Update 3 Dec 2026 (27), owner: "nothing felt great, and it wasn't beautiful" -> voice, look and stories:**
+- cartoon_bot.py bug fix: a negative VOICE_RATE made the edge rate "+-4%" (invalid). Now `f"{rate:+d}%"`.
+  Toon Twist offline re-checked OK.
+- **Acted voices (Gemini TTS)** in hapan_katha.py: `synth_story` wrapper. Only when the GitHub variable
+  `VOICE_ENGINE=gemini`; default `edge` = unchanged. Interactions API (`/v1beta/interactions`, model
+  `gemini-3.8-flash-tts`, override with variable `GEMINI_TTS_MODEL`), one call per beat, a voice + persona per
+  character (`VOICE_CAST`: narrator Charon, Mahadenamutta Gacrux, Golaya Puck, Golaya2 Fenrir, Andare Iapetus,
+  Raja Alnilam, Sunil Achird, Kamala Sulafat; others from `OTHER_VOICES`), plus the beat's emotion as style.
+  No word timings (engine estimates). Any error -> the whole video uses the Microsoft voices (log line
+  "Gemini voices failed (...)"). Success log: "Voices made with: Gemini TTS (...)". Tested with a fake answer.
+- New workflow **Voice test** (`voice-test.yml`, `python hapan_katha.py --voice-test`): artifact "voice-test"
+  with voice_test_gemini.mp3 and voice_test_microsoft.mp3 of the sample story. Owner listens, then sets
+  VOICE_ENGINE=gemini if better.
+- Offline SAMPLE_STORY is now the "keep your eyes open" story (the only joke the owner laughed at).
+- **Background look** switch: variable `BG_LOOK` = A (sharp, default, unchanged), B (blur 3.2 px, colour 0.85,
+  haze 0.10), C (blur 5.9, colour 0.72, haze 0.18), applied in `soften()` to the painted sets only. Preview:
+  `sample_hapan_look_palace.png`, `sample_hapan_look_road.png` (B looked best to me: characters stand out).
+- **Owner's ideas**: `ideas.txt` in the repo, one joke per line ('#' = comment). Each folk slot uses the first
+  unused one (theme "owner idea: ..." in history.json marks it used) and skips the idea search.
+- **Daily mix**: variable `MIX`, e.g. `folk,folk,secret` (default = secret, folk, history rotating).
+
+**Update 4 Dec 2026 (28):** owner listened to the Voice test: Gemini voices are "exactly what I was hoping".
+Background look chosen: **B**. Owner sets repo variables `VOICE_ENGINE=gemini` and `BG_LOOK=B`, then runs a
+preview of the bot. Next: owner checks the preview, then removes DRY_RUN (step 6) and sets cron-job.org (step 7).
+
+**Update 4 Dec 2026 (29), owner: "I still couldn't understand this story"** (reel-20261203-185747, history,
+"පුරාණ බඳුන් බිඳීම", Gemini voices + BG_LOOK B looked good). Diagnosis: an invented "fact" (sailors paid tax
+with broken plates; Mantai shards are real, the tax story is not), no single joke, odd lines ("පට්ට පගාවට"),
+and it ended on "උඹේ ඔය කට නම්..." (no punchline). The editor still gave 7 and facts_ok true. Changes:
+- `cold_read()`: a separate Lite call hears only the spoken lines as an ordinary viewer and returns what
+  happened, the punchline, lines it got lost on, laugh 1-10. Score is capped at laugh (update 30: was laugh+1), at 3 if "rude", at 4 with no punchline,
+  and at 8 - (lines lost). Log: "Cold viewer: laugh N, understood: ... | punchline: ... | lost on: ...".
+  Tested on this story with fake answers: 7 -> 4 (rejected).
+- This page's bar: `cb.MIN_SCORE = 8` (variable MIN_FUNNY_SCORE overrides).
+- COMEDY: the last line is the punchline itself (never "...", a threat or a moral); one joke per video.
+- History brief: only well-documented facts, the narrator says the fact once in plain words, characters never
+  add or change facts.
+- Advised the owner: `MIX = folk,folk,folk` until history/secret prove themselves (folk = the joke type that worked).
+
+**Update 4 Dec 2026 (30), log of the first run with the cold viewer:** a history slot (MIX not set yet), tea
+history. Drafts 6, 6, 5, then 8 with viewer laugh 7, punchline "even white people drink tea with a sour face, so
+shut up!" (a joke about foreigners plus an insult; an earlier draft joked about dying). Changes: cap = viewer
+laugh (not +1); cold viewer also returns "rude" (cap 3); SAFETY bans jokes about foreigners/nationality/skin
+colour, insults as the joke, and death jokes. Note: "Voices made with: edge" after the Gemini line is the
+engine's generic log (the Gemini wrapper runs inside the "edge" slot): harmless.
+
+**Update 4 Dec 2026 (31), era rules (owner shared Gemini's review of the tea-history log):** Mahadenamutta was
+put in 1867 tea history because find_idea told history ideas to "star our recurring characters". Now:
+- find_idea (history): no folk-tale characters, only people of that exact time.
+- History brief: ERA RULES (folk legends never in history; Raja only before 1815; later history = invented
+  people of that time, era-right clothes/plants/tools) and JOKE vs FACT (narrator states the real fact clearly).
+- Folk brief: always the old-kingdom world (removed "folk characters in modern Sri Lanka").
+- Review facts check: a) timeline, b) character-era, c) joke vs fact -> facts_ok false.
+- validate(): history + any of FOLK_ONLY {Mahadenamutta, Golaya, Golaya2, Andare} -> ValueError (draft
+  rejected, log "folk-tale characters (...) in a history story"). Tested.
+- JSON: Gemini calls already use responseMimeType application/json; broken answers already move to the next model.
+
+**Update 4 Dec 2026 (32), first folk run (MIX set):** "Mahadenamutta cuts a wedding cake with a saw". Viewer
+laugh stuck at 6 over 6 drafts (one idea polished 5 times); fallback used the score-7 draft. Gemini voices
+failed: free tier = 10 TTS requests/day/model (one video = 8-12 requests) -> Microsoft voices.
+- `GEMINI_TTS_KEY` (optional secret, both workflows): a key from a SEPARATE Google project with billing on, used
+  only for TTS; text stays on the free key. Price (Google, Dec 2026): Gemini 3.8 Flash TTS $9 per 1M audio
+  tokens until 31 Dec 2026, $18 from 1 Jan 2027; 25 tokens/s -> 30 s video about $0.007-0.014, 90 videos/month
+  about $1-1.3. A 429 "per day" now skips to the next model at once (no 25 s waits).
+- Review: folk tales with modern things (cake, phones, tea...) -> facts_ok false.
+- `get_good_story` override: one idea polished at most twice, then a fresh story; fallback = best of all drafts.
+  Tested with fake scores.
+
+**Update 4 Dec 2026 (33), the cake video (reel-20261203-232318):** saw, cake and icing only talked about, never
+seen (0 inserts, empty courtyard); Andare spoke but was not on screen (4 speakers in one scene, engine keeps 3).
+- Writer: THE FUNNY OBJECT MUST BE SEEN (2-3 inserts: the object, and the funny moment itself); every speaker
+  is in the scene's characters.
+- Review: main funny object/moment never shown -> clarity max 5.
+- validate(): speakers first in sc["characters"] (max 3); more than 3 speakers in a scene -> ValueError
+  (draft rewritten). Tested on this story.
+
+**Update 4 Dec 2026 (34), Gemini's review of the cake log (owner shared it):**
+- Topic lead lock: `star_of(theme)` (Mahadenamutta / Andare / Kamala / Sunil / Raja named in the topic). find_idea
+  and the writer must make that character the lead; validate() rejects a story without them (tested).
+- FOLK_SI: removed the modern topics (office, Colombo traffic, smartphone, three-wheeler, tuition class, weather
+  forecaster) that broke the old-times rule; added old-world ones (king's elephant, catching a thief, village
+  well, greedy rich man, teaching disciples to count, predicting the rain).
+- Polish loop: already fixed in update 32 (max 2 polishes, then a fresh story).
+- 429/503: gemini() already tries every model in turn, and when all are busy waits 65 s (3 rounds); daily
+  limits are not helped by faster retries, so no change.
+
+**Update 4 Dec 2026 (35), run failed "Could not get a good enough story after 6 tries":** drafts 6,5,5 (rain),
+fresh story 6 (Andare's wind pot), then drafts 5 and 6 crashed: "'list' object has no attribute 'update'"
+(Gemini wrapped the revised story in a JSON list). Writing ran on Lite (free Flash quota 429 by 07:56 SL time).
+- gemini(): a one-item list holding a story is unwrapped. Tested with a fake answer.
+- Fallback: best draft >= MIN_SCORE - 2 (6) is used, so a slot is not lost.
+- Optional `PAID_WRITING=yes` variable: writing calls (Flash, not Lite) use the paid GEMINI_TTS_KEY; log shows
+  "[paid key]". Only after the owner sets up that key.
+
+**Update 4 Dec 2026 (36), next run (partial log):** "Andare at a wedding" brought Sunil (80s modern guy) into an
+old-times folk tale, and gemini-4-hydrogen hung 180 s (read timeout). Now: CAST ERAS line (folk = Raja,
+Mahadenamutta, Golaya, Golaya2, Andare only; Sunil/Kamala only today), validate() rejects Sunil/Kamala in folk
+(tested); gemini() timeout 90 s.
+
+**Update 4 Dec 2026 (37), run OK (reel-20261204-024803, "මහදැනමුත්තාගේ සුදු වැව", 18.9 s, score 7):**
+Gemini voices: free daily TTS limit already used -> Microsoft voices (needs the paid GEMINI_TTS_KEY). The
+cutaways (Cloudflare flux) drew a random old man for "Mahadenamutta"; viewer check: "the style switches".
+- `insert_prompt` override: names -> their looks (INSERT_LOOKS), flat 2D round-headed cartoon style, warm
+  painted background, old-kingdom world when _ERA old, no religious items.
+
+**Update 4 Dec 2026 (38), reel-20261204-031830 "මහදැනමුත්තා සොරා අල්ලයි" (folk, viewer laugh 8, clarity 10,
+41.5 s, paid Gemini voices):** best story so far. Problems: 0 cutaways (ink on the sleeping master's forehead and
+the mirror only talked about); Arabic letters inside a Sinhala word ("ගැااුවා").
+- `add_inserts(story)`: when the chosen story has < 2 inserts, one Lite call picks the beat where the joke
+  happens and the punchline beat and writes the pictures (log "Added a cutaway picture to beat N: ...").
+- validate(): FOREIGN letters (Arabic, other Indic, Thai...) in a line -> one Gemini call rewrites the line
+  ("Fixed broken letters: ..."), else they are stripped. Hook/title stripped. Tested; offline run OK.
+- Open question to owner: 41.5 s for 8 beats = slow (Gemini voices act slowly). Speed-up possible if asked.
+
+**Update 4 Dec 2026 (39), owner: "speed OK; Mahadenamutta and the disciples look like they are up in the
+background, like jumping and about to fall; not aligned with the story; no feeling":** in wide shots the
+feet were on the painted set's far floor edge (veranda edge / horizon), people tiny next to the furniture.
+- `stage_shot` override (engine function replaced by name; Toon Twist untouched): wide/far zoom
+  `max(1.45, min(2.0, 0.78 W / (span + 0.17 W)))`, feet at 80 % of the frame, and every shot slides the painted
+  set up by 0.07 H (`bg_dy`), so feet stand in the middle of the floor. `STAGE_POS` puts people closer
+  (2: 0.42/0.58, 3: 0.36/0.5/0.64) via sc["positions"] in validate(). `HAPAN_STAGE=old` = previous staging.
+- CAPTION_Y can be set by a variable (default 0.78; 0.66 covered faces in the preview).
+- Preview: sample_hapan_standing.png (1 now, 2 new = chosen, 3 captions up = rejected, closeup).
+
+**Update 4 Dec 2026 (40), owner: "faces, body movement, music and voice: all of them; it must feel more real":**
+- cartoon_bot.py (tiny, default-preserving): a beat may carry `"reactions": {name: emotion}`; listeners take
+  those faces. Stories without the key (Toon Twist, Tiny Heart) are unchanged; Toon Twist offline re-checked OK.
+- hapan_katha.py `add_inserts` is now the DIRECTOR pass (one Lite call on the chosen story): emotion + action
+  (ACT_OK) for every line, listeners' reactions, and the 2 cutaways when missing. Log "Director: acting set on
+  N of M lines".
+- `make_music` override: original Sri Lankan village tune made in code (bera drum dhum/slap, thalampota
+  cymbals, bamboo flute call-and-answer, 112 bpm folk / 100 others). Variable HAPAN_MUSIC=engine = old marimba.
+- Workflow passes HAPAN_MUSIC and CAPTION_Y.
+- Samples: sample_hapan_music.mp3, sample_hapan_acting_music.mp4 (offline espeak voice; reactions hand-set).
+
+**Update 4 Dec 2026 (41), owner: "where is the thief stealing while they watch? the story must show in the
+video":** the key event was only narrated (and offline the cutaway is not painted).
+- Writer rule ACT OUT THE STORY: the event the joke depends on plays on screen in its own scene (arrive, a
+  prop such as money_bag, run/fall) with the others reacting; a minor person (thief, merchant...) may join
+  with "gender" and "role": "villager". cb.MAX_CAST = 5 on this page (3 per scene stays).
+- SAMPLE_STORY: new scene 2, the Thief (dark clothes) arrives, holds the money_bag, runs off while the
+  disciples stare (reactions shocked, then smug). Sample: sample_hapan_thief_on_stage.mp4 (preview used day
+  backgrounds through a test patch; real runs grade night scenes).
+
+**Update 4 Dec 2026 (42), owner: "show moments like the thief stealing as a nice 3D image, like the first
+videos had":** insert_prompt default is back to a rich "stylized 3D animated movie still" (Sri Lankan details,
+old-kingdom world), still replacing our names with their looks (INSERT_LOOKS). Variable INSERT_STYLE=flat =
+the 2D style of update 37. Workflow passes INSERT_STYLE. Painter stays Cloudflare flux (free).
+
+**Update 4 Dec 2026 (43), owner asked if the rewrites were caused by the paid key (no):** draft 2 "invisible
+bridge" passed (viewer 8) and got paid Gemini voices, then the engine dropped it: "Story is 58.4s - outside
+12-42s" (acted voices ~1.4 words/s; the engine's faster re-record only changed Microsoft voices). Also "Idea
+search failed ('list' object has no attribute 'get')".
+- cb.MAX_LEN, SECRET_MAX_LEN = 55, 60 (engine re-records faster up to 1.3x, i.e. up to ~71 s).
+- gemini_tts honours cb._VOICE_BOOST with ffmpeg atempo (same pitch). Tested: 2.0 s -> 1.67 s at +20 %.
+- STORYTELLER style asks for a lively, brisk pace.
+- gemini(): a bare JSON list becomes {"ideas"/"beats"/"inserts"/"items": list}. Tested.
+
+**Update 4 Dec 2026 (44), owner shared another creator's clear Sinhala history reel (50 s, Sarandib swords) to
+learn from:** what makes it clear: one phrase = one picture (~30 shots in 50 s), small name tags at the top
+("සරන්දීබ් = ලංකාව", "9 වෙනි සියවස", "අවුරුදු 1100+"), simple icons (?, X, pin, thought bubble), one
+consistent style. Adopted (our own style, nothing copied):
+- cartoon_bot.py: a beat may carry `"label"`; if the page's captions class has `label()`, a name tag pops at
+  the top (H*0.13), hidden while the hook shows. Toon Twist has no labels -> unchanged (re-checked OK).
+- SinhalaCaptions.label(): rounded plum tag, gold border, cream Sinhala text, size 74.
+- Director pass: "label" on 3-5 beats (not beat 0; 1-4 Sinhala words: person, place, thing, time, "X = Y"),
+  optional "icon" (ICONS_OK: question_marks, lightbulb, zzz, sparkles, money_rain, confetti), and pictures up to
+  min(4, beats/3 + 1) per video. Log "Director: acting set on N of M lines, K name tags".
+- SAMPLE_STORY has 3 labels. Samples: sample_hapan_name_tags.png / .mp4.
+
+**Update 4 Dec 2026 (45), owner: "'මැදියම් රෑ' but it looks like day":** the preview had bypassed grade() (test
+patch); real runs grade night. But soften() (BG_LOOK B) added a cream haze over the night grade -> now a dark
+blue haze when _SET light is night. New opt-in engine setting `NIGHT_DIM` (default None; Hapan 0.38): in a dark
+place (scene_light bright < 0.25) the character layer gets a moon-blue ATOP tint. Toon Twist re-checked OK.
+Sample: sample_hapan_night.png / .mp4 (preview harness now uses grade()).
+
+**Update 4 Dec 2026 (46), an old-build run was "canceled":** it hit the workflow's 40-minute limit while
+rendering (08:13 -> 08:50). Time lost: voices made 5 times and thrown away (old 42 s limit; fixed in 43) and 8
+Gemini read timeouts of 90 s (gemini-4-hydrogen, 3.8-flash). Now: a model that times out once is skipped for the
+rest of the run (`_SLOW`; tested), and hapan-katha.yml timeout-minutes 60 (public repo: Actions minutes free).
+Also seen: Cloudflare flux-2-klein-4b HTTP 400 -> the engine fell back to flux-2-dev / flux-1-schnell (fine).
+
+**Update 4 Dec 2026 (47), first run on the new build:** story in 6 min, voices once (35 s), "5 name tags".
+But "Cloudflare daily free allowance used up" -> 0 cutaways. Hapan's up to 4 cutaways a video would also eat
+the free Cloudflare allowance the other pages use for backgrounds. Now `insert_image` override: fal
+`fal-ai/flux/schnell` first (768x1280 = 0.98 MP, $0.003/MP rounded up -> ~$0.003 a picture, ~$1/month at
+4 x 3 a day), Cloudflare as backup; variable INSERT_PAINTER=cloudflare reverses it. FAL_KEY now passed to the
+bot workflow. Log "Painted cutaway with fal FLUX schnell (~$0.003): ...". Tested with fake answers.
+
+**Update 4 Dec 2026 (48):** owner chose fal for the cutaway pictures (default, no variable needed); no second
+Cloudflare account.
+
+**Update 4 Dec 2026 (49), owner (tired): "no fit, no meaning: the king tries to open a jar but holds his sword"**
+(reel-20261204-091126, old build, "Andare's invisible wind jar"): the jar was never seen (all 3 cutaways failed
+on the Cloudflare quota; fal fallback came later), the king kept the kastane, labels repeated the spoken words
+on 6 beats in a row, the hornets were drawn as a brawl cloud.
+- New prop `clay_pot` (red cloth over the mouth) and event `bees` (yellow/black swarm). Director may set
+  "prop" per beat (the king only ROYAL_PROPS) and "icon" bees; brawl_cloud may be replaced.
+- Labels: max 4, never a word from that beat's spoken line, never on two beats in a row (enforced in code).
+- CLASSIC_TALES (7 old folk tales retold in our words: goat's head in the pot, disciples count themselves, moon
+  in the well, carrying the door, picking up what falls from the cart, Andare and his wife both "die", keep your
+  eyes open). Folk slots: ideas.txt first, then one classic each (theme "classic: ..."), then Gemini ideas.
+  Variable CLASSICS=no turns them off. A tale where the king is chased was left out (dignity rule).
+- Sample: sample_hapan_pot_bees.png.
+
+**Update 4 Dec 2026 (50), owner on reel-20261204-092809 ("Andare's shadow tax", viewer laugh 8): "pictures put
+in like this don't work: our characters and the pictures are two different kinds. Fix it properly, and the
+other things in this one too."** The fal/Cloudflare painters cannot draw OUR characters: every cutaway with
+people showed strangers in a 3D style (even the first frame). Decision: AI pictures show THINGS only and our
+rig characters do all the acting.
+- cartoon_bot.py (opt-in, default None): `INSERT_PANEL = (top, height)` -> `insert_panel()` draws the cutaway
+  as a gold-framed card in the top of the screen (pop-in, slight tilt, slow push-in) instead of full screen; a
+  beat's name tag then sits on the card's bottom edge. Toon Twist offline re-checked OK.
+- hapan_katha.py: `cb.INSERT_PANEL = (0.05, 0.37)`; `thing_only()` / PEOPLE_WORDS (possessives like "king's
+  box" allowed); `insert_prompt` = flat 2D cartoon, thick outlines, landscape, nobody; `insert_image` paints
+  1024x768 (fal first, Cloudflare backup) and refuses texts with people; INSERT_LOOKS / INSERT_STYLE removed.
+  Director: up to 3 picture cards (never beat 0, never two in a row, things only; writer inserts with people
+  are dropped), labels cleared first then only who / where / when-after-a-time-jump, never beat 0.
+  `picture_rules()` (also in validate): picture beat -> shot "full", head icons off. `stage_shot`: on a picture
+  beat everybody is framed whole under the card (feet 84 %, z <= 2.3). Writer: inserts = things only; TIME
+  JUMPS start a new scene.
+- Other fixes from this reel: hapan_sets.match() weak words (old/kingdom/village...) + EXTRA keywords ("kingdom
+  village road" was the palace; 14 places tested); money_bag drawn as a gold-coin pouch (no "$");
+  new fixed character **Mudalali** (greedy rich merchant: round, black hair, moustache, maroon coat, gold
+  sarong; voice Algenib; folk only); night grade lifted (moonlit blue, NIGHT_DIM 0.3).
+- CLASSIC_TALES softened for the family rules (no killing or death): goat tale ends with a child cracking the
+  pot; "both die" replaced by "Andare and the two 'deaf' people"; order: moon in the well first.
+- Samples: sample_hapan_picture_cards.png / .mp4 (moon-in-the-well demo; its two pictures are code-drawn
+  stand-ins because fal is not reachable from the sandbox), sample_hapan_mudalali.png.
+- Not built (only if the owner asks): pictures with OUR characters via a reference-image model (e.g. Seedream
+  4.5 edit, about $0.04 a picture); would need a test workflow first.
+
+**Update 4 Dec 2026 (51), owner on the moon-in-the-well preview: "the running to tell Mahadenamutta is ugly, make
+it nice; Mahadenamutta falling is very ugly too."** Before: one runner slid through the other with the legs
+hidden under the sarong and never left; a fall rotated the whole body 90 degrees like a plank.
+- toon_rig.py (new states added at the END of LOCO / GESTURES; everything Page #3 only via look "beauty";
+  Toon Twist characters checked pixel-identical, 48 frames, 8 actions):
+  - RUN: `Skirt Run` = the sarong folded up above the knees (RUN_FOLD: villager, elder, andare), legs 19 px
+    with an outline so the run cycle is seen, dust clouds behind the feet.
+  - FALL: loco `Floor` (L Floor: hips FLOOR_H above the ground, legs straight out, toes up), `Skirt Floor`
+    cloth, gesture `Floor Arms` (propped on both hands), Upper leans back 0.16; timeline: hop of surprise,
+    tips back, lands on the bottom with a squash, dust both sides, a decaying rock, three stars circling.
+- cartoon_bot.py (opt-in, defaults None): `RUN_EXIT` (runners leave the picture all the same way,
+  `run_exit_dir`; a runner stays hidden until they speak or act again); a beat's `"together": [names]` = others
+  who do the same action with the focus. Toon Twist offline OK.
+- hapan_katha.py: `cb.RUN_EXIT = True`; `char_shift` (0.28 s spinning on the spot, then the dash out);
+  stage_shot: xs clamped, run beats hold the camera where the runners started (`_RUN_CAM`), fall framing (group
+  = everyone, sitting above the caption line; single = z <= 2.0), wide shots leave room for three. Director
+  returns "together" (run, fall, celebrate, jump, tremble, walk).
+- Samples: sample_hapan_run_fall.png / .mp4.
+
+**Update 4 Dec 2026 (52): THE KIT IS CLOSED (read this before changing any drawing code).**
+Owner: "every storyline needs changes, this will never end; what do others do?" Answer given: cheap cartoon
+series use a FIXED KIT and write stories to fit it; the alternatives are an AI picture for every shot (about
+$35-70 a month for 3 videos a day) or AI video for every shot ($190-800 a month). The owner agreed to lock the kit.
+**Rule from now on: a story that needs something the kit cannot show is REWRITTEN (by the bot), the engine is NOT
+extended.** Add to the kit only when the owner asks for a new permanent ability.
+- hapan_katha.py: `KIT_ACTIONS` (13), `KIT_PROPS` old/new, `KIT_EVENTS` old/new, `KIT_PLACES` old/new (the 16
+  painted sets by name), `KIT_CANNOT`, `kit_text(fmt)` (one block in the writer prompt, replacing the scattered
+  and partly contradicting show-rules), `kit_era()` (folk = old).
+- `kit_check(story)`: one Lite call per draft compares every spoken line with what its picture will show
+  (action, prop, icon, picture card). match < 7 -> score capped at 6 (4 when < 5) and the editor's note gets
+  "FIX (the video cannot show this): ... HOW: ...". Log "Kit check: N/10 can be shown | not shown: [...]".
+- validate(): folk tales allow ONE extra person (else rewrite); props / icons / actions outside the kit are
+  dropped; a place that matches no set becomes "old village road" (`hapan_sets.kit_place`); the king never
+  runs or trembles. revise_story's note carries the kit. Director: ACT_OK from the kit; kings never "together".
+- CLASSIC_TALES carry "SHOW IT WITH: ..." hints (actions and picture cards from the kit).
+- Tested with fake answers (match 9/6/4 -> score 9/6/4; 2 extras rejected; unknown place/prop/icon mapped).
+
+**Update 4 Dec 2026 (53): rope pulling (a new kit action, asked for by the owner), picture cards that show the
+idea, Cloudflare for the cards, 3 new sets.** Owner on the moon-in-the-well reel (made before update 52): "the
+card shows the moon in the sky, not in the well; pulling the rope is the main action and it is not shown; no more
+fal for these pictures (a new Cloudflare account is going into the secrets); new backgrounds, when a story needs
+them, are painted with fal".
+- KIT: `"pull"` added to `KIT_ACTIONS` (and `cb.ACTIONS` in install), removed from `KIT_CANNOT`. Places added:
+  "village well", "rich man's manor yard (walauwa)", "old village kitchen".
+- toon_rig.py (Page 3 only, `look["beauty"]`): gesture "Pull Arms" (appended last), `_pull_targets(S)` puts both
+  fists at `ROPE_Y` = 318 above the GROUND for every build (allowing for the lean `PULL_LEAN` = 0.3), so one
+  straight rope fits everybody. `_draw` stores each puller's two fists in `_ROPE[id(look)]` (screen points);
+  `overlay(ctx)` draws ONE rope through all fists (loose end behind the last puller, out of the picture the way
+  they face) plus a closed fist on each hand. Props are not drawn while pulling. Toon Twist characters checked
+  pixel-identical again (48 frames).
+- cartoon_bot.py, all opt-in (default None, Toon Twist and Page 2 untouched): `GROUP_FACE` (actions whose doers
+  all face one way) + `group_dir(pos, acts, action, scene, before)`; `CAST_OVERLAY(ctx, t)` drawn over the whole
+  cast; `HOOK_CARD_AT` = 1.5: with `INSERT_PANEL`, a picture card on the FIRST line appears at 1.5 s and the hook
+  title leaves when it comes (before, cards were never allowed on the first line, so "they saw the moon in the
+  well" had no picture).
+- hapan_katha.py: `cb.GROUP_FACE = ("pull", "fall")`; `group_dir()` = toward the set's `hapan_sets.PULL_SIDE`
+  (the well stands at the left of its set), else the nearer side; a "fall" right after a "pull" keeps that facing,
+  so everybody falls over backwards, away from the rope. `stage_shot`: a pull is framed with everybody and the
+  rope above the caption line (`pull_way()`, `_RENDER["story"]` is set in `synth_story`). Director: "together"
+  allows pull; Mahadenamutta and the king never get a prop from the director; nobody holds a prop while pulling.
+  `validate()`: the king never pulls; `short_hook()` keeps the hook to `HOOK_WORDS` = 5 (the reel had 9 words in
+  3 lines). `picture_rules()`: a first-line card is allowed, a night scene's card text gets ", at night", a pull
+  beat is never a close-up.
+- PICTURE CARDS: painter = Cloudflare by default (`_cf_picture`, only `CARD_MODELS`: FLUX.2 klein 4B about 100
+  Neurons a 1024x768 picture; FLUX.2 dev is skipped here, it would cost about 2,800 Neurons for ONE picture).
+  fal only when the variable `INSERT_PAINTER` = fal. The director now writes one exact sentence (what fills the
+  picture, where, seen from where; "at night"), `insert_prompt()` paints night pictures dark, and
+  `picture_check(img, desc)` (cb.gemini_vision) looks at every painted picture: wrong -> painted once more from
+  the checker's sharper text -> still wrong -> NO card (a wrong picture confuses more than none). Log lines:
+  "Picture check OK (try N)", "Picture check FAILED (try N, ...): the painter drew '...'", "No picture for this
+  moment". `thing_only()` now ignores the words "no people".
+- hapan_sets.py: sets 17 `village_well` (well at the LEFT edge), 18 `walauwa`, 19 `old_kitchen`; `FALLBACK`
+  (until a new set is approved its stories play in village_road / ancient_town / old_hut), `PULL_SIDE`,
+  `pull_side()`, `_ranked()`; "well" moved from village_road's words to the well. To paint: workflow "Hapan Katha
+  - paint backgrounds", action paint, numbers empty (= the 3 new ones, $0.12) -> check sheet -> approve.
+- Not checkable from the sandbox: real Cloudflare pictures and the real picture check. Tested with fakes (27
+  checks pass: hook, pull rules, director, painter retry, set matching) and a rendered moon-in-the-well preview.
+- In preview mode (DRY_RUN) history is not saved, so the first classic tale (the moon) comes again on every folk
+  slot until a video is really published. Useful for comparing builds.
+
+**Update 4 Dec 2026 (54): first paint of sets 17-19 checked; the rope can end AT the painted well.**
+The owner's check sheet: 18 `walauwa` good (the painter drew a thin black frame around it: `TRIM` cuts 2 % off
+every edge in `hapan_sets.open_set()`); 17 `village_well` REJECTED: a beautiful picture, but the well filled the
+front-left corner, exactly the floor where our characters stand (the background zooms less than the people, so
+no stage shift can clear it); 19 `old_kitchen` REJECTED: no roof, open sky. Both got new painting texts (the
+well small, far, in the left third, lower half empty; the kitchen "INDOORS ... roof covers the whole top").
+- How to place things in a set (learned here): the characters' feet land on rows 70-78 % of the painted picture
+  and a centred wide shot shows only columns 16-84 %. So anything the people must not stand on has its base
+  ABOVE 64 % of the height, and anything that must be seen is inside 20-80 % of the width.
+- hapan_sets.py: `PULL_AT` = {set: (x share, y share)} = where a pulled rope ends in the painted picture (the
+  well's mouth). It is MEASURED from the approved picture (from the check sheet tile), so it is EMPTY until the
+  owner sends the repainted sheet: then add `"village_well": (x, y)`. `STAGE_SHIFT` (people stand 12 % further
+  from the well), `pull_at()`, `stage_shift()`, `open_set()`. Sets in `PULL_SIDE` are never mirrored.
+- cartoon_bot.py (opt-in): `CAST_OVERLAY(ctx, t, view)` now gets `view["bg"] = (zb, cxb, cyb, bg_dy, rot)` (where
+  the background sits on screen in this frame; it moves less than the people) and the beat; a beat with
+  `"steady": True` barely pushes in (max 4 %) and never tilts.
+- toon_rig.py: `overlay(ctx, to=None)`: with a screen point the rope runs from the lead fist to it and gets
+  thinner with the distance; without it the rope leaves the picture as before.
+- hapan_katha.py: `pull_spot(beat)` (the set's spot in the engine's background space, allowing for the cover
+  crop), `cast_overlay()` maps it to the screen with the background's own camera; `stage_shot` on a pull: the
+  pullers fill the frame (z up to 2.0); with a spot the camera looks toward it until the whole well is in the
+  picture (z down to 1.3). Pull beats are "steady". `validate()` applies `picture_rules()` again at the end.
+- BUG FIXED (old): at night the engine adds "... warm glowing windows and street lamps" to the place, and the
+  word "street" pulled single-word places (village market, jungle path, village well) to the village road set.
+  `ai_background()` now takes the light words off before matching.
+- Tested: 18 + 28 fake-answer checks, both offline runs, Toon Twist characters pixel-identical, and a rendered
+  pull at a MOCK well set (the owner's painted well pasted small at the back left): rope from the fists into
+  the well, whole well in the frame, fall away from it when it snaps.
+- NEXT: the owner repaints 17 and 19 and sends the sheet. If 17 is right: measure the well's mouth on the tile
+  (x / 360, y / 640), put it in `PULL_AT`, send hapan_sets.py, then approve.
