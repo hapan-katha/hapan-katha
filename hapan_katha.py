@@ -234,6 +234,8 @@ know them from video to video; in spoken Sinhala use the Sinhala names):
   boast, easily fooled, lovable.
 - "Kamala" (කමලා මිස්): Kamala Miss, the kind, clever village school teacher in a saree; calm, explains things
   simply; the voice of good sense, never the butt of the joke.
+ERAS: Raja, Mahadenamutta, Golaya, Golaya2 and Andare live ONLY in the old kings' time (folk tales). Sunil and
+Kamala live ONLY in today's Sri Lanka (secret and history videos): never in a folk tale.
 Pick the 2-4 who fit the story. Other people only when needed (max 3 in a scene, max 4 in a video)."""
 
 COMEDY = """MAKE SRI LANKANS LAUGH OUT LOUD (this decides everything):
@@ -796,6 +798,9 @@ def validate(story):
     lead = star_of(story.get("theme")) if story.get("format") != "history" else None
     if lead and lead not in cast:
         raise ValueError(f"the topic '{story.get('theme')}' needs {lead} as the lead, but he/she is not in it: writing again")
+    modern = {"Sunil", "Kamala"} & set(cast)
+    if story.get("format") == "folk" and modern:
+        raise ValueError(f"{', '.join(sorted(modern))} (today's characters) in an old-times folk tale: writing again")
     if story.get("format") == "history" and FOLK_ONLY & set(cast):
         raise ValueError("folk-tale characters (" + ", ".join(sorted(FOLK_ONLY & set(cast)))
                          + ") in a history story: rejected, writing again")
@@ -1712,7 +1717,7 @@ def gemini(prompt, temperature=1.0):
             try:
                 paid = _QUALITY["on"] and TTS_KEY and PAID_WRITING and "lite" not in model
                 r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                  params={"key": TTS_KEY if paid else cb.GEMINI_KEY}, json=body, timeout=180)
+                                  params={"key": TTS_KEY if paid else cb.GEMINI_KEY}, json=body, timeout=90)
             except requests.RequestException as e:
                 cb.log(f"Model {model} network error ({e}), trying another")
                 continue
@@ -1754,6 +1759,31 @@ def _writing(fn):
         finally:
             _QUALITY["on"] = False
     return run
+
+
+# Cutaway pictures are painted by an image model that does not know our characters: a name like "Mahadenamutta"
+# gave a random realistic old man in another style (the viewer check: "the style switches"). The names become
+# their looks, and the style matches our flat, round-headed characters on the warm painted sets.
+INSERT_LOOKS = {
+    "Mahadenamutta": "a round bald old cartoon man with a very long white beard, big round glasses, a black coat "
+                     "and a white sarong",
+    "Golaya2": "a chubby cartoon village boy with short black hair, a white vest and a blue sarong",
+    "Golaya": "a short bald cartoon village boy in a white vest and a brown sarong",
+    "Andare": "a cheeky cartoon jester with a small goatee, a red and yellow costume and a red cap",
+    "Raja": "a dignified cartoon Sri Lankan king in a red and gold Kandyan costume with a tall golden crown",
+    "Sunil": "a cartoon young man with curly hair and an 80s print shirt",
+    "Kamala": "a pretty cartoon school teacher in a blue saree with her hair in a bun",
+}
+
+
+def insert_prompt(desc):
+    for name, look in INSERT_LOOKS.items():
+        desc = re.sub(rf"\b{name}\b", look, desc)
+    era = "the old Sri Lankan kingdom world, village or palace of long ago" if _ERA["old"] else "Sri Lanka"
+    return (f"Flat 2D cartoon illustration, like a children's TV cartoon: {desc}. Set in {era}. Characters have "
+            f"big round heads, simple round bodies, thick dark outlines, flat colours and funny expressions; "
+            f"background softly painted in warm golden colours. Vertical 9:16 composition, one clear funny "
+            f"moment filling the frame. No text, no letters, no logos, no realistic people, no religious items.")
 
 
 def get_good_story():
@@ -1958,6 +1988,7 @@ def install(module):
     cb.draw_hat = draw_hat
     cb.synth_story = synth_story
     cb.get_good_story = get_good_story
+    cb.insert_prompt = insert_prompt
     cb.ai_background = ai_background
     cb.procedural_background = procedural_background
     cb.FAMILY = {**cb.FAMILY, **FOLK_CAST}
