@@ -64,6 +64,9 @@ CAPTION_Y = 0.70      # captions' height on screen (0 = top, 1 = bottom); a Page
 NIGHT_DIM = None  # pages may set e.g. 0.35: characters darken and turn moon-blue in night scenes
 RUN_EXIT = None  # pages may set True: a "run" leaves the picture (all runners the same way) and the runner stays
 #                  away until they speak or act again (default None = the short dash toward the others)
+GROUP_FACE = None  # pages may set a tuple of actions (e.g. ("pull",)): group_dir() says which way they all face
+CAST_OVERLAY = None  # pages may set a function(ctx, t) drawn over the whole cast (a rope they all hold)
+HOOK_CARD_AT = 1.5  # with INSERT_PANEL: a picture card on the very first line comes after this many seconds
 INSERT_PANEL = None  # pages may set (top, height) as shares of H: a cutaway picture becomes a framed panel above
 #                      the characters, who stay on screen (default None = the picture fills the screen)
 HOOK_IN_VIDEO = None  # None = Toon Twist: hook on the cover only; True = also big on screen for the first 2.5 s
@@ -2456,6 +2459,13 @@ def run_exit_dir(pos, acts):
     return 1 if not xs_ or sum(xs_) / len(xs_) >= W / 2 else -1
 
 
+def group_dir(pos, acts, action, scene=None, before=None):
+    """Which way everybody doing this action faces: the side they are nearer to (pages may replace this).
+    before = what everyone did on the line before, in the same place. None/0 = each person's usual facing."""
+    xs_ = [x for n, x in pos.items() if acts[n][0] == action]
+    return 1 if not xs_ or sum(xs_) / len(xs_) >= W / 2 else -1
+
+
 def char_shift(action, at, face):
     """How far a walking or running character has moved sideways."""
     f = face or 1
@@ -4390,6 +4400,10 @@ def render(story, voice, audio, beats, out_path, tmp):
             a_name, a_start = act_at[bi][name]
             if RUN_EXIT and a_name == "run":  # runs the way it leaves
                 face = run_exit_dir(scene_pos[si], act_at[bi])
+            elif GROUP_FACE and a_name in GROUP_FACE:
+                same = bi > 0 and beats[bi - 1]["scene"] == si
+                face = group_dir(scene_pos[si], act_at[bi], a_name, story["scenes"][si],
+                                 act_at[bi - 1] if same else None) or face
             hop = 0.0
             if emo_at[bi][name] == "shocked" and beat["focus"] == name and a_name == "idle":
                 hop = max(0, 50 - (t - beat["start"]) * 220)
@@ -4404,6 +4418,8 @@ def render(story, voice, audio, beats, out_path, tmp):
                            levels[i] if talking_now == name else 0, talking_now == name,
                            any(0 <= t - b < 0.11 for b in blinks[name]), t + hash(name) % 7, hop,
                            draw_act, draw_at, loom, None if draw_act == "hug" else prop_at[bi][name])
+        if CAST_OVERLAY:
+            CAST_OVERLAY(ctx, t)
         for _, fn, layer, lt, geo in active:
             if layer == "front":
                 fn(ctx, lt, geo, t)
@@ -4458,7 +4474,15 @@ def render(story, voice, audio, beats, out_path, tmp):
         if ins is not None and t - beat["start"] < beat.get("insert_from", 0) * span:
             ins = None  # the act first, the close-up later in the line
         if ins is not None and INSERT_PANEL:  # a framed picture above the cast (pages that set it)
-            insert_panel(ctx, ins, t - beat["start"] - beat.get("insert_from", 0) * span, span)
+            t0 = beat["start"] + beat.get("insert_from", 0) * span
+            if bi == 0 and story.get("hook") and (HOOK_IN_VIDEO if HOOK_IN_VIDEO is not None else not toon_twist()):
+                t0 = max(t0, HOOK_CARD_AT)  # the hook title first, then it makes room for the card
+                if nxt - t0 < 0.8:
+                    t0 = nxt  # a very short first line: no time for a card, the title stays
+            if t >= t0:
+                insert_panel(ctx, ins, t - t0, span)
+            else:
+                ins = None  # (a name tag stays in its usual place until the card is up)
         elif ins is not None:  # cutaway: the picture fills the screen with a slow push-in
             kk = min(1, max(0, (t - beat["start"]) / span))
             zi = 1.0 + 0.07 * (kk * kk * (3 - 2 * kk))
@@ -4555,12 +4579,20 @@ def render(story, voice, audio, beats, out_path, tmp):
             ctx.paint_with_alpha(a)
 
         show_hook = (not toon_twist()) if HOOK_IN_VIDEO is None else HOOK_IN_VIDEO
-        if story.get("hook") and t < 2.6 and not silent and show_hook:  # big hook title (Page #2, Page #3)
+        hook_end, hook_out = 2.6, 2.35
+        if INSERT_PANEL and 0 in inserts:  # a picture card on the first line: the title leaves when it comes
+            first_end = beats[1]["start"] if len(beats) > 1 else dur
+            card_at = max(HOOK_CARD_AT, beats[0]["start"] + beats[0].get("insert_from", 0)
+                          * max(0.5, first_end - beats[0]["start"]))
+            if first_end - card_at >= 0.8:
+                hook_end = min(2.6, card_at + 0.1)
+                hook_out = hook_end - 0.25
+        if story.get("hook") and t < hook_end and not silent and show_hook:  # big hook title (Page #2, Page #3)
             hs = caps.hook(story["hook"])
             k = min(1, t / 0.12)
             sc = 0.6 + 0.48 * k - 0.08 * max(0, min(1, (t - 0.12) / 0.1))
             sc *= 1 + 0.025 * math.sin(t * 9)
-            out = max(0, (t - 2.35) / 0.25)
+            out = max(0, (t - hook_out) / 0.25)
             ctx.save()
             ctx.translate(W / 2, H * 0.14 - out * 500)
             ctx.rotate(-0.04 + 0.02 * math.sin(t * 5))

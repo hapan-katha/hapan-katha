@@ -1,4 +1,4 @@
-"""Hapan Katha: the 16 Sri Lankan backgrounds, painted ONCE with Seedream 4.5 (fal.ai, $0.04 each) and then reused
+"""Hapan Katha: the 19 Sri Lankan backgrounds, painted ONCE with Seedream 4.5 (fal.ai, $0.04 each) and then reused
 for free in every video. Run from GitHub: Actions -> "Hapan Katha - paint backgrounds" -> Run workflow.
 
   python hapan_sets.py paint            paints every not-yet-approved set into backgrounds/hapan_sets/pending/ + a numbered sheet
@@ -75,7 +75,7 @@ SETS += [
     (13, "old_hut", "inside an old Sri Lankan village hut from the days of the kings: smooth mud walls, a thatched "
          "coconut-leaf roof on rough wooden beams, a polished clay floor with a woven mat at one side, clay pots and "
          "a wooden chest at the sides, a small wooden window letting in warm light; no pictures, no modern things",
-     "hut mud thatched old house home room kitchen inside indoor"),
+     "hut mud thatched old house home room inside indoor"),
     (14, "jungle_path", "a path through the jungle in old Sri Lanka: a wide sandy footpath through tall green forest, "
          "huge trees with hanging vines, ferns and wild flowers at the sides, beams of sunlight",
      "jungle forest path woods journey trail wilderness"),
@@ -87,7 +87,27 @@ SETS += [
          "sides, a small table with palm-leaf books at one side, a garden with a jak tree and coconut palms beyond",
      "veranda mahadenamutta teacher disciples lesson garden porch"),
 ]
+SETS += [  # added for the classic folk tales (a story needs a place the kit did not have: paint it ONCE here)
+    (17, "village_well", "the village well of an old Sri Lankan village in the days of the kings: ONE big round "
+         "old stone well with a low mossy stone wall, a wooden frame over it with a rope and a wooden bucket, "
+         "standing at the LEFT edge of the picture; all the rest is wide open flat red-earth ground; coconut palms, "
+         "banana trees and one mud hut with a thatched roof far behind",
+     "well stone water bucket linda"),
+    (18, "walauwa", "the front yard of a rich man's old manor house (walauwa) in old Sri Lanka: a long white house "
+         "with a clay-tiled roof and a veranda with round white pillars across the far side, a wide sandy front "
+         "yard, flower bushes and a big mango tree at the sides, a bullock cart parked at the far side",
+     "walauwa manor mansion rich mudalali merchant landlord yard house"),
+    (19, "old_kitchen", "inside the kitchen of an old Sri Lankan village house in the days of the kings: at one "
+         "side a clay hearth of three stones with a clay cooking pot over a small fire and firewood stacked beside "
+         "it, at the other side clay pots and coconut-shell spoons on a rough wooden shelf and a grinding stone, "
+         "smoke-darkened mud walls, a smooth clay floor, a small wooden window",
+     "kitchen hearth cooking cook fire stove"),
+]
 OLD_TIMES_SKIP = {"village_house", "classroom", "railway_station", "tea_estate"}  # modern sets: never in folk tales
+# Until a new set is painted and approved, its stories play in the nearest old one
+FALLBACK = {"village_well": "village_road", "walauwa": "ancient_town", "old_kitchen": "old_hut"}
+# Where the thing people PULL on stands in a set: -1 = at the left (the rope goes out to the left), 1 = right
+PULL_SIDE = {"village_well": -1}
 
 NO_RELIGION = (" ABSOLUTELY NO religious buildings or objects anywhere, not even small or far away: no temples, no "
                "stupas, no dagobas, no pagodas, no white or golden domes or spires, no shrines, no statues, no Buddha, "
@@ -99,6 +119,8 @@ GROUND = {  # outdoor natural sets: the ground the characters stand on (the pain
     "fishing_beach": "soft golden sand",
     "jungle_path": "a sandy forest footpath",
     "river_bank": "a natural sandy river bank with grass",
+    "village_well": "red earth",
+    "walauwa": "a wide sandy front yard",
 }
 
 
@@ -221,25 +243,45 @@ def approve(arg):
 
 
 WEAK = {"old", "ancient", "kingdom", "village", "home", "inside", "path"}  # words in almost every place: weak hints
-EXTRA = {"village_road": "village street lane fence well", "tank_bund": "pond", "old_hut": "hut cottage",
+EXTRA = {"village_road": "village street lane fence", "tank_bund": "pond", "old_hut": "hut cottage",
          "royal_hall": "palace"}  # more words for a set, without repainting it
+
+
+def _ranked(place, old_times):
+    """Every set whose words match a place, best first (ties: the earlier set)."""
+    words = set(re.findall(r"[a-z]+", (place or "").lower()))
+    out = []
+    for _, key, _, kw in SETS:
+        if old_times and key in OLD_TIMES_SKIP:
+            continue
+        hit = sum(0.3 if w in WEAK else 1.0 for w in words & (set(kw.split()) | set(EXTRA.get(key, "").split())))
+        if hit > 0:
+            out.append((hit, key))
+    return sorted(out, key=lambda x: -x[0])
 
 
 def match(place, old_times=False):
     """The approved set whose words best match a story's place, or None. Folk tales (old_times) never get the
     modern sets (a house with photo frames, a classroom, a railway, a tea estate). Words that are in almost every
     place ("old Sri Lankan kingdom village ...") count little, so "kingdom village road" is the road, not the
-    palace; "village" alone leans to the village road."""
-    words = set(re.findall(r"[a-z]+", place.lower()))
-    best, score = None, 0
-    for _, key, _, kw in SETS:
-        if old_times and key in OLD_TIMES_SKIP:
-            continue
-        kws = set(kw.split()) | set(EXTRA.get(key, "").split())
-        hit = sum(0.3 if w in WEAK else 1.0 for w in words & kws)
-        if hit > score and approved(key):
-            best, score = key, hit
-    return SET_DIR / f"{best}.jpg" if best else None
+    palace; "village" alone leans to the village road. A set that is not painted yet gives its FALLBACK set."""
+    for _, key in _ranked(place, old_times):
+        for k in (key, FALLBACK.get(key)):
+            if k and approved(k):
+                return SET_DIR / f"{k}.jpg"
+    return None
+
+
+def kit_place(place, old_times=False):
+    """The set a place's words point to (its key), whether or not its picture is approved yet; None = no set."""
+    r = _ranked(place, old_times)
+    return r[0][1] if r and r[0][0] >= 1 else None
+
+
+def pull_side(place, old_times=False):
+    """Which way a rope goes in this place (-1 left, 1 right), or None when the set in use has nothing to pull on."""
+    p = match(place, old_times)
+    return PULL_SIDE.get(p.stem) if p else None
 
 
 if __name__ == "__main__":

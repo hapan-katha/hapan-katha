@@ -32,7 +32,7 @@ PI = math.pi
 EMOTIONS = ["neutral", "happy", "sad", "shocked", "angry", "nervous", "smug", "crying"]
 LOCO = ["Stand", "Walk", "Run", "Sit", "Air", "Floor"]  # Floor: sat down hard on the ground, legs out in front
 GESTURES = ["Rest", "Explain", "Offer", "Beat", "Explain2", "Both Up", "Point", "Shrug", "Celebrate", "Facepalm",
-            "Hug", "Rest Seated", "Desk", "Jump Arms", "Flail", "Run Arms", "Sprawl", "Floor Arms"]
+            "Hug", "Rest Seated", "Desk", "Jump Arms", "Flail", "Run Arms", "Sprawl", "Floor Arms", "Pull Arms"]
 G = {n: i for i, n in enumerate(GESTURES)}
 TALK_MAP = {"explain": G["Explain"], "offer": G["Offer"], "beat": G["Beat"], "explain2": G["Explain2"],
             "both_up": G["Both Up"]}
@@ -945,6 +945,26 @@ def _arm_keys(A, S, chain, side, target, shape, frame=0, hand_world=None, adjust
         A.key(f"{chain} Hand Shapes", "activeComponentId", I(f"{chain} {shape}"))
 
 
+ROPE_Y, PULL_LEAN = 318.0, 0.3  # the rope's height above the ground; how far a puller leans back (radians)
+
+
+def _pull_targets(S):
+    """Where the two fists go when pulling: the same height above the GROUND for every build (tall or short),
+    allowing for the lean back, so one straight rope can run through everybody's hands, below every chin.
+    A taller person holds it lower and closer to the body (as far as the arms reach)."""
+    c, sn = math.cos(PULL_LEAN), math.sin(PULL_LEAN)
+    reach, out = 2 * ARM * 0.97, []
+    for want, side in ((196.0, 1), (72.0, -1)):
+        adj = side * 62 * (S["wf"] - 1)  # _arm_keys adds this for wide builds
+        x = y = want + adj
+        for _ in range(5):
+            y = -((ROPE_Y - x * sn) / c - S["leg"])  # hip space: up is negative
+            dy = y - S["sy"]
+            x = min(want + adj, side * S["sx"] + math.sqrt(max(0.0, reach * reach - dy * dy)))
+        out.append((x - adj, y))
+    return out
+
+
 def _gesture(S, name, fwd, back, fwd_shape="Relaxed", back_shape="Relaxed", front=False, hand_world=None,
              frames=1, loop=False):
     adjust = not front  # a hand on the face goes to the face, whatever the body's width
@@ -1080,6 +1100,7 @@ def _animations(S):
                  lambda s: (-60 - math.sin(s * 15) * 75, -100), "Fist", "Fist", frames=25, loop=True),
         _gesture(S, "Sprawl", (140, -200), (-140, -220), "Open", "Open"),
         _gesture(S, "Floor Arms", (118, 20), (-128, 20), "Open", "Open"),  # propped on both hands on the ground
+        _gesture(S, "Pull Arms", *_pull_targets(S), "Fist", "Fist"),  # both fists out in front on a rope
     ]
 
     # ---- faces (the classic Toon Twist faces, as poses the state machine can blend between)
@@ -1181,7 +1202,7 @@ def _state_machine():
               '<StateMachineNumber name="gesture" id="t:in_gesture"/>'
               '<StateMachineNumber name="loco" id="t:in_loco"/>')
     g_durs = {"G Celebrate": 150, "G Point": 160, "G Jump Arms": 110, "G Flail": 90, "G Run Arms": 90,
-              "G Facepalm": 220, "G Sprawl": 250, "G Rest Seated": 300, "G Floor Arms": 140}
+              "G Facepalm": 220, "G Sprawl": 250, "G Rest Seated": 300, "G Floor Arms": 140, "G Pull Arms": 140}
     viseme_layer = ('<StateMachineLayer name="Viseme" id="t:ly_viseme"><AnyState>'
                     '<StateTransition stateToId="t:st_vis_none" duration="0">'
                     '<TransitionBoolCondition inputId="t:in_talking" opValue="notEqual"/></StateTransition>'
@@ -1243,6 +1264,8 @@ def choose(look, action, at, t, talking):
     """(locomotion, gesture) for this moment."""
     if action == "fall" and look.get("beauty"):  # Sinhala page: sits down hard instead of lying like a plank
         return (5 if at > 0.2 else 0), (G["Flail"] if at < 0.34 else G["Floor Arms"])
+    if action == "pull" and look.get("beauty"):  # Sinhala page: heaving on a rope
+        return 0, G["Pull Arms"]
     seated = action in ("sit", "sit_desk")
     if seated:
         loco = 3
@@ -1276,6 +1299,69 @@ def draw(ctx, look, x, feet, s, face, emo, mouth, talking, blink, t, hop=0.0, ac
         _draw(ctx, look, x, feet, s, face, emo, mouth, talking, blink, t, hop, action, at, loom, prop)
     finally:
         ctx.restore()
+
+
+_ROPE = {}  # the fists of everybody who is pulling in this frame (screen points, one entry a person): overlay()
+
+
+def overlay(ctx):
+    """Drawn once over the whole cast: one taut rope through the fists of everyone who is pulling, out of the
+    picture the way they face, with a loose end behind the last puller. Nothing when nobody pulls."""
+    if not _ROPE:
+        return
+    ropes = list(_ROPE.values())
+    _ROPE.clear()
+    f, s = ropes[0]["f"], ropes[0]["s"]
+    hands = sorted((h for r in ropes for h in r["hands"]), key=lambda h: f * h[0])
+    ctx.save()
+    ctx.identity_matrix()
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    lead = hands[-1]
+    line = hands + [(lead[0] + f * 90 * s, lead[1] - 6 * s), (lead[0] + f * 6000, lead[1] - 6 * s)]
+    tail = hands[0]
+    for width, col in ((20 * s, INK), (11.5 * s, (0.84, 0.69, 0.42))):
+        ctx.set_line_width(width)
+        ctx.set_source_rgb(*col)
+        ctx.move_to(tail[0] - f * 30 * s, tail[1] + 78 * s)  # the loose end hangs down behind the last fist
+        ctx.curve_to(tail[0] - f * 62 * s, tail[1] + 50 * s, tail[0] - f * 44 * s, tail[1] + 4 * s, *tail)
+        for q in line[1:]:
+            ctx.line_to(*q)
+        ctx.stroke()
+    ctx.set_source_rgba(0.42, 0.29, 0.14, 0.9)  # the twist of the strands: short slanted marks along the rope
+    ctx.set_line_width(2.6 * s)
+    for (x0, y0), (x1, y1) in zip(line, line[1:]):
+        n = math.hypot(x1 - x0, y1 - y0)
+        if n < 1:
+            continue
+        ux, uy = (x1 - x0) / n, (y1 - y0) / n
+        d = 9 * s
+        while d < min(n, 3000):
+            cx_, cy_ = x0 + ux * d, y0 + uy * d
+            ctx.move_to(cx_ - (ux * 4 - uy * 4.6) * s, cy_ - (uy * 4 + ux * 4.6) * s)
+            ctx.line_to(cx_ + (ux * 4 - uy * 4.6) * s, cy_ + (uy * 4 + ux * 4.6) * s)
+            d += 17 * s
+        ctx.stroke()
+    for hx_, hy_ in hands:  # every fist closed over the rope: palm, three knuckles on top
+        ctx.set_source_rgb(*(INK if HAND_STYLE == "black" else (1, 1, 1)))
+        ctx.arc(hx_, hy_, 17 * s, 0, 2 * PI)
+        ctx.fill()
+        for d_ in (-13, 0, 13):
+            ctx.arc(hx_ + d_ * s, hy_ - 13 * s, 7 * s, 0, 2 * PI)
+            ctx.fill()
+        if HAND_STYLE != "black":
+            ctx.set_source_rgb(*INK)
+            ctx.set_line_width(4 * s)
+            ctx.arc(hx_, hy_, 17 * s, 0, 2 * PI)
+            ctx.stroke()
+        else:
+            ctx.set_source_rgba(1, 1, 1, 0.3)
+            ctx.set_line_width(1.6 * s)
+            for d_ in (-6.5, 6.5):
+                ctx.move_to(hx_ + d_ * s, hy_ - 19 * s)
+                ctx.line_to(hx_ + d_ * s, hy_ - 7 * s)
+                ctx.stroke()
+    ctx.restore()
 
 
 def _draw(ctx, look, x, feet, s, face, emo, mouth, talking, blink, t, hop, action, at, loom, prop):
@@ -1329,6 +1415,10 @@ def _draw(ctx, look, x, feet, s, face, emo, mouth, talking, blink, t, hop, actio
     p = cb.pose(action, at, t, talking, face, 0.0)
     lift = hop + (0.0 if action in ("fall", "walk", "run", "arrive") else p["dy"])
     sat = action == "fall" and bool(look.get("beauty"))  # Sinhala page: a hop of surprise, then down on the bottom
+    pulling = action == "pull" and bool(look.get("beauty"))  # Sinhala page: leaning back, heaving on a rope
+    if pulling:
+        heave = math.sin(at * 8.5)
+        p = dict(p, extras=[], rot=-f * (PULL_LEAN + 0.07 * heave), dx=-f * 11 * heave)
     if sat:
         land = max(0.0, at - 0.3)
         p = dict(p, extras=[], dx=0.0,
@@ -1401,7 +1491,11 @@ def _draw(ctx, look, x, feet, s, face, emo, mouth, talking, blink, t, hop, actio
         ax, ay = ch.world_point(I(name), lx, ly)
         return f * (ax - 300), ay - 985
 
-    if holding:  # the prop in the forward hand, fingers wrapped over the grip
+    if pulling:  # the fists go on ONE rope shared by everybody pulling: overlay() draws it over the whole cast
+        _ROPE[id(look)] = {"f": f, "s": math.hypot(*ctx.user_to_device_distance(1.0, 0.0)),
+                           "hands": [ctx.user_to_device(*P("Back Hand", 2.0)),
+                                     ctx.user_to_device(*P("Fwd Hand", 2.0))]}
+    if holding and not pulling:  # the prop in the forward hand, fingers wrapped over the grip
         hnd, elbow = P("Fwd Hand", 2.0), P("Fwd Fore")
         cb.draw_prop(ctx, prop, hnd, elbow, f, t)
         if HAND_STYLE == "black":  # a black hand closed around the grip: palm, three knuckles, the thumb

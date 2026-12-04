@@ -445,6 +445,111 @@ Return ONLY JSON: {{"pick": 0, "why": "one sentence"}}""", temperature=0.3)
     return idea
 
 
+# ----------------------------------------------------------------- THE KIT (closed on purpose)
+# Everything a video can show. Every story used to need "one more thing" drawn in code, and that never ends.
+# Studios that make cheap cartoon series do the opposite: a fixed kit of people, places, moves and things,
+# and stories written to fit it. So the writer gets this list, kit_check() rejects what the kit cannot show,
+# and validate() drops anything outside it. A new need = rewrite the story, NOT new drawing code.
+KIT_ACTIONS = {
+    "idle": "stands and talks (hands move by themselves)", "point": "points at someone or something",
+    "shrug": "shrugs, 'how should I know?'", "celebrate": "arms up, bouncing with joy or pride",
+    "jump": "jumps up (joy or shock)", "tremble": "shakes (fear, cold, or straining hard at something)",
+    "dizzy": "sways, confused", "walk": "walks a few steps", "arrive": "walks into the picture from the side",
+    "run": "runs right out of the picture and stays away", "sit": "sits on a chair",
+    "fall": "sits down hard on the ground seeing stars, and stays there", "hug": "hugs the person next to them",
+    "pull": "leans back and heaves on a rope with both hands; everyone who pulls at the same moment holds the "
+            "SAME rope, which runs out of the picture to the thing they pull (a well, a cart, a stuck goat)",
+}
+KIT_PROPS = {
+    "old": {"clay_pot": "a clay pot (any pot, jar or bowl)", "money_bag": "a cloth pouch of gold coins",
+            "coin": "one gold coin", "scroll": "a rolled letter", "lantern": "a lamp", "torch": "a burning torch",
+            "broom": "a broom", "fish": "a fish", "flowers": "a bunch of flowers", "map": "a map"},
+    "new": {"phone": "a phone", "book": "a book", "letter": "a letter", "umbrella": "an umbrella", "mug": "a cup of tea",
+            "gift": "a wrapped gift", "cake": "a cake", "flowers": "flowers", "magnifier": "a magnifying glass",
+            "map": "a map", "ice_cream": "an ice cream", "broom": "a broom", "fish": "a fish", "coin": "a coin",
+            "lantern": "a lamp", "torch": "a torch"},
+}
+KIT_EVENTS = {
+    "old": {"question_marks": "confused", "lightbulb": "an idea", "zzz": "asleep", "sparkles": "shiny or magic",
+            "hearts": "love", "money_rain": "gold coins raining", "confetti": "a celebration", "rain": "rain",
+            "lightning": "a flash of lightning", "bees": "bees or wasps attacking", "chicken": "a chicken runs past",
+            "dog": "a dog runs past"},
+}
+KIT_EVENTS["new"] = {**KIT_EVENTS["old"], "phone_screen": "a message on a phone", "phone_dies": "the phone dies",
+                     "spotlight": "a spotlight"}
+KIT_PLACES = {
+    "old": ["palace courtyard", "royal throne hall", "old village road", "paddy field", "village tank bund (lake)",
+            "fishing beach", "village market", "ancient town street", "inside an old mud hut", "jungle path",
+            "river bank", "Mahadenamutta's veranda", "village well", "rich man's manor yard (walauwa)",
+            "old village kitchen"],
+}
+KIT_PLACES["new"] = KIT_PLACES["old"] + ["village house living room", "school classroom", "railway station",
+                                         "tea estate"]
+KIT_CANNOT = ("climb, carry or lift big things, push, dig, cook, eat, drink, swim, ride, dance, fight or touch "
+              "each other, hand things to each other, lie down, kneel, write, paint, tie, cut, open or close "
+              "things, change clothes or hide. Animals never walk around (an animal is a picture card). No crowds. "
+              "Nothing in the background moves or changes")
+
+
+def kit_era(fmt):
+    return "old" if fmt == "folk" else "new"
+
+
+def kit_text(fmt):
+    era = kit_era(fmt)
+    lines = lambda d: "; ".join(f"{k} = {v}" for k, v in d.items())
+    return f"""THE KIT: this is ALL the video can show. Nothing else exists, so write the story to fit it.
+- PEOPLE: our fixed characters (above){' and at most ONE extra person (a thief, a farmer, a child, a wife)' if era == 'old' else ' and at most two extra people'}.
+- PLACES (one for each scene, copy the words): {", ".join(KIT_PLACES[era])}.
+- WHAT A PERSON CAN DO ("action"): {lines(KIT_ACTIONS)}.
+- WHAT A PERSON CAN HOLD ("prop"): {lines(KIT_PROPS[era])}. (Mahadenamutta always has his walking stick, the king
+  his sword of state; they hold nothing else.)
+- SMALL ICONS ("event"): {lines(KIT_EVENTS[era])}.
+- PICTURE CARDS ("insert"): a picture of any THING (an object, an animal, a place, food, the sky) that appears
+  above the characters while they talk. Never a person.
+- THE CHARACTERS CANNOT: {KIT_CANNOT}.
+- A MOMENT THE KIT CANNOT SHOW is told like this: the NARRATOR says it in one short line, the people in it
+  "tremble" (straining), "jump" or stand with a strong face, and a PICTURE CARD shows the thing or the result
+  (narrator "they dug all night" + they tremble + a card of a deep hole with a spade beside it; narrator "the
+  goat's head got stuck" + a card of the goat with the pot on its head).
+- WRITE FOR THE KIT: the best jokes here live in WORDS and FACES (an order taken word for word, a proud wrong
+  answer, a clever reply) and need only standing, pointing, walking in, running off, falling down, one thing
+  in a hand and one or two picture cards. If the joke only works when people DO something from the CANNOT
+  list on screen, choose another joke."""
+
+
+def kit_check(story):
+    """Can the kit SHOW this story? A separate small call compares each spoken line with what its picture will
+    really show, so a story that talks about things nobody can see is sent back with a way to fix it."""
+    rows = []
+    for sc in story["scenes"]:
+        rows.append(f"[place: {sc.get('place')}]")
+        for b in sc["beats"]:
+            pic = f"{b.get('focus')} {b.get('action', 'idle')}"
+            if b.get("prop"):
+                pic += f", holding {b['prop']}"
+            if b.get("event") not in (None, "", "none"):
+                pic += f", icon {b['event']}"
+            if b.get("insert"):
+                pic += f", picture card: {b['insert']}"
+            rows.append(f"- {b['speaker']}: {b['text']}  ||  PICTURE: {pic}")
+    r = cb.gemini(f"""You check the storyboard of a short Sinhala cartoon that is made with a small fixed animation kit.
+{kit_text(story.get("format", "folk"))}
+
+THE STORYBOARD (spoken line || what the picture shows at that moment):
+{chr(10).join(rows)}
+
+A viewer must SEE what the words say. Find every line where the words describe people DOING or CHANGING something
+that its picture does not show: an action from the CANNOT list, a thing nobody holds and no picture card shows,
+an animal or object with no picture card. These are FINE: talking, pointing, walking in, running off, falling,
+reacting; and a NARRATOR line whose picture card shows the thing or its result.
+"match": 10 = every line is shown; 7 = small gaps, the joke is still seen; 5 = the main funny moment is not
+shown; 3 = most of the story is only talked about.
+Return ONLY JSON: {{"match": 0, "not_shown": ["the line: what the viewer cannot see"],
+ "fix": "one or two sentences: how to tell the SAME joke using only the kit"}}""", temperature=0.2)
+    return r if isinstance(r, dict) else {}
+
+
 IDEAS_FILE = Path("ideas.txt")
 
 
@@ -455,25 +560,39 @@ CLASSIC_TALES = [
     "The moon fell in the well: at night the two disciples go to the village well and see the moon in the "
     "water. They run to Mahadenamutta: 'the moon has fallen into the well!' He orders them to pull it out with "
     "a hook tied to a rope. The hook catches a stone, they all pull, the rope snaps, all three fall on their "
-    "backs and see the moon up in the sky. Mahadenamutta, proud: 'see? I saved the moon!'",
+    "backs and see the moon up in the sky. Mahadenamutta, proud: 'see? I saved the moon!' "
+    "SHOW IT WITH: place 'village well' at night; point, run (both disciples), pull (all three together on one "
+    "rope), fall (all three together); picture cards: looking straight down into the well with the moon "
+    "reflected in the dark water (on the line where they first see it), the full moon in the night sky.",
     "The disciples count themselves after crossing a river: Mahadenamutta tells them to count everyone after "
     "they wade across. Each disciple counts the others and forgets himself, so one is 'missing'. They run up "
     "and down the bank crying for the lost one. A village boy makes each one shout his own number; they are "
-    "amazed that the lost one is back, and Mahadenamutta thanks the boy for 'finding' him.",
+    "amazed that the lost one is back, and Mahadenamutta thanks the boy for 'finding' him. "
+    "SHOW IT WITH: pointing while counting, tremble and run (panic), celebrate; the boy is the one extra person; "
+    "picture card: a wide river.",
     "Look after the door: Mahadenamutta goes to the fair and tells the disciple at home to 'look after the "
     "door'. The disciple wants to see the fair too, so he takes the door off its hinges and carries it there on "
-    "his back, proud that he never took his eyes off it. Meanwhile the open house stands empty for anyone.",
+    "his back, proud that he never took his eyes off it. Meanwhile the open house stands empty for anyone. "
+    "SHOW IT WITH: the disciple arrives at the market, proud; Mahadenamutta jumps in shock; the narrator tells "
+    "the carrying; picture cards: a wooden door standing alone in the market, a hut with an empty doorway.",
     "The goat's head in the clay pot: a goat pushes its head into a clay pot and cannot pull it out. The "
     "disciples run to Mahadenamutta. He thinks deeply and gives grander and sillier orders: tie a rope to the "
     "goat and all pull, then take the roof off the house to get more light. Nothing works. A small village child "
-    "walks up and simply cracks the pot with a stone; the goat is free. Mahadenamutta: 'exactly my next order!'",
+    "walks up and simply cracks the pot with a stone; the goat is free. Mahadenamutta: 'exactly my next order!' "
+    "SHOW IT WITH: point, pull (the disciples together on one rope), shrug; the child is the one extra person "
+    "(arrive); the narrator tells the cracking; picture cards: the goat with the pot on its head, a hut with no "
+    "roof, the broken pot and the happy goat.",
     "Whatever falls from the cart: Mahadenamutta tells the disciples walking behind the bullock cart to pick up "
     "anything that falls off it. When the bull drops dung on the road, they proudly pick it up and put it in the "
-    "cart next to Mahadenamutta's lunch.",
+    "cart next to Mahadenamutta's lunch. "
+    "SHOW IT WITH: walk, point, celebrate (proud disciples), Mahadenamutta jumps in shock; picture cards: a "
+    "bullock cart on a village road, a lunch parcel in the cart with cow dung beside it.",
     "Andare and the two 'deaf' people: Andare's wife wants to meet the king. Andare tells the king, kindly, "
     "that his wife is hard of hearing, and tells his wife that the king is hard of hearing. When they meet, both "
     "shout every word as loud as they can, each wondering why the other shouts, while Andare stands between "
-    "them with a straight face. (The king stays dignified: he only speaks loudly to be kind.)",
+    "them with a straight face. (The king stays dignified: he only speaks loudly to be kind.) "
+    "SHOW IT WITH: all talk; the wife is the one extra person (arrive); big shocked and confused faces, "
+    "question_marks; Andare smug; no picture cards needed.",
     "Keep your eyes open (the page's best joke): Mahadenamutta must guard the king's gold box at night and orders "
     "the disciples to keep their eyes open all night. A thief comes and takes the box while they watch with eyes "
     "wide open. Next morning: 'you only told us to keep our eyes open!'",
@@ -572,26 +691,13 @@ The audience: Sinhala-speaking viewers in Sri Lanka and Sri Lankans abroad.
 
 {SAFETY}
 
-SHOW, DON'T TELL: every beat must SHOW what the line says, with an action, a prop or a visual "event".
-THE FUNNY THING MUST BE SEEN: when a line is about a thing the characters cannot hold (a goat, a well, the moon,
-a door, a cart, an empty road), give that beat an "insert": a picture card that appears above the characters.
-An insert shows ONLY THINGS (an object, an animal, a place), NEVER a person and never our characters, e.g.
-"a goat with its head stuck inside a clay pot". 2 or 3 inserts in a video, never on the first beat. What
-PEOPLE do is never an insert: our characters act it on screen (next rule).
-TIME JUMPS: when the story jumps in time (that night, the next day), start a NEW scene there (a new "light" if
-it fits), never inside one scene.
-ACT OUT THE STORY, DON'T NARRATE IT: the event the joke depends on (a thief comes and steals, the disciples
-paint the master's face, the king's cake falls) HAPPENS ON SCREEN, played by the characters in its own scene:
-the person walks in ("arrive"), does it (with a prop if one fits: money_bag, coin, scroll, lantern, torch,
-broom, fish, letter, umbrella, clay_pot...), runs off ("run") or falls ("fall"), while the others watch with big
-reactions. The narrator only adds a few words. A minor person (a thief, a merchant, a farmer) may join the
-cast for this, with "gender" and "role": "villager".
+{kit_text(fmt)}
+
+SHOW, DON'T TELL: every beat SHOWS what its line says with something from the kit.
+ACT OUT THE STORY: the event the joke depends on HAPPENS ON SCREEN in its own scene, played with the kit: the
+person walks in ("arrive"), holds the thing, runs off ("run") or falls ("fall"), while the others watch.
+TIME JUMPS: when the story jumps in time (that night, the next day), start a NEW scene there.
 WHO SPEAKS IS ON SCREEN: every character who speaks in a scene is in that scene's "characters" (max 3).
-WHAT THE ANIMATION CAN SHOW: characters standing, walking, running, jumping, falling, pointing, shrugging,
-facepalming, trembling, dizzy, celebrating, hugging, sitting on a chair or at a desk; the props listed below;
-the visual gags ("event"); and full-screen cutaway pictures ("insert") of any object, place, animal or crowd.
-It CANNOT show video calls, people inside screens, flashbacks or dreams, characters inside moving vehicles,
-or small hand details. If a line depends on something the viewer must see, show it with a prop, event or insert.
 PICTURE + WORDS: the picture shows the action; the line adds what the picture cannot (the reason, a number, a
 thought, the joke). Never narrate the obvious ("Sunil is standing in the room") and never mention anything the
 picture does not have (no "look at this sign" when there is no sign).
@@ -601,7 +707,7 @@ Stories already published on this page. Do NOT repeat their ideas, jokes, twists
 {made}
 
 Rules:
-- 1 to 2 scenes, 1 to 3 characters per scene (max 3 in the cast). Cast names (the JSON keys) in English
+- 1 to 3 scenes, 1 to 3 characters per scene (max 4 in the cast). Cast names (the JSON keys) in English
   letters (e.g. "Sunil", "Kamala"); in the spoken Sinhala text write the names in Sinhala.
 - Each beat's text: max 8 Sinhala words (beat 1 may have 12). Short lines = fast cuts = people keep watching.
 - "light" for each scene: day, golden (sunset) or night. Most scenes are bright day or golden. Night only
@@ -620,32 +726,21 @@ Rules:
 - "caption": 1-2 Sinhala sentences that tease the surprise, then one easy, fun question Sri Lankans want to answer
   (about their own life, e.g. "ඔයාගේ ගමේත් මහදැනමුත්තා කෙනෙක් ඉන්නවද? 😂").
 - "hashtags": 3 to 5, starting with "{PAGE_TAG}", e.g. "#සිංහල", "#SriLanka", "#SinhalaCartoon".
-- "place": prefer one of our painted Sri Lankan sets, named with its words.
-  Old times (folk tales, history): palace courtyard, royal throne hall, old village road, old village mud hut,
-  Mahadenamutta's veranda, jungle path, river bank, paddy field, ancient irrigation tank bund, fishing beach,
-  village market (pola), ancient kingdom town.
-  Modern (Sunil, Kamala Miss): village house room, school classroom, old railway station, tea estate, and the
-  village road, paddy field, beach and market too.
-  A PLACE is a wide space to stand in, never one big object: write "village garden with a well at the side",
-  never "a village well" (a big object in the middle hides the characters).
-  Otherwise a vivid, specific ENGLISH description of a Sri Lankan place (it paints the background), WITH 2-3
-  story props at the sides and ONE strong light source, e.g. "Sri Lankan village road with coconut palms, a red
-  bus stop and a small boutique shop, bright afternoon sun", "old Sri Lankan kingdom palace courtyard with stone
-  pillars and big clay pots, golden sunset", "busy Colombo street with three-wheelers and shop signs without
-  text, morning sun", "green tea estate on misty-free hills with a small factory, bright day". Never temples.
+- "place": EXACTLY one of the kit's places (copy its words), then the time of day, e.g. "old village road,
+  golden evening". The place is a painted background: never add objects to it (a well, a cart, a bridge, a
+  tree to climb are picture cards).
 - "shot": full (about 40 %), medium (about 35 %), wide (about 15 %), closeup (max 1, only for the punchline),
   extreme_closeup (rare), low_angle, over_shoulder (needs 2+ characters), dutch (at most once).
   Keep the same shot while the same character keeps talking; change it when the speaker changes. Calm, clear
   pictures: the viewer must always see who is talking and their hands. Never use extreme_closeup or dutch.
-- "action" (what the focus character does): one of {[a for a in E.ACTIONS if a != "facepalm"]}. Use real actions on at least half the beats.
-  sit = on a chair, sit_desk = at a desk or table. idle = just standing (talking gestures are automatic).
-- "insert": on 3 or 4 beats, an ENGLISH description of a funny full-screen cutaway picture that SHOWS what the
-  line is about (an object, a crowd, a place, a machine, an animal, a Sri Lankan food). No text in it.
-- "event": a visual gag, one of {list(E.EVENTS) + ["none"]}. Aim for 3 to 6 events per video.
+- "action" (what the focus character does): one of {list(KIT_ACTIONS)}. Use real actions on at least half the beats.
+- "insert": on 2 or 3 beats (never the first), an ENGLISH description of a picture card: a THING only (an
+  object, an animal, a place, food), never a person. No text in it.
+- "event": a small icon, one of {list(KIT_EVENTS[kit_era(fmt)]) + ["none"]}. 2 to 4 per video.
 - "focus": the character the camera looks at. "emotion": one of {E.EMOTIONS}
 - Character look fields: gender male|female, shirt/pants/jacket/hat_color/hair_color as #hex colors
   (jacket may be null), hat one of {E.HATS}, hair one of {E.HAIRS}, mustache true/false, glasses true/false,
-  build one of {list(E.BUILDS)}, prop one of {list(E.PROPS) + ["none"]}.{E.role_hint()}
+  build one of {list(E.BUILDS)}, prop one of {list(KIT_PROPS[kit_era(fmt)]) + ["none"]}.{E.role_hint()}
 - Sri Lankan clothes ("role"): "villager" = sarong and banian (village men, a boutique mudalali, a fisherman),
   "elder" = sarong, long shirt and a shoulder cloth (grandfathers, wise old men), "villager_f" = redda hatte
   (village women, grandmothers: a short-sleeved flower-print blouse in a soft colour in "shirt", an ankle-length
@@ -832,6 +927,22 @@ Return ONLY JSON: {{"laugh": 0, "binge": 0, "funny_score": 0, "clarity": 0, "sin
         story["viewer_first_time"] = viewer
     except Exception as e:
         cb.log(f"Cold viewer test skipped ({e})")
+    try:
+        q, _QUALITY["on"] = _QUALITY["on"], False
+        try:
+            kit = kit_check(story)
+        finally:
+            _QUALITY["on"] = q
+        m = int(round(float(kit.get("match") or 10)))
+        gaps = [str(x) for x in (kit.get("not_shown") or []) if str(x).strip()][:3]
+        cb.log(f"Kit check: {m}/10 can be shown" + (f" | not shown: {gaps}" if gaps else ""))
+        if m < 7:  # the story talks about things the video cannot show: it must be told another way
+            r["funny_score"] = min(r["funny_score"], 6 if m >= 5 else 4)
+            reason += (" FIX (the video cannot show this): " + " | ".join(gaps)
+                       + " HOW: " + str(kit.get("fix") or "tell it with the narrator and a picture card of the thing"))
+        story["kit_check"] = {"match": m, "not_shown": gaps}
+    except Exception as e:
+        cb.log(f"Kit check skipped ({e})")
     r["reason"] = reason
     return r
 
@@ -839,13 +950,33 @@ Return ONLY JSON: {{"laugh": 0, "binge": 0, "funny_score": 0, "clarity": 0, "sin
 def revise_story(story, note):
     return _engine["revise_story"](story, note + " | Keep every spoken line, the hook and the caption in natural "
                                    "SPOKEN Sinhala (Sinhala script, no Latin letters, spoken verb forms), max 8 "
-                                   "Sinhala words per beat, Sri Lankan setting, no religion or politics.")
+                                   "Sinhala words per beat, Sri Lankan setting, no religion or politics. "
+                                   "The video can only show: " + ", ".join(KIT_ACTIONS) + "; things in a hand: "
+                                   + ", ".join(KIT_PROPS[kit_era(story.get("format", "folk"))]) + "; and picture "
+                                   "cards of THINGS (never people). What people cannot do on screen ("
+                                   + KIT_CANNOT[:150] + "...) is said by the narrator while a picture card shows "
+                                   "the thing or the result.")
 
 
 FOLK_ONLY = {"Mahadenamutta", "Golaya", "Golaya2", "Andare", "Mudalali"}  # legends: never in a history video
 
 
 FOREIGN = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u0900-\u0D7F\u0E00-\u0FFF]")  # Arabic, Indic (not Sinhala), Thai...
+
+
+HOOK_WORDS = 5  # the hook is the big title on the cover and over the first seconds: 9 words filled 3 lines
+
+
+def short_hook(story):
+    """Keeps the hook to 5 words: a shorter one of the writer's own options, else its first 5 words."""
+    opts = [str(h).strip() for h in list(story.get("hook_options") or []) if str(h or "").strip()]
+    story["hook_options"] = [h for h in opts if len(h.split()) <= HOOK_WORDS] or opts[:1]
+    hook = str(story.get("hook") or "").strip()
+    if len(hook.split()) > HOOK_WORDS:
+        short = [h for h in opts if len(h.split()) <= HOOK_WORDS]
+        story["hook"] = short[0] if short else " ".join(hook.split()[:HOOK_WORDS]).rstrip(",;:-") + "..."
+        cb.log(f"Hook too long ({len(hook.split())} words): now '{story['hook']}'")
+    return story
 
 
 def validate(story):
@@ -866,6 +997,7 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
     for k in ("hook", "title"):
         if isinstance(story.get(k), str):
             story[k] = FOREIGN.sub("", story[k])
+    short_hook(story)
     for sc in story.get("scenes") or []:  # whoever speaks must be on screen (the engine keeps only 3)
         talk = []
         for b in sc.get("beats") or []:
@@ -897,7 +1029,27 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
             cast[name] = {**FOLK_CAST[name], "prop": prop}
         elif isinstance(cast[name], dict):
             sl_role(cast[name])
+    era = kit_era(story.get("format", "folk"))
+    extras = [n for n in cast if n not in FOLK_CAST]
+    if era == "old" and len(extras) > 1:
+        raise ValueError(f"{len(extras)} extra people ({', '.join(extras)}): the kit allows one, writing again")
     story = _engine["validate"](story)
+    for name, look in story["cast"].items():  # only things from the kit in a hand
+        own = {"Mahadenamutta": "walking_stick", "Raja": "kastane"}.get(name)
+        if look.get("prop") not in KIT_PROPS[era] and look.get("prop") not in (own, "none") and look.get("role") != "kandyan_king":
+            look["prop"] = "none"
+    import hapan_sets
+    for sc in story["scenes"]:  # only places, things and icons from the kit
+        if hapan_sets.kit_place(sc.get("place", ""), old_times=era == "old") is None:
+            cb.log(f"Place not in the kit: '{sc.get('place')}' -> old village road")
+            sc["place"] = "old village road"
+        for b in sc["beats"]:
+            if b.get("prop") and b["prop"] not in KIT_PROPS[era] and b["prop"] not in ROYAL_PROPS:
+                b.pop("prop")
+            if b.get("event") not in KIT_EVENTS[era]:
+                b["event"] = "none"
+            if b.get("action") not in KIT_ACTIONS:
+                b["action"] = "idle"
     for sc in story["scenes"]:  # the owner: facepalm looks like hitting the head; extreme close-ups cut the hands
         for b in sc["beats"]:
             if b.get("action") == "facepalm":
@@ -912,7 +1064,8 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
         for b in sc["beats"]:
             if b.get("focus") in kings and b.get("emotion") == "happy":
                 b["emotion"] = "neutral"
-            if b.get("focus") in kings and b.get("action") in ("facepalm", "dizzy", "fall", "celebrate", "jump"):
+            if b.get("focus") in kings and b.get("action") in ("facepalm", "dizzy", "fall", "celebrate", "jump",
+                                                                 "run", "tremble", "pull"):
                 b["action"] = "idle"  # no slapstick for the king: he stands still and stares
             if b.get("focus") in kings and b.get("prop") and b["prop"] not in ROYAL_PROPS:
                 b["prop"] = "kastane"
@@ -2104,23 +2257,31 @@ PEOPLE_WORDS = re.compile(r"\b(man|men|woman|women|person|people|villager|villag
                           r"mahadenamutta|golaya2|golaya|andare|raja|sunil|kamala|mudalali)\b(?!['’])", re.I)
 
 
+NO_PEOPLE = re.compile(r",?\s*\b(?:and\s+|with\s+)?(?:no|without|not any)\s+(?:people|persons?|humans?|human figures?|"
+                       r"figures?|hands?|characters?)\b(?:\s+(?:in it|in the picture|visible|at all|anywhere))?", re.I)
+
+
 def thing_only(desc):
-    """The picture text if it shows only things ("the king's gold box" is fine, "the king runs" is not)."""
-    d = re.sub(r"\s+", " ", str(desc or "")).strip()
+    """The picture text if it shows only things ("the king's gold box" is fine, "the king runs" is not; the words
+    "no people" are taken out first: the painter is told that anyway)."""
+    d = re.sub(r"\s+", " ", NO_PEOPLE.sub("", str(desc or ""))).strip(" ,;")
     return d if d and not PEOPLE_WORDS.search(d) else None
 
 
 def insert_prompt(desc):
     era = "the old Sri Lankan kings' time (village or palace)" if _ERA["old"] else "Sri Lanka"
-    return (f"Flat 2D cartoon illustration from a children's TV cartoon: {desc}. Thick dark outlines, flat bright "
-            f"colours with simple soft shading, simple rounded shapes, funny and charming, details of {era}. "
-            f"The subject is big and clear in the middle, on a simple warm softly painted background. Landscape "
-            f"picture. Only things in the picture: nobody there, no people, no human figures, no hands, no text, "
-            f"no letters, no logos, no religious items.")
+    night = bool(re.search(r"\b(night|moonlit|midnight)\b", desc, re.I))
+    back = ("Night time: a deep dark blue background and soft blue moonlight, no sun, no daylight"
+            if night else "A simple, softly painted warm background")
+    return (f"Flat 2D cartoon illustration from a children's TV cartoon. Paint exactly this: {desc}. "
+            f"Thick dark outlines, flat bright colours with simple soft shading, simple rounded shapes, funny and "
+            f"charming, details of {era}. The main thing is big and clear in the middle and easy to understand "
+            f"in one second. {back}. Landscape picture. Only things in the picture: nobody there, no people, "
+            f"no human figures, no hands, no text, no letters, no logos, no religious items.")
 
 
 ICONS_OK = ["question_marks", "lightbulb", "zzz", "sparkles", "money_rain", "confetti", "bees"]
-ACT_OK = ["idle", "point", "shrug", "celebrate", "jump", "tremble", "dizzy", "fall", "sit", "walk", "run"]
+ACT_OK = [a for a in KIT_ACTIONS if a not in ("arrive", "hug")]
 
 
 def add_inserts(story):
@@ -2133,8 +2294,8 @@ def add_inserts(story):
     scene_of = [sc for sc in story["scenes"] for _ in sc["beats"]]
     lines = "\n".join(f"{i}. {b['speaker']}: {b['text']} (on screen: {', '.join(scene_of[i].get('characters', []))})"
                       for i, b in enumerate(beats))
-    for i, b in enumerate(beats):  # the writer's pictures stay only if they show things (never on the first beat)
-        if b.get("insert") and (i == 0 or not thing_only(b["insert"])):
+    for i, b in enumerate(beats):  # the writer's pictures stay only if they show things
+        if b.get("insert") and not thing_only(b["insert"]):
             b.pop("insert")
         b.pop("label", None)  # name tags come only from this pass
     have = sum(1 for b in beats if b.get("insert"))
@@ -2147,7 +2308,8 @@ def add_inserts(story):
    "emotion" of the speaker (or of the person the narrator talks about): one of {cb.EMOTIONS},
    "action" of that person: one of {ACT_OK},
    "together": the OTHER characters on screen who do that SAME action at the same moment, e.g. both disciples
-   run off together, all three fall down together, everyone celebrates: ["Golaya2"] (else leave it out),
+   run off together, all three pull the rope together, all three fall down together, everyone celebrates:
+   ["Golaya2"] (else leave it out). "pull" = heaving on a rope: use it on the line where they pull.
    "reactions": how each OTHER character on screen feels while hearing it, e.g. {{"Golaya": "shocked"}}
    (use the emotions list; the listeners' faces sell the joke: proud, shocked, nervous, angry, happy...).
    Use "neutral" only when nothing happens. "fall" only if they really fall down.
@@ -2161,16 +2323,22 @@ def add_inserts(story):
    idea, zzz = sleeping, sparkles = something magic or shiny, money_rain = money, confetti = celebration,
    bees = bees or wasps attacking).
    "prop" (optional): what the speaker HOLDS when the story is about a thing: clay_pot (any pot, jar or
-   bowl), money_bag, coin, scroll, lantern, torch, broom, fish, letter, umbrella, book. The king holds only
-   royal things, so a thing the king uses is held by the person giving it to him or shown as a picture.
+   bowl), money_bag, coin, scroll, lantern, torch, broom, fish, letter, umbrella, book. Mahadenamutta always
+   holds his walking stick and the king his sword: NEVER give those two a prop (a thing they use is held by
+   the person giving it to them, or shown as a picture). Nobody who pulls a rope holds a prop.
 2) {f"PICTURES: a picture card appears above the characters while they talk. Choose up to {want} beat(s) "
-    f"(never beat 0, never two beats in a row) where SEEING THE THING helps the viewer follow or laugh: the "
-    f"object, animal, place or result that line is about. Describe ONLY THINGS in one short English sentence: "
-    f"objects, animals, food, buildings, nature. NEVER a person, never our characters, no hands (our own "
-    f"cartoon characters stay on screen under the picture and do the acting). Good: 'a goat with its head stuck "
-    f"inside a clay pot', 'the full moon reflected in the water of an old stone well', 'an empty stone stand "
-    f"where a golden treasure box stood, at night', 'a dusty village road at noon with no shadows at all'. Old "
-    f"Sri Lankan village or palace world, no text."
+    f"(never two beats in a row; beat 0 is fine) where SEEING THE THING makes the viewer follow or laugh: the "
+    f"object, animal, place or result that line is about, ON the line that talks about it. The painter has not "
+    f"read the story and paints exactly the words, so write ONE English sentence of 14 to 28 words that says "
+    f"WHAT fills the picture, WHERE each thing is, and from where we look. Only THINGS: objects, animals, food, "
+    f"buildings, nature. NEVER a person, never our characters, no hands (our own cartoon characters stay on "
+    f"screen under the picture and do the acting). If the scene is at night, end with 'at night'. "
+    f"Bad: 'the moon in the well' (the painter paints a well with the moon up in the sky). "
+    f"Good: 'looking straight down into a round stone well: dark water fills the middle of the picture and one "
+    f"bright full moon is reflected in that water, at night'. "
+    f"Good: 'a white goat standing in a yard with its whole head stuck inside a round brown clay pot'. "
+    f"Good: 'an empty stone stand in a palace room where a golden treasure box used to be, two gold coins left "
+    f"on the floor, at night'. Old Sri Lankan village or palace world, no text."
     if want else "PICTURES: none needed, return []."}
 Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together": [], "reactions": {{}}, "label": "",
  "icon": "", "prop": ""}}],
@@ -2188,8 +2356,9 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
             reac = {k: v for k, v in (it.get("reactions") or {}).items() if k in on and v in cb.EMOTIONS}
             if reac:
                 b["reactions"] = reac
-            crew = [n for n in (it.get("together") or []) if n in on and n != b.get("focus")]
-            if crew and b.get("action") in ("run", "fall", "celebrate", "jump", "tremble", "walk"):
+            crew = [n for n in (it.get("together") or []) if n in on and n != b.get("focus")
+                    and story["cast"].get(n, {}).get("role") != "kandyan_king"]
+            if crew and b.get("action") in ("run", "fall", "celebrate", "jump", "tremble", "walk", "pull"):
                 b["together"] = crew
             else:
                 b.pop("together", None)
@@ -2202,7 +2371,9 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
                 labels += 1
             if it.get("icon") in ICONS_OK and b.get("event", "none") in ("", "none", None, "brawl_cloud"):
                 b["event"] = it["icon"]
-            if it.get("prop") in cb.PROPS and (b.get("focus") != "Raja" or it["prop"] in ROYAL_PROPS):
+            fixed_hands = b.get("focus") in ("Mahadenamutta", "Raja") or \
+                story["cast"].get(b.get("focus"), {}).get("role") == "kandyan_king"  # stick and sword stay
+            if it.get("prop") in cb.PROPS and not fixed_hands and b.get("action") != "pull":
                 b["prop"] = it["prop"]
             acted += 1
         cb.log(f"Director: acting set on {acted} of {len(beats)} lines, {labels} name tags")
@@ -2210,7 +2381,7 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
         for it in r.get("inserts") or []:
             i, pic = int(it.get("beat", -1)), thing_only(it.get("picture"))
             near = any(0 <= j < len(beats) and beats[j].get("insert") for j in (i - 1, i + 1))
-            if added < want and 0 < i < len(beats) and pic and not beats[i].get("insert") and not near:
+            if added < want and 0 <= i < len(beats) and pic and not beats[i].get("insert") and not near:
                 beats[i]["insert"] = pic
                 added += 1
                 cb.log(f"Picture card on beat {i}: {pic}")
@@ -2228,18 +2399,23 @@ HEAD_ICONS = {"question_marks", "lightbulb", "zzz", "sparkles"}  # drawn above a
 
 def picture_rules(story):
     """A beat with a picture card: the characters are framed whole under the card (a name tag then sits on the
-    card's bottom edge), no icon above the head; never on the very first beat (the hook title and our characters
-    open the video); only things in it."""
-    first = True
+    card's bottom edge), no icon above the head; only things in it; a night scene gets a night picture; nobody
+    holds a prop while pulling a rope. (A card on the very first line waits until the hook title is gone.)"""
     for sc in story.get("scenes") or []:
+        night = sc.get("light") == "night"
         for b in sc.get("beats") or []:
-            if b.get("insert") and (first or not thing_only(b["insert"])):
+            if b.get("insert") and not thing_only(b["insert"]):
                 b.pop("insert")
             if b.get("insert"):
+                if night and not re.search(r"\b(night|moon|moonlit|midnight|dark)\b", b["insert"], re.I):
+                    b["insert"] = b["insert"].rstrip(". ") + ", at night"
                 b["shot"] = "full"
                 if b.get("event") in HEAD_ICONS:
                     b["event"] = "none"
-            first = False
+            if b.get("action") == "pull":
+                b.pop("prop", None)
+                if b.get("shot") in ("closeup", "over_shoulder", "low_angle"):
+                    b["shot"] = "wide"  # the rope and everybody on it must be seen
     return story
 
 
@@ -2250,6 +2426,39 @@ STAGE_POS = {1: [0.5], 2: [0.42, 0.58], 3: [0.36, 0.5, 0.64]}
 
 
 _RUN_CAM = {}
+_RENDER = {"story": None}
+
+
+def pull_way(beat, xs):
+    """Which way the rope goes on this line: the set's side (the well), else out of the nearer side."""
+    try:
+        import hapan_sets
+        side = hapan_sets.pull_side(_RENDER["story"]["scenes"][beat["scene"]].get("place", ""), old_times=_ERA["old"])
+    except (TypeError, KeyError, IndexError):
+        side = None
+    return side or (1 if not xs or sum(xs.values()) / len(xs) >= cb.W / 2 else -1)
+
+
+def group_dir(pos, acts, action, scene=None, before=None):
+    """Which way the people on a rope face: toward the thing in the set they pull on (the well stands at the left
+    of its set), else the engine's choice (the nearer side of the picture). When the rope snaps on the next line
+    they keep facing the rope, so all of them fall over backwards, away from it. Any other fall: as always."""
+    if action == "fall":
+        if not before or not any(a[0] == "pull" for a in before.values()):
+            return None
+        acts = before
+    if scene:
+        import hapan_sets
+        side = hapan_sets.pull_side(scene.get("place", ""), old_times=_ERA["old"])
+        if side:
+            return side
+    return _engine["group_dir"](pos, acts, "pull", scene)
+
+
+def cast_overlay(ctx, t):
+    rig = cb.toon_rig()
+    if rig is not None and hasattr(rig, "overlay"):
+        rig.overlay(ctx)
 
 
 def char_shift(action, at, face):
@@ -2274,6 +2483,12 @@ def stage_shot(beat, xs, feet, s, fall=0.0, ext=0.0):
             _RUN_CAM[key] = (z0, sum(xs.values()) / max(1, len(xs)))
         z, cx = _RUN_CAM[key]
         cy = feet - 0.30 * cb.H / z
+        rot = 0.0
+    elif beat.get("action") == "pull" and not beat.get("insert"):  # everybody on the rope, and the rope itself
+        span = (max(xs.values()) - min(xs.values())) if xs else 0
+        z = max(1.4, min(2.0, 0.76 * cb.W / (span + 0.2 * cb.W)))
+        cx = sum(xs.values()) / max(1, len(xs)) - pull_way(beat, xs) * 0.07 * cb.W  # they lean away from the rope
+        cy = feet - 0.22 * cb.H / z  # a little higher than usual: the rope and the fists stay above the caption
         rot = 0.0
     elif fall and not beat.get("insert") and (beat.get("together") or beat["shot"] in ("wide", "far")):
         span = (max(xs.values()) - min(xs.values())) if xs else 0  # several people sit down hard: show them all
@@ -2302,8 +2517,11 @@ def stage_shot(beat, xs, feet, s, fall=0.0, ext=0.0):
     return z, cx, cy, rot, bg_dy - 0.07 * cb.H
 
 
-FAL_INSERT = "fal-ai/flux/schnell"  # about $0.003 a picture (1024x768 = under 1 megapixel)
+FAL_INSERT = "fal-ai/flux/schnell"  # only when the variable INSERT_PAINTER = fal (about $0.003 a picture)
 PICTURE_SIZE = (1024, 768)          # landscape: it fills the picture card above the characters
+# Cloudflare models for the cards: only the cheap ones. One 1024x768 picture costs about 100 Neurons with FLUX.2
+# klein (the free allowance is 10,000 a day); FLUX.2 dev would cost about 2,800 for ONE picture, so never here.
+CARD_MODELS = ("flux-2-klein-4b", "flux-1-schnell", "stable-diffusion-xl-lightning")
 
 
 def _fal_picture(desc, key):
@@ -2323,25 +2541,66 @@ def _fal_picture(desc, key):
         return None
 
 
+def _cf_picture(desc):
+    keep = cb.CF_MODELS
+    cb.CF_MODELS = [m for m in keep if any(k in m[0] for k in CARD_MODELS)] or keep
+    try:
+        return cb.cloudflare_background(desc, prompt=cb.insert_prompt(desc), size=PICTURE_SIZE)
+    finally:
+        cb.CF_MODELS = keep
+
+
+def picture_check(img, desc):
+    """A viewer AI looks at the painted picture: does it really show what the line needs? (The first real card of
+    'the moon in the well' showed a well with the moon up in the sky.) None = the check could not run."""
+    from io import BytesIO
+    buf = BytesIO()
+    img.convert("RGB").resize((640, 480)).save(buf, "JPEG", quality=82)
+    r = cb.gemini_vision(f"""This picture was painted for one moment of a cartoon story. It has to show:
+"{desc}"
+Look at the picture as a viewer who sees it for two seconds.
+"shows": true only when the main thing is there AND arranged as the text says (for a moon reflected in the water
+inside a well: false when the moon is only up in the sky, or when no water is seen inside the well).
+"people": true when any person, face or hand is in it. "text": true when letters or words are in it.
+"fix": when shows is false, ONE English sentence (14 to 28 words) telling the painter more exactly what must fill
+the picture, where each thing is and from where we look. Only things, no people.
+Return ONLY JSON: {{"shows": true, "people": false, "text": false, "sees": "what the picture really shows", "fix": ""}}""",
+                         [buf.getvalue()])
+    return r if isinstance(r, dict) else None
+
+
 def insert_image(desc):
-    """A picture of a THING for the card above the characters. fal FLUX schnell first (about $0.003 each), so
-    this page does not use up the Cloudflare free daily allowance the other pages need; Cloudflare (free) is the
-    backup. Variable INSERT_PAINTER = cloudflare puts Cloudflare first. A text with people in it is never
-    painted (the painters cannot draw our characters)."""
+    """A picture of a THING for the card above the characters, painted with Cloudflare Workers AI (free daily
+    allowance; this page has its own Cloudflare account in its secrets). A viewer AI checks every picture; a
+    wrong one is painted once more from a sharper text, and if that is wrong too the moment plays without a
+    card (a wrong picture confuses more than none). fal is used only when the variable INSERT_PAINTER = fal.
+    A text with people in it is never painted (the painters cannot draw our characters)."""
     if cb.OFFLINE:
         return None
     if not thing_only(desc):
         cb.log(f"Picture skipped (it has people in it, our characters act that on stage): {desc}")
         return None
     key = os.getenv("FAL_KEY", "").strip()
-    fal_first = key and (os.getenv("INSERT_PAINTER") or "fal").lower() != "cloudflare"
-    free = lambda: cb.cloudflare_background(desc, prompt=cb.insert_prompt(desc), size=PICTURE_SIZE)
-    img = _fal_picture(desc, key) if fal_first else free()
-    if img is None:
-        img = free() if fal_first else (_fal_picture(desc, key) if key else None)
-    if img is None:
-        cb.log("No picture for this moment: it stays on the stage")
-    return img
+    use_fal = bool(key) and (os.getenv("INSERT_PAINTER") or "cloudflare").lower() == "fal"
+    paint = lambda d: (_fal_picture(d, key) if use_fal else None) or _cf_picture(d)
+    text = desc
+    for attempt in (1, 2):
+        img = paint(text)
+        if img is None:
+            cb.log("No picture for this moment (the painter gave nothing): it stays on the stage")
+            return None
+        r = picture_check(img, desc)
+        if r is None:
+            cb.log("Picture check could not run: the picture is used as it is")
+            return img
+        if r.get("shows") and not r.get("people") and not r.get("text"):
+            cb.log(f"Picture check OK (try {attempt}): {r.get('sees', '')}")
+            return img
+        why = "people in it" if r.get("people") else "letters in it" if r.get("text") else "it does not show the idea"
+        cb.log(f"Picture check FAILED (try {attempt}, {why}): the painter drew '{r.get('sees', '')}'")
+        text = thing_only(r.get("fix")) or desc
+    cb.log("No picture for this moment (two wrong pictures): it stays on the stage")
+    return None
 
 
 def get_good_story():
@@ -2571,6 +2830,7 @@ def gemini_story(story, tmp):
 
 
 async def synth_story(story, tmp, engine):
+    _RENDER["story"] = story  # the story that is being filmed (the camera asks which way a rope goes)
     if engine == "edge" and voice_engine() == "gemini" and not cb.OFFLINE:
         try:
             return gemini_story(story, tmp)
@@ -2638,6 +2898,12 @@ def install(module):
     cb.stage_shot = stage_shot
     cb.char_shift = char_shift
     cb.RUN_EXIT = True  # a run leaves the picture, everyone the same way
+    if "pull" not in cb.ACTIONS:  # only in this page's run
+        cb.ACTIONS = cb.ACTIONS + ["pull"]
+    cb.GROUP_FACE = ("pull", "fall")  # everybody on a rope faces the same way (also when it snaps: group_dir)
+    _engine.setdefault("group_dir", cb.group_dir)
+    cb.group_dir = group_dir
+    cb.CAST_OVERLAY = cast_overlay  # the one rope, drawn over all of them
     cb.insert_image = insert_image
     if (os.getenv("HAPAN_MUSIC") or "village").lower() != "engine":
         cb.make_music = make_music
