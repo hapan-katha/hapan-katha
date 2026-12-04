@@ -4103,6 +4103,9 @@ def render(story, voice, audio, beats, out_path, tmp):
     held = {k: story["cast"][k].get("prop", "none") for k in story["cast"]}
     for b in beats:
         emo[b["focus"]] = b["emotion"]
+        for name_r, emo_r in (b.get("reactions") or {}).items():  # listeners' faces (only if a page sets them)
+            if name_r in emo and name_r != b["focus"] and emo_r in EMOTIONS:
+                emo[name_r] = emo_r
         if b["speaker"] in emo and b["speaker"] != b["focus"] and emo[b["speaker"]] == "shocked":
             emo[b["speaker"]] = "neutral"
         for name in act:

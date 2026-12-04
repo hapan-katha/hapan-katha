@@ -236,7 +236,7 @@ know them from video to video; in spoken Sinhala use the Sinhala names):
   simply; the voice of good sense, never the butt of the joke.
 ERAS: Raja, Mahadenamutta, Golaya, Golaya2 and Andare live ONLY in the old kings' time (folk tales). Sunil and
 Kamala live ONLY in today's Sri Lanka (secret and history videos): never in a folk tale.
-Pick the 2-4 who fit the story. Other people only when needed (max 3 in a scene, max 4 in a video)."""
+Pick the 2-4 who fit the story. Other people only when needed (max 3 in a scene, max 5 in a video)."""
 
 COMEDY = """MAKE SRI LANKANS LAUGH OUT LOUD (this decides everything):
 - THE OWNER TESTED JOKES ON REAL VIEWERS. What made them laugh: the classic Sinhala folk humour where an order
@@ -525,6 +525,12 @@ buffalo...), so show them with "insert" (a full-screen cartoon picture). Use 2 o
 when the funny object first appears, and THE FUNNY MOMENT ITSELF (e.g. "a huge carpenter's saw cutting a
 tall kiribath, white rice flying everywhere, two silly disciples watching proudly"). An insert describes the
 whole funny picture, in the old Sri Lankan village or palace world.
+ACT OUT THE STORY, DON'T NARRATE IT: the event the joke depends on (a thief comes and steals, the disciples
+paint the master's face, the king's cake falls) HAPPENS ON SCREEN, played by the characters in its own scene:
+the person walks in ("arrive"), does it (with a prop if one fits: money_bag, coin, scroll, lantern, torch,
+broom, fish, letter, umbrella...), runs off ("run") or falls ("fall"), while the others watch with big
+reactions. The narrator only adds a few words. A minor person (a thief, a merchant, a farmer) may join the
+cast for this, with "gender" and "role": "villager".
 WHO SPEAKS IS ON SCREEN: every character who speaks in a scene is in that scene's "characters" (max 3).
 WHAT THE ANIMATION CAN SHOW: characters standing, walking, running, jumping, falling, pointing, shrugging,
 facepalming, trembling, dizzy, celebrating, hugging, sitting on a chair or at a desk; the props listed below;
@@ -1678,43 +1684,196 @@ def procedural_background(seed):
 SAMPLE_STORY = {
     "title": "ඇස් ඇරගෙන ඉන්න",
     "hook": "රෑ තිස්සේම ඇස් ඇරගෙන!",
-    "hook_options": ["හොරා ආවා, ගෝලයෝ බැලුවා"],
-    "highlights": ["ඇස්", "ඇරගෙන", "හොරෙක්", "රන්"],
-    "caption": "මහදැනමුත්තාගේ සැලසුම් #1\nගෝලයෝ කිව්ව දේම කළා 😂 ඔයාටත් මෙහෙම වචනෙට වචනේ වැඩ කරන යාළුවෙක් ඉන්නවද?",
-    "hashtags": [PAGE_TAG, "#මහදැනමුත්තා", "#ගෝලයෝ", "#SinhalaCartoon"],
-    "format": "folk", "theme": "demo: word for word", "series": "Mahadenamutta",
-    "cast": {n: {"prop": "none"} for n in ("Mahadenamutta", "Golaya", "Golaya2", "Raja")},
-    "scenes": [
-        {"place": "old Sri Lankan palace courtyard with stone pillars and big clay pots at night", "light": "night",
-         "characters": ["Mahadenamutta", "Golaya", "Golaya2"],
-         "beats": [
-             {"speaker": "narrator", "text": "රජතුමාගේ රන් පෙට්ටිය බලාගන්න වැඩේ මහදැනමුත්තාට ලැබුණා.",
-              "shot": "full", "focus": "Mahadenamutta", "emotion": "smug", "action": "idle"},
-             {"speaker": "Mahadenamutta", "text": "ගෝලයෝ, අහගන්න! රෑ තිස්සේම ඇස් ඇරගෙන ඉන්න!",
-              "shot": "closeup", "focus": "Mahadenamutta", "emotion": "smug", "action": "point"},
-             {"speaker": "Golaya", "text": "හොඳයි ගුරුතුමනි!", "shot": "medium", "focus": "Golaya",
-              "emotion": "happy", "action": "idle"},
-             {"speaker": "narrator", "text": "ගෝලයෝ එක පාරක්වත් ඇස් පියාගත්තේ නෑ.", "shot": "closeup",
-              "focus": "Golaya2", "emotion": "shocked", "action": "idle"},
-             {"speaker": "narrator", "text": "එතකොට හොරෙක් ආවා. රන් පෙට්ටියත් අරන් ගියා!", "shot": "wide",
-              "focus": "Golaya", "emotion": "shocked", "action": "idle", "pause": True,
-              "insert": "a sneaky thief in a black mask tiptoeing away with a big golden treasure chest at night"},
-             {"speaker": "narrator", "text": "ගෝලයෝ ඒ ඔක්කොම හොඳට බලාගෙන හිටියා.", "shot": "medium",
-              "focus": "Golaya", "emotion": "happy", "action": "idle"},
-         ]},
-        {"place": "royal throne hall of an old Sri Lankan kingdom", "light": "day",
-         "characters": ["Raja", "Mahadenamutta", "Golaya"],
-         "beats": [
-             {"speaker": "Raja", "text": "මගේ රන් පෙට්ටිය කෝ?", "shot": "low_angle", "focus": "Raja",
-              "emotion": "angry", "action": "idle"},
-             {"speaker": "Mahadenamutta", "text": "ගෝලයෝ! ඔයාලා නිදාගත්තද?", "shot": "closeup",
-              "focus": "Mahadenamutta", "emotion": "angry", "action": "point"},
-             {"speaker": "Golaya", "text": "නෑ ගුරුතුමනි! අපි ඇස් ඇරගෙනම හිටියා.", "shot": "medium",
-              "focus": "Golaya", "emotion": "happy", "action": "idle"},
-             {"speaker": "Golaya", "text": "ඔබතුමා කිව්වේ ඇස් ඇරගෙන ඉන්න විතරයිනේ.", "shot": "closeup",
-              "focus": "Golaya", "emotion": "smug", "action": "shrug", "pause": True},
-         ]},
+    "hook_options": [
+        "හොරා ආවා, ගෝලයෝ බැලුවා"
     ],
+    "highlights": [
+        "ඇස්",
+        "ඇරගෙන",
+        "හොරෙක්",
+        "රන්"
+    ],
+    "caption": "මහදැනමුත්තාගේ සැලසුම් #1\nගෝලයෝ කිව්ව දේම කළා 😂 ඔයාටත් මෙහෙම වචනෙට වචනේ වැඩ කරන යාළුවෙක් ඉන්නවද?",
+    "hashtags": [
+        PAGE_TAG,
+        "#මහදැනමුත්තා",
+        "#ගෝලයෝ",
+        "#SinhalaCartoon"
+    ],
+    "format": "folk",
+    "theme": "demo: word for word",
+    "series": "Mahadenamutta",
+    "cast": {
+        "Mahadenamutta": {
+            "prop": "none"
+        },
+        "Golaya": {
+            "prop": "none"
+        },
+        "Golaya2": {
+            "prop": "none"
+        },
+        "Raja": {
+            "prop": "none"
+        },
+        "Thief": {
+            "gender": "male",
+            "role": "villager",
+            "shirt": "#26262e",
+            "pants": "#33333d",
+            "prop": "none"
+        }
+    },
+    "scenes": [
+        {
+            "place": "old Sri Lankan palace courtyard with stone pillars and big clay pots at night",
+            "light": "night",
+            "characters": [
+                "Mahadenamutta",
+                "Golaya",
+                "Golaya2"
+            ],
+            "beats": [
+                {
+                    "speaker": "narrator",
+                    "text": "රජතුමාගේ රන් පෙට්ටිය බලාගන්න වැඩේ මහදැනමුත්තාට ලැබුණා.",
+                    "shot": "full",
+                    "focus": "Mahadenamutta",
+                    "emotion": "smug",
+                    "action": "idle"
+                },
+                {
+                    "speaker": "Mahadenamutta",
+                    "text": "ගෝලයෝ, අහගන්න! රෑ තිස්සේම ඇස් ඇරගෙන ඉන්න!",
+                    "shot": "closeup",
+                    "focus": "Mahadenamutta",
+                    "emotion": "smug",
+                    "action": "point"
+                },
+                {
+                    "speaker": "Golaya",
+                    "text": "හොඳයි ගුරුතුමනි!",
+                    "shot": "medium",
+                    "focus": "Golaya",
+                    "emotion": "happy",
+                    "action": "idle"
+                },
+                {
+                    "speaker": "narrator",
+                    "text": "ගෝලයෝ එක පාරක්වත් ඇස් පියාගත්තේ නෑ.",
+                    "shot": "closeup",
+                    "focus": "Golaya2",
+                    "emotion": "shocked",
+                    "action": "idle"
+                }
+            ]
+        },
+        {
+            "place": "old Sri Lankan palace courtyard with stone pillars and big clay pots at night",
+            "light": "night",
+            "characters": [
+                "Golaya",
+                "Thief",
+                "Golaya2"
+            ],
+            "beats": [
+                {
+                    "speaker": "narrator",
+                    "text": "එතකොට හොරෙක් ආවා.",
+                    "shot": "wide",
+                    "focus": "Thief",
+                    "emotion": "smug",
+                    "action": "arrive",
+                    "reactions": {
+                        "Golaya": "shocked",
+                        "Golaya2": "shocked"
+                    }
+                },
+                {
+                    "speaker": "narrator",
+                    "text": "රජතුමාගේ රන් පෙට්ටියත් අරන්,",
+                    "shot": "full",
+                    "focus": "Thief",
+                    "emotion": "happy",
+                    "action": "idle",
+                    "prop": "money_bag",
+                    "reactions": {
+                        "Golaya": "shocked",
+                        "Golaya2": "shocked"
+                    }
+                },
+                {
+                    "speaker": "narrator",
+                    "text": "දුවලා ගියා!",
+                    "shot": "wide",
+                    "focus": "Thief",
+                    "emotion": "happy",
+                    "action": "run",
+                    "pause": True,
+                    "reactions": {
+                        "Golaya": "shocked",
+                        "Golaya2": "shocked"
+                    },
+                    "insert": "a sneaky thief in dark clothes running away at night with a big golden treasure box, two bald disciples staring at him with wide open eyes"
+                },
+                {
+                    "speaker": "narrator",
+                    "text": "ගෝලයෝ ඒ ඔක්කොම හොඳට බලාගෙන හිටියා.",
+                    "shot": "medium",
+                    "focus": "Golaya",
+                    "emotion": "smug",
+                    "action": "idle",
+                    "reactions": {
+                        "Golaya2": "smug"
+                    }
+                }
+            ]
+        },
+        {
+            "place": "royal throne hall of an old Sri Lankan kingdom",
+            "light": "day",
+            "characters": [
+                "Raja",
+                "Mahadenamutta",
+                "Golaya"
+            ],
+            "beats": [
+                {
+                    "speaker": "Raja",
+                    "text": "මගේ රන් පෙට්ටිය කෝ?",
+                    "shot": "low_angle",
+                    "focus": "Raja",
+                    "emotion": "angry",
+                    "action": "idle"
+                },
+                {
+                    "speaker": "Mahadenamutta",
+                    "text": "ගෝලයෝ! ඔයාලා නිදාගත්තද?",
+                    "shot": "closeup",
+                    "focus": "Mahadenamutta",
+                    "emotion": "angry",
+                    "action": "point"
+                },
+                {
+                    "speaker": "Golaya",
+                    "text": "නෑ ගුරුතුමනි! අපි ඇස් ඇරගෙනම හිටියා.",
+                    "shot": "medium",
+                    "focus": "Golaya",
+                    "emotion": "happy",
+                    "action": "idle"
+                },
+                {
+                    "speaker": "Golaya",
+                    "text": "ඔබතුමා කිව්වේ ඇස් ඇරගෙන ඉන්න විතරයිනේ.",
+                    "shot": "closeup",
+                    "focus": "Golaya",
+                    "emotion": "smug",
+                    "action": "shrug",
+                    "pause": True
+                }
+            ]
+        }
+    ]
 }
 
 
@@ -1798,38 +1957,74 @@ INSERT_LOOKS = {
 
 
 def insert_prompt(desc):
+    """The big funny moments (the thief stealing, the master with ink on his face) as a rich 3D cartoon still,
+    like the first videos' cutaways the owner liked. Variable INSERT_STYLE=flat gives the plain 2D look."""
     for name, look in INSERT_LOOKS.items():
         desc = re.sub(rf"\b{name}\b", look, desc)
     era = "the old Sri Lankan kingdom world, village or palace of long ago" if _ERA["old"] else "Sri Lanka"
-    return (f"Flat 2D cartoon illustration, like a children's TV cartoon: {desc}. Set in {era}. Characters have "
-            f"big round heads, simple round bodies, thick dark outlines, flat colours and funny expressions; "
-            f"background softly painted in warm golden colours. Vertical 9:16 composition, one clear funny "
-            f"moment filling the frame. No text, no letters, no logos, no realistic people, no religious items.")
+    if (os.getenv("INSERT_STYLE") or "3d").lower() == "flat":
+        return (f"Flat 2D cartoon illustration, like a children's TV cartoon: {desc}. Set in {era}. Characters have "
+                f"big round heads, simple round bodies, thick dark outlines, flat colours and funny expressions; "
+                f"background softly painted in warm golden colours. Vertical 9:16 composition, one clear funny "
+                f"moment filling the frame. No text, no letters, no logos, no realistic people, no religious items.")
+    return (f"Stylized 3D animated movie still, cute cartoon characters with big round heads and very expressive "
+            f"funny faces, soft cinematic lighting, rich warm colours, detailed hand-painted textures: {desc}. "
+            f"Set in {era}, with Sri Lankan details (clay pots, coconut trees, tiled roofs, carved wooden pillars). "
+            f"Vertical 9:16 composition, the funny action big and clear in the middle of the frame. "
+            f"No text, no letters, no logos, no realistic people, no religious items.")
+
+
+ACT_OK = ["idle", "point", "shrug", "celebrate", "jump", "tremble", "dizzy", "fall", "sit", "walk", "run"]
 
 
 def add_inserts(story):
-    """The writer often forgets the cutaway pictures, so the funniest moment was only talked about (the ink on the
-    sleeping master's forehead, the mirror). A small extra call picks the 2 beats to show as full-screen pictures."""
-    beats = [b for sc in story["scenes"] for b in sc["beats"]]
-    if sum(1 for b in beats if b.get("insert")) >= 2 or cb.OFFLINE:
+    """The director's pass, one small call on the chosen story: (1) the 2 cutaway pictures when the writer forgot
+    them (the funny moment was only talked about), (2) acting: a clear face and body action on every line, and
+    how the LISTENERS react (before this everyone but the speaker kept a blank face)."""
+    if cb.OFFLINE:
         return story
-    lines = "\n".join(f"{i}. {b['speaker']}: {b['text']}" for i, b in enumerate(beats))
+    beats = [b for sc in story["scenes"] for b in sc["beats"]]
+    scene_of = [sc for sc in story["scenes"] for _ in sc["beats"]]
+    lines = "\n".join(f"{i}. {b['speaker']}: {b['text']} (on screen: {', '.join(scene_of[i].get('characters', []))})"
+                      for i, b in enumerate(beats))
+    need_pics = sum(1 for b in beats if b.get("insert")) < 2
     q, _QUALITY["on"] = _QUALITY["on"], False
     try:
-        r = cb.gemini(f"""A short Sinhala folk cartoon. Beats:
+        r = cb.gemini(f"""You direct a short Sinhala folk cartoon. Beats:
 {lines}
-Choose the 2 beats where a full-screen funny PICTURE helps most: the funny thing HAPPENING (the action the joke is
-about) and the final punchline moment. Describe each picture in English, one sentence, naming our characters
-(Mahadenamutta, Golaya, Golaya2, Andare, Raja) and exactly what they do and their faces. Old Sri Lankan village or
-palace world, no text in the picture.
-Return ONLY JSON: {{"inserts": [{{"beat": 0, "picture": ""}}, {{"beat": 0, "picture": ""}}]}}""", temperature=0.4)
-        for it in (r or {}).get("inserts", [])[:2]:
+1) ACTING for every beat, like a lively cartoon (big, clear, funny; never flat):
+   "emotion" of the speaker (or of the person the narrator talks about): one of {cb.EMOTIONS},
+   "action" of that person: one of {ACT_OK},
+   "reactions": how each OTHER character on screen feels while hearing it, e.g. {{"Golaya": "shocked"}}
+   (use the emotions list; the listeners' faces sell the joke: proud, shocked, nervous, angry, happy...).
+   Use "neutral" only when nothing happens. "fall" only if they really fall down.
+2) {"PICTURES: choose the 2 beats where a full-screen funny picture helps most: the funny thing HAPPENING and the "
+    "final punchline moment; describe each in one English sentence, naming our characters, what they do and "
+    "their faces, old Sri Lankan village or palace world, no text." if need_pics else "PICTURES: none needed, return []."}
+Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "reactions": {{}}}}],
+ "inserts": [{{"beat": 0, "picture": ""}}]}}""", temperature=0.5) or {}
+        acted = 0
+        for it in r.get("beats", []):
+            i = int(it.get("i", -1))
+            if not 0 <= i < len(beats):
+                continue
+            b, on = beats[i], set(scene_of[i].get("characters", []))
+            if it.get("emotion") in cb.EMOTIONS:
+                b["emotion"] = it["emotion"]
+            if it.get("action") in ACT_OK and not b.get("event_locked"):
+                b["action"] = it["action"]
+            reac = {k: v for k, v in (it.get("reactions") or {}).items() if k in on and v in cb.EMOTIONS}
+            if reac:
+                b["reactions"] = reac
+            acted += 1
+        cb.log(f"Director: acting set on {acted} of {len(beats)} lines")
+        for it in (r.get("inserts") or [])[:2] if need_pics else []:
             i = int(it.get("beat", -1))
             if 0 <= i < len(beats) and str(it.get("picture") or "").strip() and not beats[i].get("insert"):
                 beats[i]["insert"] = it["picture"].strip()
                 cb.log(f"Added a cutaway picture to beat {i}: {beats[i]['insert']}")
     except Exception as e:
-        cb.log(f"Could not add cutaway pictures ({e})")
+        cb.log(f"Director pass skipped ({e})")
     finally:
         _QUALITY["on"] = q
     return story
@@ -1901,6 +2096,81 @@ def get_good_story():
         cb.log(f"Using the best draft '{overall['title']}' (score {overall_score}) so today's slot is not missed")
         return add_inserts(overall)
     raise RuntimeError("Could not get a good enough story after 6 tries")
+
+
+# ----------------------------------------------------------------- Sri Lankan village music (made in code, free)
+def make_music(seconds, fmt, seed):
+    """A playful village tune instead of the engine's marimba: a two-headed drum (bera: deep "dhum" and a sharp
+    slap), small thalampota cymbals and a bamboo flute playing short call-and-answer phrases. Original, no
+    copyright, nothing to download."""
+    import numpy as np
+    SR = cb.SR
+    rnd = random.Random(str(seed) + "hapan")
+    bpm = 112 if fmt == "folk" else 100
+    e8 = 60 / bpm / 2
+    out = np.zeros(int(SR * (seconds + 3)), np.float32)
+
+    def put(sig, t, g):
+        i = int(t * SR)
+        if 0 <= i < len(out):
+            n = min(len(sig), len(out) - i)
+            out[i:i + n] += sig[:n] * g
+
+    def env(n, a, d):
+        x = np.arange(n) / SR
+        return np.minimum(1, x / max(a, 1e-4)) * np.exp(-x / d)
+
+    def dhum():
+        n = int(SR * 0.45); x = np.arange(n) / SR
+        f = 95 * (1 + 0.6 * np.exp(-x / 0.03))
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.002, 0.16)
+
+    def slap():
+        n = int(SR * 0.12); x = np.arange(n) / SR
+        tone_ = np.sin(2 * np.pi * 330 * x) * 0.5
+        noise_ = np.random.default_rng(len(out) + n).standard_normal(n) * 0.6
+        return (tone_ + noise_) * env(n, 0.001, 0.03)
+
+    def ching():
+        n = int(SR * 0.5); x = np.arange(n) / SR
+        sig = sum(np.sin(2 * np.pi * f * x) / (k + 1) for k, f in enumerate((2637, 3951, 5274, 6650)))
+        return sig * env(n, 0.001, 0.12) * 0.25
+
+    def flute(midi_note, dur):
+        n = int(SR * dur); x = np.arange(n) / SR
+        f = 440 * 2 ** ((midi_note - 69) / 12) * (1 + 0.006 * np.sin(2 * np.pi * 5.2 * x) * np.minimum(1, x / 0.25))
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        body = np.sin(ph) + 0.18 * np.sin(2 * ph) + 0.05 * np.sin(3 * ph)
+        raw = np.random.default_rng(midi_note).standard_normal(n)
+        breath = np.convolve(raw, np.ones(12) / 12, "same") * 0.03 * body  # soft breath that follows the note
+        shape = np.minimum(1, x / 0.05) * np.minimum(1, (dur - x) / 0.08).clip(0, 1)
+        return (body + breath) * shape
+
+    # drum pattern over 8 eighths: D . s D s . s .   (a lively village "bera" feel)
+    drum = [("d", 0), ("s", 2), ("d", 3), ("s", 4), ("s", 6), ("d", 7)]
+    key = rnd.choice([62, 64, 65, 67])                      # D, E, F or G
+    scale = [0, 2, 4, 5, 7, 9, 11, 12, 14]                  # bright, like many village songs
+    motifs = [[0, 2, 4, 2, 0], [4, 5, 4, 2, 4], [7, 5, 4, 2, 0], [2, 4, 7, 4, 2], [0, 4, 2, 4, 0]]
+    rhythm = [[1, 1, 1, 1, 4], [1, 1, 2, 1, 3], [2, 1, 1, 2, 2]]
+    t, bar = 0.0, 0
+    D, S, C = dhum(), slap(), ching()
+    while t < seconds:
+        for kind, step in drum:
+            put(D if kind == "d" else S, t + step * e8, 0.55 if kind == "d" else 0.35)
+        for step in (2, 6):
+            put(C, t + step * e8, 0.5)
+        if bar % 4 in (0, 2) or (bar % 4 == 1 and rnd.random() < 0.5):  # phrases with rests between them
+            mot = motifs[(bar + rnd.randrange(2)) % len(motifs)]
+            rh = rhythm[bar % len(rhythm)]
+            tt = t
+            for deg, ln in zip(mot, rh):
+                note = key + 12 + scale[deg % len(scale)]
+                put(flute(note, ln * e8 * 0.95), tt, 0.32)
+                tt += ln * e8
+        t += 8 * e8
+        bar += 1
+    out = out / (np.abs(out).max() or 1)
+    return out[:int(SR * (seconds + 2))].astype(np.float32)
 
 
 # ----------------------------------------------------------------- Gemini voices (expressive acting)
@@ -2058,6 +2328,8 @@ def install(module):
     cb.get_good_story = get_good_story
     cb.insert_prompt = insert_prompt
     cb.stage_shot = stage_shot
+    if (os.getenv("HAPAN_MUSIC") or "village").lower() != "engine":
+        cb.make_music = make_music
     cb.ai_background = ai_background
     cb.procedural_background = procedural_background
     cb.FAMILY = {**cb.FAMILY, **FOLK_CAST}
@@ -2092,7 +2364,7 @@ def install(module):
     cb.BEAT_GAPS = (0.25, 0.4, 0.7, 0.8, 1.2)
     cb.MAX_LEN, cb.SECRET_MAX_LEN = 42, 55
     cb.MIN_SCORE = int(os.getenv("MIN_FUNNY_SCORE") or "8")  # the owner wants real laughs, not "OK"
-    cb.MAX_CAST = 4  # Mahadenamutta + his two disciples + the king
+    cb.MAX_CAST = 5  # the two disciples + master + king + one minor person (a thief) acting the key moment  # Mahadenamutta + his two disciples + the king
     cb.CAPTION_Y, cb.HOOK_IN_VIDEO = CAPTION_Y, HOOK_ON_SCREEN
     cb.log(f"Page: {PAGE_NAME} (Sinhala) | Sri Lanka time {time.strftime('%H:%M', sl_now())} | format {pick_format()}")
 
