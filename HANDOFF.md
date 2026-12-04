@@ -912,3 +912,27 @@ well small, far, in the left third, lower half empty; the kitchen "INDOORS ... r
 - hapan_katha.py: `next_unused()`: in a PREVIEW run (never saved in the history) `classic_tale()` and
   `owner_idea()` walk through the unused items by `GITHUB_RUN_NUMBER`, so 7 previews = the 7 classic tales
   (before, every preview took the first one: the moon tale again and again). Live runs: unchanged (first unused).
+
+**Update 4 Dec 2026 (no. 56): ONE SERIES for now: Mahadenamutta and his two disciples (owner's choice).**
+Owner: "limit the scope for now: one topic, different stories, so the videos are accurate and beautiful".
+- hapan_katha.py: `focus_on()` (variable `HAPAN_FOCUS`, default on; `off` = the old mix of formats and
+  characters). In focus: `pick_format()` is always folk (FORMAT still wins if set); topics come from
+  `FOCUS_TOPICS` (22 ordinary orders: guard the house, buy at the market, cook rice ...); `find_idea` gets
+  `FOCUS_IDEA` (an order obeyed WORD FOR WORD, a disaster a child gets at once, Mahadenamutta's pompous last
+  line); `kit_text()` lists only Mahadenamutta, Golaya, Golaya2 + one ordinary village person and the 7
+  `FOCUS_PLACES`; `classic_tale()` skips the Andare tale (6 left); `validate()` rejects Raja, Andare, Mudalali,
+  Sunil, Kamala and a story without Mahadenamutta (rewrite), and moves any place outside `FOCUS_SETS` to the old
+  village road. The demo story (theme "demo: ...") is exempt so the offline test still runs.
+- Tests: series-mode checks pass; unit53 (uses the king) passes with HAPAN_FOCUS=off; unit54 passes.
+
+**Update 4 Dec 2026 (no. 57): first series-style reel reviewed ("Look after the door", made with build 54).**
+Good: both picture cards showed the right thing (a door alone in the market, a hut with an empty doorway).
+Faults and fixes (hapan_katha.py):
+- The director put "pull" on "he came carrying the door": a rope appeared from nowhere. `add_inserts` now turns
+  "pull" into "tremble" unless the line mentions a rope (ලණු / ඇද / කඹ).
+- Name tag "දොර ගැලවීම" (what happens) instead of who/where/when: tags are now accepted only on the first line
+  of a new scene or the first line of a person who has not spoken yet, max 3; the prompt gives examples.
+- The story was 5 lines / 18 s and the punchline quoted a DIFFERENT order ("stay next to the door") than the one
+  given ("look after the door"), so the word-for-word joke was lost. New `SERIES_FORMULA` (used by
+  `format_formula` in series mode): 7-10 beats; the order in exact words, a disciple repeats it, what they did,
+  the discovery, and the proud answer quoting the order WITH THE SAME WORDS; keep a classic tale's real ending.

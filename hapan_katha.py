@@ -88,6 +88,38 @@ FOLK_SI = [
     "Mahadenamutta builds a bridge", "Andare's clever excuse for being late"]
 TOPICS = {"relatable": RELATABLE_SI, "secret": SECRET_SI, "history": HISTORY_SI, "folk": FOLK_SI}
 
+# ONE SERIES FOR NOW (owner, 4 Dec 2026: "limit the scope: one topic, different stories", chose Mahadenamutta and
+# his disciples). Every video is a folk tale with these three, in a few places, and the same kind of joke: an
+# order obeyed WORD FOR WORD that backfires. Fewer things to go wrong, and viewers know the characters from video
+# to video. Variable HAPAN_FOCUS = off goes back to all formats and characters.
+FOCUS_CAST = ("Mahadenamutta", "Golaya", "Golaya2")
+FOCUS_PLACES = ["Mahadenamutta's veranda", "old village road", "paddy field", "village market",
+                "inside an old mud hut", "old village kitchen", "village well"]
+FOCUS_SETS = {"teacher_veranda", "village_road", "paddy_field", "village_market", "old_hut", "old_kitchen",
+              "village_well"}
+FOCUS_TOPICS = [
+    "Mahadenamutta sends the disciples to buy something at the market", "Mahadenamutta tells them to guard the house",
+    "Mahadenamutta asks for something to be brought quickly", "Mahadenamutta tells them to cook rice",
+    "Mahadenamutta teaches them good manners for a visitor", "Mahadenamutta tells them to water the paddy field",
+    "Mahadenamutta tells them to clean the house before a guest comes", "Mahadenamutta tells them to wake him early",
+    "Mahadenamutta tells them to keep the rain off something", "Mahadenamutta asks them to measure something",
+    "Mahadenamutta tells them to follow him wherever he goes", "Mahadenamutta tells them not to say a word",
+    "Mahadenamutta tells them to look after his walking stick", "Mahadenamutta sends them with a message",
+    "Mahadenamutta tells them to light the lamp when it gets dark", "Mahadenamutta asks them to count the coconuts",
+    "Mahadenamutta tells them to chase the crows away", "Mahadenamutta tells them to keep the fire going",
+    "Mahadenamutta tells them to bring water from the well", "Mahadenamutta tells them to sell a pot at the market",
+    "Mahadenamutta tells them to save time", "Mahadenamutta tells them to fix a hole in the roof"]
+FOCUS_IDEA = """Each idea: Mahadenamutta gives his two disciples (Golaya and Golaya2) an ordinary order, they obey it WORD
+FOR WORD, miss its meaning, and are proud of it; the result is a funny disaster that a 10-year-old gets at once,
+and Mahadenamutta ends with a pompous line (claiming it was his plan, or blaming the wrong thing). Only these three
+characters, plus at most one ordinary village person. Old kings' times village life.
+ "question": the order and what they did (max 12 words), "answer": what happens,
+ "twist": the proud last line,"""
+
+
+def focus_on():
+    return (os.getenv("HAPAN_FOCUS") or "mahadenamutta").lower() not in ("off", "no", "none", "")
+
 # Recurring folk characters: always the same look, so viewers recognise them from video to video.
 FOLK_CAST = {
     "Andare": {"gender": "male", "shirt": "#f2c230", "pants": "#c0392b", "jacket": None, "hat": "andare_cap",
@@ -193,6 +225,8 @@ def pick_format():
     fmt = (os.getenv("FORMAT") or "auto").lower()
     if fmt in TOPICS:
         return fmt
+    if focus_on():
+        return "folk"
     now = sl_now()
     slot = 0 if now.tm_hour < 10 else 1 if now.tm_hour < 16 else 2
     # the GitHub variable MIX can change the daily mix, e.g. "folk,folk,secret" = two folk tales a day
@@ -349,7 +383,23 @@ story, characters say short lines, and it ends with a surprising, clever twist.
 - 7 to 10 beats (about 45-65 Sinhala words in all), 20-30 seconds read aloud."""
 
 
+SERIES_FORMULA = """THE FORMULA OF THIS SERIES (Mahadenamutta and his disciples; 7 to 10 beats, 25 to 45 seconds):
+1. THE ORDER (beat 1-2): Mahadenamutta gives ONE short, clear order in a few exact words. The viewer must hear
+   those exact words.
+2. "YES MASTER" (1 beat): a disciple repeats the order proudly, with the SAME words.
+3. WHAT THEY DID (2-4 beats): we SEE them do it word for word, missing its meaning. It gets bigger or sillier
+   once or twice. The narrator tells what the kit cannot show, a picture card shows it.
+4. THE DISCOVERY (1-2 beats): Mahadenamutta sees the result and is shocked or angry ("මොකක්ද මේ?").
+5. THE PROUD ANSWER (1 beat): the disciple, proud, quotes the order back WITH EXACTLY THE SAME WORDS as beat 1
+   ("ඔබතුමා කිව්වේ ... කියලනේ!"). This is the punchline: the viewer hears the same words and laughs.
+6. (optional, the last beat) Mahadenamutta's short pompous reply that makes it worse.
+Never change the order's words between beat 1 and the proud answer: the joke IS that they are the same words.
+In a classic tale keep its real ending (the empty house, the moon in the sky): show it with a picture card."""
+
+
 def format_formula(fmt):
+    if fmt == "folk" and focus_on():
+        return SERIES_FORMULA
     if fmt == "secret":
         return """THE FORMULA:
 1. HOOK (beat 1, up to 12 words): the strange act or rule as a FACT, already happening on screen. The focus
@@ -408,6 +458,7 @@ Write the ideas in English (a Sinhala writer will turn the chosen one into the s
 {"Ideas must NOT use the folk-tale characters (Mahadenamutta, Golaya, Andare): they are legends. Use only "
  "people who fit that exact time (invented ordinary people, or Kamala Miss telling it to Sunil today)."
  if fmt == "history" else "Ideas should star our recurring characters:" + chr(10) + CAST}
+{"ONE SERIES ONLY (this overrides the above): " + FOCUS_IDEA if focus_on() and fmt == "folk" else ""}
 {f"THE TOPIC NAMES {star_of(theme)}: every idea must have {star_of(theme)} as the MAIN character. "
  f"Do not swap in another lead." if star_of(theme) and fmt != "history" else ""}
 The best ideas make a Sri Lankan laugh out loud and want to watch the next one: a strong character clash,
@@ -497,10 +548,15 @@ def kit_era(fmt):
 
 def kit_text(fmt):
     era = kit_era(fmt)
+    focus = focus_on() and fmt == "folk"
     lines = lambda d: "; ".join(f"{k} = {v}" for k, v in d.items())
+    people = ("ONLY Mahadenamutta, Golaya and Golaya2 (this page is one series about them: never the king, Andare "
+              "or the Mudalali), and at most ONE ordinary village person (a farmer, a child, a vendor, a thief)"
+              if focus else "our fixed characters (above)" + (" and at most ONE extra person (a thief, a farmer, a "
+              "child, a wife)" if era == "old" else " and at most two extra people"))
     return f"""THE KIT: this is ALL the video can show. Nothing else exists, so write the story to fit it.
-- PEOPLE: our fixed characters (above){' and at most ONE extra person (a thief, a farmer, a child, a wife)' if era == 'old' else ' and at most two extra people'}.
-- PLACES (one for each scene, copy the words): {", ".join(KIT_PLACES[era])}.
+- PEOPLE: {people}.
+- PLACES (one for each scene, copy the words): {", ".join(FOCUS_PLACES if focus else KIT_PLACES[era])}.
 - WHAT A PERSON CAN DO ("action"): {lines(KIT_ACTIONS)}.
 - WHAT A PERSON CAN HOLD ("prop"): {lines(KIT_PROPS[era])}. (Mahadenamutta always has his walking stick, the king
   his sword of state; they hold nothing else.)
@@ -614,7 +670,8 @@ def classic_tale(hist):
     if (os.getenv("CLASSICS") or "yes").lower() == "no":
         return None
     used = {h.get("theme", "") for h in hist}
-    return next_unused([t for t in CLASSIC_TALES if f"classic: {t[:60]}" not in used])
+    tales = [t for t in CLASSIC_TALES if not focus_on() or ("Mahadenamutta" in t and "Andare" not in t)]
+    return next_unused([t for t in tales if f"classic: {t[:60]}" not in used])
 
 
 def owner_idea(hist):
@@ -640,7 +697,7 @@ def write_story():
     hist = cb.load_history()
     recent = {h.get("theme") for h in hist[-30:]}
     fmt = pick_format()
-    pool = TOPICS[fmt]
+    pool = FOCUS_TOPICS if focus_on() and fmt == "folk" else TOPICS[fmt]
     theme = random.choice([t for t in pool if t not in recent] or pool)
     holiday = sl_holiday()
     if holiday and fmt == "folk" and random.random() < 0.25:
@@ -1037,6 +1094,13 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
         elif isinstance(cast[name], dict):
             sl_role(cast[name])
     era = kit_era(story.get("format", "folk"))
+    if focus_on() and story.get("format") == "folk" and not str(story.get("theme", "")).startswith("demo:"):
+        others = [n for n in cast if n in FOLK_CAST and n not in FOCUS_CAST] + \
+                 [n for n in ("Sunil", "Kamala") if n in cast]
+        if others:
+            raise ValueError(f"{', '.join(others)} in the Mahadenamutta series (only him and the disciples): writing again")
+        if "Mahadenamutta" not in cast:
+            raise ValueError("the Mahadenamutta series without Mahadenamutta: writing again")
     extras = [n for n in cast if n not in FOLK_CAST]
     if era == "old" and len(extras) > 1:
         raise ValueError(f"{len(extras)} extra people ({', '.join(extras)}): the kit allows one, writing again")
@@ -1047,7 +1111,8 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
             look["prop"] = "none"
     import hapan_sets
     for sc in story["scenes"]:  # only places, things and icons from the kit
-        if hapan_sets.kit_place(sc.get("place", ""), old_times=era == "old") is None:
+        key = hapan_sets.kit_place(sc.get("place", ""), old_times=era == "old")
+        if key is None or (focus_on() and era == "old" and key not in FOCUS_SETS):
             cb.log(f"Place not in the kit: '{sc.get('place')}' -> old village road")
             sc["place"] = "old village road"
         for b in sc["beats"]:
@@ -2324,10 +2389,11 @@ def add_inserts(story):
    "reactions": how each OTHER character on screen feels while hearing it, e.g. {{"Golaya": "shocked"}}
    (use the emotions list; the listeners' faces sell the joke: proud, shocked, nervous, angry, happy...).
    Use "neutral" only when nothing happens. "fall" only if they really fall down.
-   "label" (only on 2 to 4 beats, never on beat 0): a short Sinhala NAME TAG shown at the top so a viewer
+   "label" (only on 1 to 3 beats, never on beat 0): a short Sinhala NAME TAG shown at the top so a viewer
    without sound still follows: WHO this is the first time a new person appears, WHERE we are when the place
    changes, or WHEN it is, only on the first beat AFTER time has really passed (a new scene: that night, the
-   next day). 1 to 4 words that fit THIS story. Never a whole sentence, NEVER any word that is in that beat's
+   next day). 1 to 4 words that fit THIS story: a person's name ("ගමේ ගොවියා"), a place ("පොළේ"), a time
+   ("පහුවදා උදේ"); NEVER what happens (not "දොර ගැලවීම"). Never a whole sentence, NEVER any word that is in that beat's
    spoken line (the caption already shows those), never on two beats in a row, never about a time that has
    not come yet.
    "icon" (optional, only where it really fits): one of {ICONS_OK} (question_marks = confusion, lightbulb = an
@@ -2362,6 +2428,8 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
             b, on = beats[i], set(scene_of[i].get("characters", []))
             if it.get("emotion") in cb.EMOTIONS:
                 b["emotion"] = it["emotion"]
+            if it.get("action") == "pull" and not re.search(r"ලණු|ඇද|කඹ", b.get("text", "")):
+                it["action"] = "tremble"  # a rope is drawn only when the line talks about one (a door is not a rope)
             if it.get("action") in ACT_OK and not b.get("event_locked"):
                 b["action"] = it["action"]
             reac = {k: v for k, v in (it.get("reactions") or {}).items() if k in on and v in cb.EMOTIONS}
@@ -2377,7 +2445,11 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
             said = {_clean(w) for w in b.get("text", "").split()}
             repeats = sum(1 for w in lab.split() if _clean(w) in said)
             prev_has = i > 0 and beats[i - 1].get("label")
-            if lab and i > 0 and len(lab.split()) <= 4 and labels < 4 and repeats == 0 and not prev_has:
+            new_scene = i > 0 and scene_of[i] is not scene_of[i - 1]
+            new_face = b.get("speaker") not in ("narrator", None) and all(
+                x.get("speaker") != b["speaker"] for x in beats[:i])
+            if lab and i > 0 and (new_scene or new_face) and len(lab.split()) <= 4 and labels < 4 \
+                    and repeats == 0 and not prev_has:
                 b["label"] = lab
                 labels += 1
             if it.get("icon") in ICONS_OK and b.get("event", "none") in ("", "none", None, "brawl_cloud"):
