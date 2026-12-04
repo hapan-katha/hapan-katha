@@ -26,6 +26,7 @@ jobs:
       - name: Speak the story both ways
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_KEY: ${{ secrets.GEMINI_TTS_KEY }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
         run: python hapan_katha.py --voice-test
       - uses: actions/upload-artifact@v6
