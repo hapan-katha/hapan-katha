@@ -1029,6 +1029,25 @@ class SinhalaCaptions(cb.Captions):
             self.cache[text] = cb.pil_to_surface(img)
         return self.cache[text]
 
+    def label(self, text):
+        """A name tag at the top (a place, a person, a year, "සරන්දීබ් = ලංකාව"): the key fact of the moment,
+        so viewers follow the story even without sound."""
+        key = ("LABEL", text)
+        if key not in self.cache:
+            fnt = self._font(74)
+            pad_x, pad_y = 44, 22
+            w = int(fnt.getlength(text)) + 2 * pad_x
+            asc, desc = fnt.getmetrics()
+            h = asc + desc + 2 * pad_y
+            img = Image.new("RGBA", (w + 16, h + 16), (0, 0, 0, 0))
+            d = ImageDraw.Draw(img)
+            d.rounded_rectangle((8, 14, w + 8, h + 14), radius=22, fill=(0, 0, 0, 90))           # soft shadow
+            d.rounded_rectangle((4, 4, w + 4, h + 4), radius=22, fill=(52, 30, 74, 245),
+                                outline=(242, 190, 66, 255), width=6)
+            d.text((4 + w / 2, 4 + h / 2), text, font=fnt, anchor="mm", fill=(255, 236, 170))
+            self.cache[key] = cb.pil_to_surface(img)
+        return self.cache[key]
+
     def hook(self, text):
         """The cover words (Sinhala has no capitals; taller lines for the vowel signs above and below)."""
         key = ("HOOK", text)
@@ -1648,7 +1667,8 @@ def soften(img):
         return img
     blur, colour, haze = look
     img = ImageEnhance.Color(img.filter(ImageFilter.GaussianBlur(blur))).enhance(colour)
-    a = np.asarray(img, np.float32) / 255 * (1 - haze) + np.array([0.93, 0.9, 0.85], np.float32) * haze
+    tint = [0.06, 0.08, 0.18] if _SET.get("light") == "night" else [0.93, 0.9, 0.85]  # night haze stays dark
+    a = np.asarray(img, np.float32) / 255 * (1 - haze) + np.array(tint, np.float32) * haze
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype("uint8"))
 
 
@@ -1737,6 +1757,7 @@ SAMPLE_STORY = {
                 {
                     "speaker": "narrator",
                     "text": "රජතුමාගේ රන් පෙට්ටිය බලාගන්න වැඩේ මහදැනමුත්තාට ලැබුණා.",
+                    "label": "රජතුමාගේ රන් පෙට්ටිය",
                     "shot": "full",
                     "focus": "Mahadenamutta",
                     "emotion": "smug",
@@ -1780,6 +1801,7 @@ SAMPLE_STORY = {
                 {
                     "speaker": "narrator",
                     "text": "එතකොට හොරෙක් ආවා.",
+                    "label": "මැදියම් රෑ",
                     "shot": "wide",
                     "focus": "Thief",
                     "emotion": "smug",
@@ -1841,6 +1863,7 @@ SAMPLE_STORY = {
                 {
                     "speaker": "Raja",
                     "text": "මගේ රන් පෙට්ටිය කෝ?",
+                    "label": "පහුවදා උදේ",
                     "shot": "low_angle",
                     "focus": "Raja",
                     "emotion": "angry",
@@ -1885,6 +1908,9 @@ _QUALITY = {"on": False}
 GEMINI_WAIT, GEMINI_ROUNDS = 65, 3
 
 
+_SLOW = set()
+
+
 def gemini(prompt, temperature=1.0):
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
@@ -1893,13 +1919,15 @@ def gemini(prompt, temperature=1.0):
         lite = [m for m in models if "lite" in m]
         full = [m for m in models if "lite" not in m][:2]
         order = (full + lite) if _QUALITY["on"] else (lite + full)
-        for model in order[:6]:
+        for model in [m for m in order if m not in _SLOW][:6] or order[:6]:
             try:
                 paid = _QUALITY["on"] and TTS_KEY and PAID_WRITING and "lite" not in model
                 r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                                   params={"key": TTS_KEY if paid else cb.GEMINI_KEY}, json=body, timeout=90)
             except requests.RequestException as e:
                 cb.log(f"Model {model} network error ({e}), trying another")
+                if "timed out" in str(e).lower():
+                    _SLOW.add(model)  # it hung for 90 s once: skip it for the rest of this run (saved ~12 min)
                 continue
             if r.status_code == 400 and "API key" in r.text:
                 raise RuntimeError("Gemini says the API key is not valid")
@@ -1919,6 +1947,8 @@ def gemini(prompt, temperature=1.0):
                 out = json.loads(text.strip().removeprefix("```json").removesuffix("```"))
                 if isinstance(out, list) and len(out) == 1 and isinstance(out[0], dict) and "scenes" in out[0]:
                     out = out[0]  # a story wrapped in a list ("'list' object has no attribute 'update'")
+                elif isinstance(out, list):  # a bare list of ideas / beats: give it the names callers look for
+                    out = {"ideas": out, "beats": out, "inserts": out, "items": out}
             except (KeyError, IndexError, ValueError) as e:
                 cb.log(f"Model {model} gave an unreadable answer ({e}), trying another")
                 continue
@@ -1974,6 +2004,7 @@ def insert_prompt(desc):
             f"No text, no letters, no logos, no realistic people, no religious items.")
 
 
+ICONS_OK = ["question_marks", "lightbulb", "zzz", "sparkles", "money_rain", "confetti"]
 ACT_OK = ["idle", "point", "shrug", "celebrate", "jump", "tremble", "dizzy", "fall", "sit", "walk", "run"]
 
 
@@ -1987,7 +2018,8 @@ def add_inserts(story):
     scene_of = [sc for sc in story["scenes"] for _ in sc["beats"]]
     lines = "\n".join(f"{i}. {b['speaker']}: {b['text']} (on screen: {', '.join(scene_of[i].get('characters', []))})"
                       for i, b in enumerate(beats))
-    need_pics = sum(1 for b in beats if b.get("insert")) < 2
+    have = sum(1 for b in beats if b.get("insert"))
+    want = max(0, min(4, len(beats) // 3 + 1) - have)  # like the clear Sinhala channels: the big moments as pictures
     q, _QUALITY["on"] = _QUALITY["on"], False
     try:
         r = cb.gemini(f"""You direct a short Sinhala folk cartoon. Beats:
@@ -1998,12 +2030,18 @@ def add_inserts(story):
    "reactions": how each OTHER character on screen feels while hearing it, e.g. {{"Golaya": "shocked"}}
    (use the emotions list; the listeners' faces sell the joke: proud, shocked, nervous, angry, happy...).
    Use "neutral" only when nothing happens. "fall" only if they really fall down.
-2) {"PICTURES: choose the 2 beats where a full-screen funny picture helps most: the funny thing HAPPENING and the "
-    "final punchline moment; describe each in one English sentence, naming our characters, what they do and "
-    "their faces, old Sri Lankan village or palace world, no text." if need_pics else "PICTURES: none needed, return []."}
-Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "reactions": {{}}}}],
+   "label" (only on 3 to 5 beats, never on beat 0): a short Sinhala NAME TAG shown at the top so a viewer without sound still
+   follows: the key person, place, thing, number or "X = Y" at that moment (1 to 4 words, e.g. "රන් පෙට්ටිය",
+   "නොපෙනෙන පාලම", "පහුවදා උදේ"). Never a whole sentence, never the same words as the spoken line.
+   "icon" (optional, only where it really fits): one of {ICONS_OK} (question_marks = confusion, lightbulb = an
+   idea, zzz = sleeping, sparkles = something magic or shiny, money_rain = money, confetti = celebration).
+2) {f"PICTURES: choose the {want} beat(s) where a full-screen funny picture helps most (the funny thing "
+    f"HAPPENING, the final punchline moment, then any other big moment); describe each in one English sentence, "
+    f"naming our characters, what they do and their faces, old Sri Lankan village or palace world, no text."
+    if want else "PICTURES: none needed, return []."}
+Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "reactions": {{}}, "label": "", "icon": ""}}],
  "inserts": [{{"beat": 0, "picture": ""}}]}}""", temperature=0.5) or {}
-        acted = 0
+        acted = labels = 0
         for it in r.get("beats", []):
             i = int(it.get("i", -1))
             if not 0 <= i < len(beats):
@@ -2016,9 +2054,15 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "reactions"
             reac = {k: v for k, v in (it.get("reactions") or {}).items() if k in on and v in cb.EMOTIONS}
             if reac:
                 b["reactions"] = reac
+            lab = FOREIGN.sub("", str(it.get("label") or "")).strip()
+            if lab and len(lab.split()) <= 5 and labels < 5:
+                b["label"] = lab
+                labels += 1
+            if it.get("icon") in ICONS_OK and b.get("event", "none") in ("", "none", None):
+                b["event"] = it["icon"]
             acted += 1
-        cb.log(f"Director: acting set on {acted} of {len(beats)} lines")
-        for it in (r.get("inserts") or [])[:2] if need_pics else []:
+        cb.log(f"Director: acting set on {acted} of {len(beats)} lines, {labels} name tags")
+        for it in (r.get("inserts") or [])[:want]:
             i = int(it.get("beat", -1))
             if 0 <= i < len(beats) and str(it.get("picture") or "").strip() and not beats[i].get("insert"):
                 beats[i]["insert"] = it["picture"].strip()
@@ -2178,7 +2222,8 @@ def make_music(seconds, fmt, seed):
 # "proud of his mistake"...). Turned on by the GitHub variable VOICE_ENGINE = gemini (after the owner's test);
 # any failure (quota, network, no Sinhala) falls back to the Microsoft Sinhala voices for the whole video.
 TTS_MODELS = [m for m in (os.getenv("GEMINI_TTS_MODEL"), "gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts") if m]
-STORYTELLER = ("Sinhala (Sri Lanka) speech, natural spoken Sinhala. ")
+STORYTELLER = ("Sinhala (Sri Lanka) speech, natural spoken Sinhala, at a lively, brisk pace (a funny short video, "
+               "no long pauses). ")
 VOICE_CAST = {
     "narrator": ("Charon", "a warm Sri Lankan grandfather telling a funny folk tale to friends, lively, with timing"),
     "Mahadenamutta": ("Gacrux", "a pompous old village wise man, very sure of himself, slow, grand and important"),
@@ -2237,6 +2282,13 @@ def gemini_tts(text, voice, style, path):
                 last = f"{model}: no audio in the answer"
                 break
             Path(path).write_bytes(base64.b64decode(audio[-1]["data"]))
+            boost = (getattr(cb, "_VOICE_BOOST", [0]) or [0])[0]
+            if boost > 0:  # the engine asked for faster speech: speed up, same pitch
+                import subprocess
+                fast = str(path) + ".fast.wav"
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-filter:a",
+                                f"atempo={1 + boost / 100:.2f}", fast], check=True)
+                return cb.load_audio(fast)
             return cb.load_audio(path)
     raise RuntimeError(last or "no TTS model answered")
 
@@ -2362,7 +2414,8 @@ def install(module):
     # a slightly slower voice and a real breath between lines (Toon Twist uses only 0.06 s).
     cb.VOICE_RATE, cb.LAST_LINE_RATE = -4, -10
     cb.BEAT_GAPS = (0.25, 0.4, 0.7, 0.8, 1.2)
-    cb.MAX_LEN, cb.SECRET_MAX_LEN = 42, 55
+    cb.MAX_LEN, cb.SECRET_MAX_LEN = 55, 60  # acted Gemini voices are slower; the owner liked the 41 s pace
+    cb.NIGHT_DIM = 0.38  # night scenes: the characters take the moonlight (owner: "midnight looked like day")
     cb.MIN_SCORE = int(os.getenv("MIN_FUNNY_SCORE") or "8")  # the owner wants real laughs, not "OK"
     cb.MAX_CAST = 5  # the two disciples + master + king + one minor person (a thief) acting the key moment  # Mahadenamutta + his two disciples + the king
     cb.CAPTION_Y, cb.HOOK_IN_VIDEO = CAPTION_Y, HOOK_ON_SCREEN

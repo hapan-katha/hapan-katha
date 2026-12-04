@@ -61,6 +61,7 @@ MIN_SCORE = int(os.getenv("MIN_FUNNY_SCORE") or "7")  # empty GitHub variable = 
 MUSIC_VOLUME = float(os.getenv("MUSIC_VOLUME") or "0.10")
 DRY_RUN = os.getenv("DRY_RUN", "0") == "1"
 CAPTION_Y = 0.70      # captions' height on screen (0 = top, 1 = bottom); a Page's plug-in may change it
+NIGHT_DIM = None  # pages may set e.g. 0.35: characters darken and turn moon-blue in night scenes
 HOOK_IN_VIDEO = None  # None = Toon Twist: hook on the cover only; True = also big on screen for the first 2.5 s
 MAX_CAST = 3          # characters in one video (3 keeps stories easy to follow)
 BEAT_GAPS = None      # None = the format's default silences between lines; a Page's plug-in may set its own
@@ -4352,6 +4353,10 @@ def render(story, voice, audio, beats, out_path, tmp):
             g.add_color_stop_rgba(1, *stats["shade"], 0.2)
             ctx.set_source(g)
             ctx.paint()
+        if NIGHT_DIM and stats["bright"] < 0.25:  # a dark (night) place: people take the moonlight too
+            ctx.set_operator(cairo.OPERATOR_ATOP)
+            ctx.set_source_rgba(0.04, 0.06, 0.2, NIGHT_DIM)
+            ctx.paint()
         ctx.set_operator(cairo.OPERATOR_OVER)
         ctx.pop_group_to_source()
         ctx.paint()
@@ -4457,6 +4462,19 @@ def render(story, voice, audio, beats, out_path, tmp):
             ctx.scale(pop, pop)
             ctx.set_source_surface(cs, -cs.get_width() / 2, -cs.get_height() / 2)
             ctx.paint()
+            ctx.restore()
+
+        label = beat.get("label")
+        if label and hasattr(caps, "label") and not (story.get("hook") and t < 2.6):  # a name tag (pages that set it)
+            ls = caps.label(label)
+            age = t - beat["start"]
+            k = min(1, age / 0.12)
+            sc = 0.7 + 0.3 * k + 0.06 * math.sin(min(1, age / 0.25) * math.pi)
+            ctx.save()
+            ctx.translate(W / 2, H * 0.13)
+            ctx.scale(sc, sc)
+            ctx.set_source_surface(ls, -ls.get_width() / 2, -ls.get_height() / 2)
+            ctx.paint_with_alpha(k)
             ctx.restore()
 
         note = beat.get("top_text") or story.get("top_text")
