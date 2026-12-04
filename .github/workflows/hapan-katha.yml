@@ -68,6 +68,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TTS_KEY: ${{ secrets.GEMINI_TTS_KEY }}   # optional: a paid key only for the voices
           PAID_WRITING: ${{ vars.PAID_WRITING }}           # yes = script writing also uses that paid key
+          HAPAN_MUSIC: ${{ vars.HAPAN_MUSIC }}             # empty = Sri Lankan village tune, engine = old marimba
+          CAPTION_Y: ${{ vars.CAPTION_Y }}                 # empty = 0.78
+          INSERT_STYLE: ${{ vars.INSERT_STYLE }}           # empty = 3D pictures, flat = plain 2D
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
