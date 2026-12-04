@@ -936,3 +936,20 @@ Faults and fixes (hapan_katha.py):
   given ("look after the door"), so the word-for-word joke was lost. New `SERIES_FORMULA` (used by
   `format_formula` in series mode): 7-10 beats; the order in exact words, a disciple repeats it, what they did,
   the discovery, and the proud answer quoting the order WITH THE SAME WORDS; keep a classic tale's real ending.
+
+**Update 4 Dec 2026 (no. 58): log of the first series run ("Keep your eyes open").**
+- The free Flash model was busy all run (HTTP 429/503), so EVERY draft was written by Lite models; scores 5-7,
+  never the 8 needed; after 6 drafts the best (7) was used. Advice given to the owner: PAID_WRITING = yes (the
+  paid key then writes with Flash), and watch the Spend page (cap was $3, shared with the voices).
+- The story had only 5 lines (the Lite writer ignored SERIES_FORMULA): `validate()` in series mode now rejects
+  fewer than 6 lines ("writing again").
+- "Director: acting set on 0 of 5 lines": the director's answer was empty or in another shape, so the whole video
+  had no acting. `add_inserts` now reads "beats" or "lines", a list or a {"0": {...}} dict, and the key "i",
+  "beat" or "index"; when nothing was set it asks once more ("Director gave nothing usable: asking once more").
+
+**Update 4 Dec 2026 (no. 59): reel "Keep your eyes open" (the run of no. 58).** The owner holds PAID_WRITING for now.
+Good: the order and the proud answer used the SAME words (the series formula works). Faults: one daytime scene
+although the narrator says "that night"; the key moment (eyes wide open while the thief goes) only told; the
+card text was the key "gold_box", so the painter drew a box still standing there. Fixes: `thing_only()` drops
+picture texts under 4 words (the director then writes a real one); `SERIES_FORMULA` asks to SHOW what they did
+and to start a new scene with its own light when time passes.

@@ -394,6 +394,9 @@ SERIES_FORMULA = """THE FORMULA OF THIS SERIES (Mahadenamutta and his disciples;
    ("ඔබතුමා කිව්වේ ... කියලනේ!"). This is the punchline: the viewer hears the same words and laughs.
 6. (optional, the last beat) Mahadenamutta's short pompous reply that makes it worse.
 Never change the order's words between beat 1 and the proud answer: the joke IS that they are the same words.
+WHAT THEY DID must be SEEN, not only told: the disciples on screen doing it (e.g. both standing with eyes wide
+open, proud, while the narrator says the thief walks off with the box) plus a picture card of the result.
+When time passes ("that night", "next morning") start a NEW scene with its own "light" (night = "night").
 In a classic tale keep its real ending (the empty house, the moon in the sky): show it with a picture card."""
 
 
@@ -1101,6 +1104,10 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
             raise ValueError(f"{', '.join(others)} in the Mahadenamutta series (only him and the disciples): writing again")
         if "Mahadenamutta" not in cast:
             raise ValueError("the Mahadenamutta series without Mahadenamutta: writing again")
+        n = sum(len(sc.get("beats") or []) for sc in story.get("scenes") or [])
+        if n < 6:
+            raise ValueError(f"only {n} lines (the series needs 7 to 10: the order, the repeat, what they did, the "
+                             f"discovery, the proud answer): writing again")
     extras = [n for n in cast if n not in FOLK_CAST]
     if era == "old" and len(extras) > 1:
         raise ValueError(f"{len(extras)} extra people ({', '.join(extras)}): the kit allows one, writing again")
@@ -2341,7 +2348,9 @@ def thing_only(desc):
     """The picture text if it shows only things ("the king's gold box" is fine, "the king runs" is not; the words
     "no people" are taken out first: the painter is told that anyway)."""
     d = re.sub(r"\s+", " ", NO_PEOPLE.sub("", str(desc or ""))).strip(" ,;")
-    return d if d and not PEOPLE_WORDS.search(d) else None
+    if len(d.split()) < 4:  # "gold_box": a key, not a picture (the painter drew a box still standing there)
+        return None
+    return d if not PEOPLE_WORDS.search(d) else None
 
 
 def insert_prompt(desc):
@@ -2378,6 +2387,7 @@ def add_inserts(story):
     want = max(0, min(3, max(1, len(beats) // 3)) - have)
     q, _QUALITY["on"] = _QUALITY["on"], False
     try:
+      for _try in (1, 2):  # (a second try when the first answer set nothing: the log showed "0 of 5 lines")
         r = cb.gemini(f"""You direct a short Sinhala folk cartoon. Beats:
 {lines}
 1) ACTING for every beat, like a lively cartoon (big, clear, funny; never flat):
@@ -2421,8 +2431,17 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
  "icon": "", "prop": ""}}],
  "inserts": [{{"beat": 0, "picture": ""}}]}}""", temperature=0.5) or {}
         acted = labels = 0
-        for it in r.get("beats", []):
-            i = int(it.get("i", -1))
+        r = r if isinstance(r, dict) else {}
+        rows = r.get("beats") or r.get("lines") or []
+        if isinstance(rows, dict):  # {"0": {...}, "1": {...}}
+            rows = [dict(v, i=k) for k, v in rows.items() if isinstance(v, dict)]
+        for it in rows:
+            if not isinstance(it, dict):
+                continue
+            try:
+                i = int(it.get("i", it.get("beat", it.get("index", -1))))
+            except (TypeError, ValueError):
+                continue
             if not 0 <= i < len(beats):
                 continue
             b, on = beats[i], set(scene_of[i].get("characters", []))
@@ -2460,6 +2479,9 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
                 b["prop"] = it["prop"]
             acted += 1
         cb.log(f"Director: acting set on {acted} of {len(beats)} lines, {labels} name tags")
+        if not acted and _try == 1:
+            cb.log("Director gave nothing usable: asking once more")
+            continue
         added = 0
         for it in r.get("inserts") or []:
             i, pic = int(it.get("beat", -1)), thing_only(it.get("picture"))
@@ -2470,6 +2492,7 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
                 cb.log(f"Picture card on beat {i}: {pic}")
             elif it.get("picture") and not pic:
                 cb.log(f"Picture left out (people in it): {it.get('picture')}")
+        break
     except Exception as e:
         cb.log(f"Director pass skipped ({e})")
     finally:
