@@ -108,12 +108,16 @@ FOLK_CAST = {
     "Sunil": {"gender": "male", "shirt": "#f3efe6", "pants": "#d8c9a8", "jacket": None, "hat": "none",
               "hat_color": "#333333", "hair": "curly", "hair_color": "#1d1512", "mustache": False,
               "glasses": False, "build": "average", "role": "retro"},  # the recurring young man: 80s style
+    "Mudalali": {"gender": "male", "shirt": "#f4f1e6", "pants": "#c9a13a", "jacket": "#6b2737", "hat": "none",
+                 "hat_color": "#333333", "hair": "short", "hair_color": "#1d1512", "mustache": True,
+                 "glasses": False, "build": "round", "role": "elder"},  # the greedy rich merchant
     "Raja": {"gender": "male", "shirt": "#b3202c", "pants": "#f4efe2", "jacket": None, "hat": "kandyan",
              "hat_color": "#b3202c", "hair": "short", "hair_color": "#1d1512", "mustache": True,
              "glasses": False, "build": "round", "role": "kandyan_king", "beard": "short"},
 }
 
 FOLK_SKIN = {"Andare": "#c68a5c", "Mahadenamutta": "#d9a477", "Raja": "#d4a070", "Sunil": "#c98e60",
+             "Mudalali": "#b97c50",
              "Kamala": "#ecc49e"}  # Kamala Miss: fair, as the owner asked
 SKINS = ["#e3b48a", "#d6a173", "#c98e60", "#b97c50", "#a66d45"]  # warm Sri Lankan skin tones
 
@@ -136,7 +140,7 @@ def beautify(name, look):
         look["beard"] = FOLK_CAST[name]["beard"]
     if name == "Mahadenamutta":  # his trademark: the traditional tortoise-shell comb on the crown
         look["comb"] = True
-    if look.get("role") == "elder":  # wise old men (Mahadenamutta, grandfathers): long white beard, bushy brows
+    if look.get("role") == "elder" and name != "Mudalali":  # wise old men: long white beard, bushy brows
         look["beard"] = True
         look["hair_color"] = "#f4f4f6"
 
@@ -230,11 +234,13 @@ know them from video to video; in spoken Sinhala use the Sinhala names):
 - "Andare" (අන්දරේ): the king's cheeky, clever jester; outsmarts everyone with a straight face.
 - "Golaya" and "Golaya2" (ගෝලයෝ): Mahadenamutta's two simple disciples. They obey every order WORD FOR WORD
   and miss its meaning; they are proud of it. (Show both when the text says ගෝලයෝ, plural.)
+- "Mudalali" (මුදලාලි): the greedy rich village merchant (round, moustache, maroon coat, gold sarong); loud,
+  stingy, always after money; the one Andare loves to fool. Use him for every rich man, trader or landlord.
 - "Sunil" (සුනිල්): a confident young village guy in 80s style (curly hair, print shirt, gold chain); quick to
   boast, easily fooled, lovable.
 - "Kamala" (කමලා මිස්): Kamala Miss, the kind, clever village school teacher in a saree; calm, explains things
   simply; the voice of good sense, never the butt of the joke.
-ERAS: Raja, Mahadenamutta, Golaya, Golaya2 and Andare live ONLY in the old kings' time (folk tales). Sunil and
+ERAS: Raja, Mahadenamutta, Golaya, Golaya2, Andare and Mudalali live ONLY in the old kings' time (folk tales). Sunil and
 Kamala live ONLY in today's Sri Lanka (secret and history videos): never in a folk tale.
 Pick the 2-4 who fit the story. Other people only when needed (max 3 in a scene, max 5 in a video)."""
 
@@ -446,26 +452,28 @@ IDEAS_FILE = Path("ideas.txt")
 # Gemini's brand-new jokes kept landing flat; these have made people laugh for generations. Used one per folk
 # slot after the owner's own ideas, each once. Variable CLASSICS = no turns them off.
 CLASSIC_TALES = [
-    "Mahadenamutta and the goat's head stuck in a clay pot: a goat pushes its head into a clay pot and cannot "
-    "pull it out. Mahadenamutta thinks deeply and orders the disciples to cut off the goat's head. The head is "
-    "still inside the pot, so he orders them to break the pot. They lose the goat AND the pot, and he is proud: "
-    "'without my wisdom you would still be stuck'.",
+    "The moon fell in the well: at night the two disciples go to the village well and see the moon in the "
+    "water. They run to Mahadenamutta: 'the moon has fallen into the well!' He orders them to pull it out with "
+    "a hook tied to a rope. The hook catches a stone, they all pull, the rope snaps, all three fall on their "
+    "backs and see the moon up in the sky. Mahadenamutta, proud: 'see? I saved the moon!'",
     "The disciples count themselves after crossing a river: Mahadenamutta tells them to count everyone after "
-    "they wade across. Each disciple counts the others and forgets himself, so one is 'missing'. They weep that "
-    "one drowned. A village boy makes each one shout his own number; they are amazed the drowned one came back.",
-    "The moon fell in the well: the disciples see the moon in the village well at night and run to "
-    "Mahadenamutta. He orders them to pull it out with a hook on a rope. The hook catches a stone, the rope snaps, "
-    "they all fall on their backs and see the moon in the sky. Mahadenamutta: 'we saved the moon!'",
-    "Pull the door after you: Mahadenamutta goes to the fair and tells the disciple to 'look after the door' "
-    "of the house. The disciple takes the door off its hinges and carries it to the fair on his back so he can "
-    "look after it. Thieves walk into the open house.",
+    "they wade across. Each disciple counts the others and forgets himself, so one is 'missing'. They run up "
+    "and down the bank crying for the lost one. A village boy makes each one shout his own number; they are "
+    "amazed that the lost one is back, and Mahadenamutta thanks the boy for 'finding' him.",
+    "Look after the door: Mahadenamutta goes to the fair and tells the disciple at home to 'look after the "
+    "door'. The disciple wants to see the fair too, so he takes the door off its hinges and carries it there on "
+    "his back, proud that he never took his eyes off it. Meanwhile the open house stands empty for anyone.",
+    "The goat's head in the clay pot: a goat pushes its head into a clay pot and cannot pull it out. The "
+    "disciples run to Mahadenamutta. He thinks deeply and gives grander and sillier orders: tie a rope to the "
+    "goat and all pull, then take the roof off the house to get more light. Nothing works. A small village child "
+    "walks up and simply cracks the pot with a stone; the goat is free. Mahadenamutta: 'exactly my next order!'",
     "Whatever falls from the cart: Mahadenamutta tells the disciples walking behind the bullock cart to pick up "
     "anything that falls off it. When the bull drops dung on the road, they proudly pick it up and put it in the "
     "cart next to Mahadenamutta's lunch.",
-    "Andare and his wife both 'die': short of money, Andare tells the king his wife died and gets money for the "
-    "funeral; his wife tells the queen Andare died and gets money too. The king and queen argue about who died "
-    "and come to the house: both lie still on mats. The king says he will reward whoever died first, and Andare "
-    "sits up: 'I did, Your Majesty!'",
+    "Andare and the two 'deaf' people: Andare's wife wants to meet the king. Andare tells the king, kindly, "
+    "that his wife is hard of hearing, and tells his wife that the king is hard of hearing. When they meet, both "
+    "shout every word as loud as they can, each wondering why the other shouts, while Andare stands between "
+    "them with a straight face. (The king stays dignified: he only speaks loudly to be kind.)",
     "Keep your eyes open (the page's best joke): Mahadenamutta must guard the king's gold box at night and orders "
     "the disciples to keep their eyes open all night. A thief comes and takes the box while they watch with eyes "
     "wide open. Next morning: 'you only told us to keep our eyes open!'",
@@ -565,11 +573,13 @@ The audience: Sinhala-speaking viewers in Sri Lanka and Sri Lankans abroad.
 {SAFETY}
 
 SHOW, DON'T TELL: every beat must SHOW what the line says, with an action, a prop or a visual "event".
-THE FUNNY OBJECT MUST BE SEEN: the characters cannot hold big or unusual things (a saw, a cake, a pot, a
-buffalo...), so show them with "insert" (a full-screen cartoon picture). Use 2 or 3 inserts in every video:
-when the funny object first appears, and THE FUNNY MOMENT ITSELF (e.g. "a huge carpenter's saw cutting a
-tall kiribath, white rice flying everywhere, two silly disciples watching proudly"). An insert describes the
-whole funny picture, in the old Sri Lankan village or palace world.
+THE FUNNY THING MUST BE SEEN: when a line is about a thing the characters cannot hold (a goat, a well, the moon,
+a door, a cart, an empty road), give that beat an "insert": a picture card that appears above the characters.
+An insert shows ONLY THINGS (an object, an animal, a place), NEVER a person and never our characters, e.g.
+"a goat with its head stuck inside a clay pot". 2 or 3 inserts in a video, never on the first beat. What
+PEOPLE do is never an insert: our characters act it on screen (next rule).
+TIME JUMPS: when the story jumps in time (that night, the next day), start a NEW scene there (a new "light" if
+it fits), never inside one scene.
 ACT OUT THE STORY, DON'T NARRATE IT: the event the joke depends on (a thief comes and steals, the disciples
 paint the master's face, the king's cake falls) HAPPENS ON SCREEN, played by the characters in its own scene:
 the person walks in ("arrive"), does it (with a prop if one fits: money_bag, coin, scroll, lantern, torch,
@@ -832,7 +842,7 @@ def revise_story(story, note):
                                    "Sinhala words per beat, Sri Lankan setting, no religion or politics.")
 
 
-FOLK_ONLY = {"Mahadenamutta", "Golaya", "Golaya2", "Andare"}  # legends: never in a history video
+FOLK_ONLY = {"Mahadenamutta", "Golaya", "Golaya2", "Andare", "Mudalali"}  # legends: never in a history video
 
 
 FOREIGN = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u0900-\u0D7F\u0E00-\u0FFF]")  # Arabic, Indic (not Sinhala), Thai...
@@ -867,6 +877,7 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
         sc["characters"] = (talk + [c for c in listed if c not in talk])[:3]
         if os.getenv("HAPAN_STAGE") != "old" and sc["characters"]:
             sc["positions"] = STAGE_POS[len(sc["characters"])]
+    picture_rules(story)
     lead = star_of(story.get("theme")) if story.get("format") != "history" else None
     if lead and lead not in cast:
         raise ValueError(f"the topic '{story.get('theme')}' needs {lead} as the lead, but he/she is not in it: writing again")
@@ -1372,6 +1383,25 @@ def _p_clay_pot(ctx, t):
     ctx.stroke()
 
 
+def _p_coin_pouch(ctx, t):
+    """A cloth pouch of gold coins (kahavanu), tied with a string: the engine's bag has a dollar sign."""
+    for dx, dy in ((-16, 2), (0, -8), (16, 2)):  # coins peeping out of the top
+        cb.ellipse(ctx, dx, dy, 15, 12)
+        cb.fill_stroke(ctx, (0.98, 0.8, 0.2), 4)
+    ctx.move_to(-12, 8)
+    ctx.curve_to(-62, 32, -54, 98, 0, 98)
+    ctx.curve_to(54, 98, 62, 32, 12, 8)
+    ctx.close_path()
+    cb.fill_stroke(ctx, (0.78, 0.6, 0.36), 5)
+    ctx.move_to(-18, 12)
+    ctx.line_to(18, 12)
+    ctx.set_source_rgb(0.45, 0.28, 0.14)
+    ctx.set_line_width(7)
+    ctx.stroke()
+    cb.ellipse(ctx, 0, 60, 17, 17)  # one coin stitched on the front as a sign
+    cb.fill_stroke(ctx, (0.98, 0.8, 0.2), 4)
+
+
 def _ev_bees(ctx, lt, g, t):
     """A buzzing swarm of bees around the person (yellow and black, little wings)."""
     s = g["s"]
@@ -1738,8 +1768,9 @@ def grade(img, light):
     a = np.asarray(img, np.float32) / 255
     if light == "night":
         lum = a @ np.array([0.3, 0.59, 0.11], np.float32)
-        a = (a * 0.35 + lum[..., None] * 0.15) * np.array([0.75, 0.85, 1.35], np.float32)
-        a = np.clip(a, 0, 1) ** 1.15
+        a = (a * 0.44 + lum[..., None] * 0.2) * np.array([0.72, 0.88, 1.42], np.float32) + \
+            np.array([0.0, 0.01, 0.05], np.float32)  # moonlit blue: clearly night, but still easy to see on a phone
+        a = np.clip(a, 0, 1)
     elif light == "golden":
         a = np.clip(a * np.array([1.1, 0.93, 0.74], np.float32) + np.array([0.04, 0.01, 0], np.float32), 0, 1)
     return Image.fromarray((a * 255).astype("uint8"))
@@ -1928,7 +1959,7 @@ SAMPLE_STORY = {
                         "Golaya": "shocked",
                         "Golaya2": "shocked"
                     },
-                    "insert": "a sneaky thief in dark clothes running away at night with a big golden treasure box, two bald disciples staring at him with wide open eyes"
+                    "insert": "an empty carved stone stand at night where a golden treasure box stood, a few gold coins left on the floor"
                 },
                 {
                     "speaker": "narrator",
@@ -2063,37 +2094,29 @@ def _writing(fn):
     return run
 
 
-# Cutaway pictures are painted by an image model that does not know our characters: a name like "Mahadenamutta"
-# gave a random realistic old man in another style (the viewer check: "the style switches"). The names become
-# their looks, and the style matches our flat, round-headed characters on the warm painted sets.
-INSERT_LOOKS = {
-    "Mahadenamutta": "a round bald old cartoon man with a very long white beard, big round glasses, a black coat "
-                     "and a white sarong",
-    "Golaya2": "a chubby cartoon village boy with short black hair, a white vest and a blue sarong",
-    "Golaya": "a short bald cartoon village boy in a white vest and a brown sarong",
-    "Andare": "a cheeky cartoon jester with a small goatee, a red and yellow costume and a red cap",
-    "Raja": "a dignified cartoon Sri Lankan king in a red and gold Kandyan costume with a tall golden crown",
-    "Sunil": "a cartoon young man with curly hair and an 80s print shirt",
-    "Kamala": "a pretty cartoon school teacher in a blue saree with her hair in a bun",
-}
+# CUTAWAY PICTURES. The image painters cannot draw OUR characters: every picture with people in it showed
+# strangers in another style (owner: "our characters and the pictures are two different kinds"). So a picture
+# shows THINGS only (an object, an animal, a place), drawn flat with thick outlines like our characters, and it
+# appears as a framed card ABOVE the characters, who stay on screen and do all the acting.
+PEOPLE_WORDS = re.compile(r"\b(man|men|woman|women|person|people|villager|villagers|disciple|disciples|boy|boys|"
+                          r"girl|girls|child|children|kid|kids|thief|thieves|merchant|farmer|farmers|crowd|king|"
+                          r"queen|jester|teacher|soldier|soldiers|guard|guards|someone|somebody|hand|hands|"
+                          r"mahadenamutta|golaya2|golaya|andare|raja|sunil|kamala|mudalali)\b(?!['’])", re.I)
+
+
+def thing_only(desc):
+    """The picture text if it shows only things ("the king's gold box" is fine, "the king runs" is not)."""
+    d = re.sub(r"\s+", " ", str(desc or "")).strip()
+    return d if d and not PEOPLE_WORDS.search(d) else None
 
 
 def insert_prompt(desc):
-    """The big funny moments (the thief stealing, the master with ink on his face) as a rich 3D cartoon still,
-    like the first videos' cutaways the owner liked. Variable INSERT_STYLE=flat gives the plain 2D look."""
-    for name, look in INSERT_LOOKS.items():
-        desc = re.sub(rf"\b{name}\b", look, desc)
-    era = "the old Sri Lankan kingdom world, village or palace of long ago" if _ERA["old"] else "Sri Lanka"
-    if (os.getenv("INSERT_STYLE") or "3d").lower() == "flat":
-        return (f"Flat 2D cartoon illustration, like a children's TV cartoon: {desc}. Set in {era}. Characters have "
-                f"big round heads, simple round bodies, thick dark outlines, flat colours and funny expressions; "
-                f"background softly painted in warm golden colours. Vertical 9:16 composition, one clear funny "
-                f"moment filling the frame. No text, no letters, no logos, no realistic people, no religious items.")
-    return (f"Stylized 3D animated movie still, cute cartoon characters with big round heads and very expressive "
-            f"funny faces, soft cinematic lighting, rich warm colours, detailed hand-painted textures: {desc}. "
-            f"Set in {era}, with Sri Lankan details (clay pots, coconut trees, tiled roofs, carved wooden pillars). "
-            f"Vertical 9:16 composition, the funny action big and clear in the middle of the frame. "
-            f"No text, no letters, no logos, no realistic people, no religious items.")
+    era = "the old Sri Lankan kings' time (village or palace)" if _ERA["old"] else "Sri Lanka"
+    return (f"Flat 2D cartoon illustration from a children's TV cartoon: {desc}. Thick dark outlines, flat bright "
+            f"colours with simple soft shading, simple rounded shapes, funny and charming, details of {era}. "
+            f"The subject is big and clear in the middle, on a simple warm softly painted background. Landscape "
+            f"picture. Only things in the picture: nobody there, no people, no human figures, no hands, no text, "
+            f"no letters, no logos, no religious items.")
 
 
 ICONS_OK = ["question_marks", "lightbulb", "zzz", "sparkles", "money_rain", "confetti", "bees"]
@@ -2110,8 +2133,12 @@ def add_inserts(story):
     scene_of = [sc for sc in story["scenes"] for _ in sc["beats"]]
     lines = "\n".join(f"{i}. {b['speaker']}: {b['text']} (on screen: {', '.join(scene_of[i].get('characters', []))})"
                       for i, b in enumerate(beats))
+    for i, b in enumerate(beats):  # the writer's pictures stay only if they show things (never on the first beat)
+        if b.get("insert") and (i == 0 or not thing_only(b["insert"])):
+            b.pop("insert")
+        b.pop("label", None)  # name tags come only from this pass
     have = sum(1 for b in beats if b.get("insert"))
-    want = max(0, min(4, len(beats) // 3 + 1) - have)  # like the clear Sinhala channels: the big moments as pictures
+    want = max(0, min(3, max(1, len(beats) // 3)) - have)
     q, _QUALITY["on"] = _QUALITY["on"], False
     try:
         r = cb.gemini(f"""You direct a short Sinhala folk cartoon. Beats:
@@ -2119,25 +2146,34 @@ def add_inserts(story):
 1) ACTING for every beat, like a lively cartoon (big, clear, funny; never flat):
    "emotion" of the speaker (or of the person the narrator talks about): one of {cb.EMOTIONS},
    "action" of that person: one of {ACT_OK},
+   "together": the OTHER characters on screen who do that SAME action at the same moment, e.g. both disciples
+   run off together, all three fall down together, everyone celebrates: ["Golaya2"] (else leave it out),
    "reactions": how each OTHER character on screen feels while hearing it, e.g. {{"Golaya": "shocked"}}
    (use the emotions list; the listeners' faces sell the joke: proud, shocked, nervous, angry, happy...).
    Use "neutral" only when nothing happens. "fall" only if they really fall down.
-   "label" (only on 3 to 5 beats, never on beat 0): a short Sinhala NAME TAG shown at the top so a viewer without sound still
-   follows: the key person, place, thing, number or "X = Y" at that moment (1 to 4 words, e.g. "රන් පෙට්ටිය",
-   "නොපෙනෙන පාලම", "පහුවදා උදේ"). Never a whole sentence, NEVER any word that is in that beat's spoken line
-   (the caption already shows those), never on two beats in a row.
+   "label" (only on 2 to 4 beats, never on beat 0): a short Sinhala NAME TAG shown at the top so a viewer
+   without sound still follows: WHO this is the first time a new person appears, WHERE we are when the place
+   changes, or WHEN it is, only on the first beat AFTER time has really passed (a new scene: that night, the
+   next day). 1 to 4 words that fit THIS story. Never a whole sentence, NEVER any word that is in that beat's
+   spoken line (the caption already shows those), never on two beats in a row, never about a time that has
+   not come yet.
    "icon" (optional, only where it really fits): one of {ICONS_OK} (question_marks = confusion, lightbulb = an
    idea, zzz = sleeping, sparkles = something magic or shiny, money_rain = money, confetti = celebration,
    bees = bees or wasps attacking).
    "prop" (optional): what the speaker HOLDS when the story is about a thing: clay_pot (any pot, jar or
    bowl), money_bag, coin, scroll, lantern, torch, broom, fish, letter, umbrella, book. The king holds only
    royal things, so a thing the king uses is held by the person giving it to him or shown as a picture.
-2) {f"PICTURES: choose the {want} beat(s) where a full-screen funny picture helps most (the funny thing "
-    f"HAPPENING, the final punchline moment, then any other big moment); describe each in one English sentence, "
-    f"naming our characters, what they do and their faces, old Sri Lankan village or palace world, no text."
+2) {f"PICTURES: a picture card appears above the characters while they talk. Choose up to {want} beat(s) "
+    f"(never beat 0, never two beats in a row) where SEEING THE THING helps the viewer follow or laugh: the "
+    f"object, animal, place or result that line is about. Describe ONLY THINGS in one short English sentence: "
+    f"objects, animals, food, buildings, nature. NEVER a person, never our characters, no hands (our own "
+    f"cartoon characters stay on screen under the picture and do the acting). Good: 'a goat with its head stuck "
+    f"inside a clay pot', 'the full moon reflected in the water of an old stone well', 'an empty stone stand "
+    f"where a golden treasure box stood, at night', 'a dusty village road at noon with no shadows at all'. Old "
+    f"Sri Lankan village or palace world, no text."
     if want else "PICTURES: none needed, return []."}
-Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "reactions": {{}}, "label": "", "icon": "",
- "prop": ""}}],
+Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together": [], "reactions": {{}}, "label": "",
+ "icon": "", "prop": ""}}],
  "inserts": [{{"beat": 0, "picture": ""}}]}}""", temperature=0.5) or {}
         acted = labels = 0
         for it in r.get("beats", []):
@@ -2152,11 +2188,16 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "reactions"
             reac = {k: v for k, v in (it.get("reactions") or {}).items() if k in on and v in cb.EMOTIONS}
             if reac:
                 b["reactions"] = reac
+            crew = [n for n in (it.get("together") or []) if n in on and n != b.get("focus")]
+            if crew and b.get("action") in ("run", "fall", "celebrate", "jump", "tremble", "walk"):
+                b["together"] = crew
+            else:
+                b.pop("together", None)
             lab = FOREIGN.sub("", str(it.get("label") or "")).strip()
             said = {_clean(w) for w in b.get("text", "").split()}
             repeats = sum(1 for w in lab.split() if _clean(w) in said)
             prev_has = i > 0 and beats[i - 1].get("label")
-            if lab and len(lab.split()) <= 4 and labels < 4 and repeats == 0 and not prev_has:
+            if lab and i > 0 and len(lab.split()) <= 4 and labels < 4 and repeats == 0 and not prev_has:
                 b["label"] = lab
                 labels += 1
             if it.get("icon") in ICONS_OK and b.get("event", "none") in ("", "none", None, "brawl_cloud"):
@@ -2165,15 +2206,40 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "reactions"
                 b["prop"] = it["prop"]
             acted += 1
         cb.log(f"Director: acting set on {acted} of {len(beats)} lines, {labels} name tags")
-        for it in (r.get("inserts") or [])[:want]:
-            i = int(it.get("beat", -1))
-            if 0 <= i < len(beats) and str(it.get("picture") or "").strip() and not beats[i].get("insert"):
-                beats[i]["insert"] = it["picture"].strip()
-                cb.log(f"Added a cutaway picture to beat {i}: {beats[i]['insert']}")
+        added = 0
+        for it in r.get("inserts") or []:
+            i, pic = int(it.get("beat", -1)), thing_only(it.get("picture"))
+            near = any(0 <= j < len(beats) and beats[j].get("insert") for j in (i - 1, i + 1))
+            if added < want and 0 < i < len(beats) and pic and not beats[i].get("insert") and not near:
+                beats[i]["insert"] = pic
+                added += 1
+                cb.log(f"Picture card on beat {i}: {pic}")
+            elif it.get("picture") and not pic:
+                cb.log(f"Picture left out (people in it): {it.get('picture')}")
     except Exception as e:
         cb.log(f"Director pass skipped ({e})")
     finally:
         _QUALITY["on"] = q
+    return picture_rules(story)
+
+
+HEAD_ICONS = {"question_marks", "lightbulb", "zzz", "sparkles"}  # drawn above a head: the picture card would hide them
+
+
+def picture_rules(story):
+    """A beat with a picture card: the characters are framed whole under the card (a name tag then sits on the
+    card's bottom edge), no icon above the head; never on the very first beat (the hook title and our characters
+    open the video); only things in it."""
+    first = True
+    for sc in story.get("scenes") or []:
+        for b in sc.get("beats") or []:
+            if b.get("insert") and (first or not thing_only(b["insert"])):
+                b.pop("insert")
+            if b.get("insert"):
+                b["shot"] = "full"
+                if b.get("event") in HEAD_ICONS:
+                    b["event"] = "none"
+            first = False
     return story
 
 
@@ -2183,32 +2249,74 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "reactions"
 STAGE_POS = {1: [0.5], 2: [0.42, 0.58], 3: [0.36, 0.5, 0.64]}
 
 
+_RUN_CAM = {}
+
+
+def char_shift(action, at, face):
+    """A run on this page: the legs spin on the spot for a moment (the cartoon wind-up), then the runner dashes
+    right out of the picture. (The engine's own run is a short dash toward the others.)"""
+    if action == "run":
+        return (face or 1) * min(3800.0, 2500.0 * max(0.0, at - 0.28) ** 1.25)
+    return _engine["char_shift"](action, at, face)
+
+
 def stage_shot(beat, xs, feet, s, fall=0.0, ext=0.0):
+    xs = {n: min(max(x, 0.1 * cb.W), 0.9 * cb.W) for n, x in xs.items()}  # the camera never chases a runner out
     z, cx, cy, rot, bg_dy = _engine["stage_shot"](beat, xs, feet, s, fall, ext)
     if os.getenv("HAPAN_STAGE") == "old":
         return z, cx, cy, rot, bg_dy
-    if beat["shot"] in ("wide", "far") and not fall:
+    if beat.get("action") == "run" and not beat.get("insert"):  # room to run: the camera stays where the
+        key = id(beat)                                              # runners started, so they dash out of it
+        if key not in _RUN_CAM:
+            span = (max(xs.values()) - min(xs.values())) if xs else 0
+            z0 = max(1.3, min(1.7, 0.7 * cb.W / (span + 0.17 * cb.W)))
+            _RUN_CAM.clear()
+            _RUN_CAM[key] = (z0, sum(xs.values()) / max(1, len(xs)))
+        z, cx = _RUN_CAM[key]
+        cy = feet - 0.30 * cb.H / z
+        rot = 0.0
+    elif fall and not beat.get("insert") and (beat.get("together") or beat["shot"] in ("wide", "far")):
+        span = (max(xs.values()) - min(xs.values())) if xs else 0  # several people sit down hard: show them all
+        z = max(1.25, min(1.8, 0.75 * cb.W / (span + 0.2 * cb.W)))
+        cx = sum(xs.values()) / max(1, len(xs))
+        cy = feet - 0.17 * cb.H / z  # they sit above the caption line, also after the camera's push-in
+        rot = 0.0
+    elif fall and not beat.get("insert"):  # one person sat down hard: look at them, legs and all
+        z = min(z, 2.0)
+        cx = xs.get(beat["focus"], cx)
+        cy = feet - 0.16 * cb.H / z
+        rot = 0.0
+    elif beat["shot"] in ("wide", "far"):
         span = (max(xs.values()) - min(xs.values())) if xs else 0
-        z = max(1.45, min(2.0, 0.78 * cb.W / (span + 0.17 * cb.W)))  # bigger, but nobody cut at the sides
+        fit = 0.68 if len(xs) > 2 else 0.78  # the camera keeps pushing in: leave room when there are three
+        z = max(1.3, min(2.0, fit * cb.W / (span + 0.17 * cb.W)))
         cx = sum(xs.values()) / max(1, len(xs))
         cy = feet - 0.30 * cb.H / z  # feet at 80 % of the frame
+    elif beat.get("insert") and cb.INSERT_PANEL:  # a picture card is up: everybody whole, under the card
+        span = (max(xs.values()) - min(xs.values())) if xs else 0
+        z = max(1.45, min(2.3, 0.78 * cb.W / (span + 0.17 * cb.W)))
+        cx = sum(xs.values()) / max(1, len(xs))
+        cy = feet - 0.34 * cb.H / z  # feet at 84 %, heads (crowns too) below the card
+        rot = 0.0
     # the painted place slides up, so the feet stand in the middle of its floor, never on its far edge
     return z, cx, cy, rot, bg_dy - 0.07 * cb.H
 
 
-FAL_INSERT = "fal-ai/flux/schnell"  # about $0.003 a picture (0.98 megapixel), only when Cloudflare's free quota is out
+FAL_INSERT = "fal-ai/flux/schnell"  # about $0.003 a picture (1024x768 = under 1 megapixel)
+PICTURE_SIZE = (1024, 768)          # landscape: it fills the picture card above the characters
 
 
 def _fal_picture(desc, key):
     from io import BytesIO
     try:
         r = requests.post(f"https://fal.run/{FAL_INSERT}", headers={"Authorization": f"Key {key}"},
-                          json={"prompt": cb.insert_prompt(desc), "image_size": {"width": 768, "height": 1280},
+                          json={"prompt": cb.insert_prompt(desc),
+                                "image_size": {"width": PICTURE_SIZE[0], "height": PICTURE_SIZE[1]},
                                 "num_inference_steps": 4, "num_images": 1, "enable_safety_checker": True},
                           timeout=120)
         r.raise_for_status()
         img = Image.open(BytesIO(requests.get(r.json()["images"][0]["url"], timeout=60).content)).convert("RGB")
-        cb.log(f"Painted cutaway with fal FLUX schnell (~$0.003): {desc}")
+        cb.log(f"Painted picture with fal FLUX schnell (~$0.003): {desc}")
         return img
     except Exception as e:
         cb.log(f"fal picture failed ({e})")
@@ -2216,18 +2324,21 @@ def _fal_picture(desc, key):
 
 
 def insert_image(desc):
-    """The big moments as pictures. fal FLUX schnell first (about $0.003 each, ~1 US cent a video), so this page
-    does not use up the Cloudflare free daily allowance that the other pages need for their backgrounds;
-    Cloudflare (free) is the backup. Variable INSERT_PAINTER = cloudflare puts Cloudflare first."""
+    """A picture of a THING for the card above the characters. fal FLUX schnell first (about $0.003 each), so
+    this page does not use up the Cloudflare free daily allowance the other pages need; Cloudflare (free) is the
+    backup. Variable INSERT_PAINTER = cloudflare puts Cloudflare first. A text with people in it is never
+    painted (the painters cannot draw our characters)."""
     if cb.OFFLINE:
+        return None
+    if not thing_only(desc):
+        cb.log(f"Picture skipped (it has people in it, our characters act that on stage): {desc}")
         return None
     key = os.getenv("FAL_KEY", "").strip()
     fal_first = key and (os.getenv("INSERT_PAINTER") or "fal").lower() != "cloudflare"
-    img = _fal_picture(desc, key) if fal_first else None
+    free = lambda: cb.cloudflare_background(desc, prompt=cb.insert_prompt(desc), size=PICTURE_SIZE)
+    img = _fal_picture(desc, key) if fal_first else free()
     if img is None:
-        img = _engine["insert_image"](desc)
-    if img is None and key and not fal_first:
-        img = _fal_picture(desc, key)
+        img = free() if fal_first else (_fal_picture(desc, key) if key else None)
     if img is None:
         cb.log("No picture for this moment: it stays on the stage")
     return img
@@ -2372,6 +2483,7 @@ VOICE_CAST = {
     "Andare": ("Iapetus", "the king's cheeky jester, dry and deadpan, sly"),
     "Raja": ("Alnilam", "a majestic king, deep, calm and firm, a little weary"),
     "Sunil": ("Achird", "a boastful young village guy, excited and confident"),
+    "Mudalali": ("Algenib", "a loud, greedy, stingy rich village merchant, bossy and quick to get angry"),
     "Kamala": ("Sulafat", "a kind, clever village school teacher, warm and clear"),
 }
 OTHER_VOICES = {"male": ["Algenib", "Orus", "Umbriel"], "female": ["Aoede", "Despina", "Leda"]}
@@ -2507,7 +2619,7 @@ def install(module):
     if cb.LANGUAGE != "sinhala":
         raise RuntimeError("LANGUAGE must be sinhala before cartoon_bot is imported")
     for name in ("validate", "revise_story", "ensure_fonts", "load_background", "ai_background", "draw_prop",
-                 "draw_hat", "synth_story", "stage_shot", "insert_image"):
+                 "draw_hat", "synth_story", "stage_shot", "insert_image", "char_shift"):
         _engine.setdefault(name, getattr(cb, name))
     cb.load_background = load_background
     _engine.setdefault("save_history", cb.save_history)
@@ -2515,6 +2627,7 @@ def install(module):
     cb.PROPS["walking_stick"] = (_p_walking_stick, "upright")
     cb.PROPS["kastane"] = (_p_kastane, "upright")
     cb.PROPS["clay_pot"] = (_p_clay_pot, "upright")
+    cb.PROPS["money_bag"] = (_p_coin_pouch, cb.PROPS["money_bag"][1])
     if "bees" not in cb.EVENTS:
         cb.EVENTS["bees"] = (_ev_bees, "front", True)
     cb.draw_prop = draw_prop
@@ -2523,6 +2636,8 @@ def install(module):
     cb.get_good_story = get_good_story
     cb.insert_prompt = insert_prompt
     cb.stage_shot = stage_shot
+    cb.char_shift = char_shift
+    cb.RUN_EXIT = True  # a run leaves the picture, everyone the same way
     cb.insert_image = insert_image
     if (os.getenv("HAPAN_MUSIC") or "village").lower() != "engine":
         cb.make_music = make_music
@@ -2559,7 +2674,8 @@ def install(module):
     cb.VOICE_RATE, cb.LAST_LINE_RATE = -4, -10
     cb.BEAT_GAPS = (0.25, 0.4, 0.7, 0.8, 1.2)
     cb.MAX_LEN, cb.SECRET_MAX_LEN = 55, 60  # acted Gemini voices are slower; the owner liked the 41 s pace
-    cb.NIGHT_DIM = 0.38  # night scenes: the characters take the moonlight (owner: "midnight looked like day")
+    cb.INSERT_PANEL = (0.05, 0.37)  # pictures are a framed card above our characters (never full-screen strangers)
+    cb.NIGHT_DIM = 0.3  # night scenes: the characters take the moonlight (owner: "midnight looked like day")
     cb.MIN_SCORE = int(os.getenv("MIN_FUNNY_SCORE") or "8")  # the owner wants real laughs, not "OK"
     cb.MAX_CAST = 5  # the two disciples + master + king + one minor person (a thief) acting the key moment  # Mahadenamutta + his two disciples + the king
     cb.CAPTION_Y, cb.HOOK_IN_VIDEO = CAPTION_Y, HOOK_ON_SCREEN

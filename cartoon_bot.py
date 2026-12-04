@@ -62,6 +62,10 @@ MUSIC_VOLUME = float(os.getenv("MUSIC_VOLUME") or "0.10")
 DRY_RUN = os.getenv("DRY_RUN", "0") == "1"
 CAPTION_Y = 0.70      # captions' height on screen (0 = top, 1 = bottom); a Page's plug-in may change it
 NIGHT_DIM = None  # pages may set e.g. 0.35: characters darken and turn moon-blue in night scenes
+RUN_EXIT = None  # pages may set True: a "run" leaves the picture (all runners the same way) and the runner stays
+#                  away until they speak or act again (default None = the short dash toward the others)
+INSERT_PANEL = None  # pages may set (top, height) as shares of H: a cutaway picture becomes a framed panel above
+#                      the characters, who stay on screen (default None = the picture fills the screen)
 HOOK_IN_VIDEO = None  # None = Toon Twist: hook on the cover only; True = also big on screen for the first 2.5 s
 MAX_CAST = 3          # characters in one video (3 keeps stories easy to follow)
 BEAT_GAPS = None      # None = the format's default silences between lines; a Page's plug-in may set its own
@@ -2006,6 +2010,46 @@ def insert_prompt(desc):
             f"filling the frame, funny and expressive. No text, no letters, no logos, no realistic people.")
 
 
+def insert_panel(ctx, ins, age, span):
+    """The cutaway as a picture card with a gold frame in the top part of the screen: it pops in, tilts a little
+    and pushes in slowly, while the characters below keep acting."""
+    top, hgt = INSERT_PANEL
+    pw, ph = W * 0.88, H * hgt
+    age = max(0.0, age)
+    k = min(1.0, age / 0.16)
+    pop = 0.7 + 0.3 * k + 0.05 * math.sin(min(1.0, age / 0.3) * math.pi)
+    ctx.save()
+    ctx.translate(W / 2, H * top + ph / 2)
+    ctx.scale(pop, pop)
+    ctx.rotate(-0.012)
+    ctx.translate(-pw / 2, -ph / 2)
+    rrect(ctx, 8, 18, pw, ph, 46)  # soft shadow
+    ctx.set_source_rgba(0, 0, 0, 0.32 * k)
+    ctx.fill()
+    rrect(ctx, -11, -11, pw + 22, ph + 22, 55)  # frame
+    ctx.set_source_rgba(0.95, 0.75, 0.26, k)
+    ctx.fill_preserve()
+    ctx.set_source_rgba(*OUTLINE, k)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    ctx.save()
+    rrect(ctx, 0, 0, pw, ph, 44)
+    ctx.clip()
+    iw, ih = ins.get_width(), ins.get_height()
+    sc = max(pw / iw, ph / ih) * (1.0 + 0.06 * min(1.0, age / max(0.5, span)))
+    ctx.translate(pw / 2, ph / 2)
+    ctx.scale(sc, sc)
+    ctx.set_source_surface(ins, -iw / 2, -ih / 2)
+    ctx.get_source().set_filter(cairo.FILTER_GOOD)
+    ctx.paint_with_alpha(k)
+    ctx.restore()
+    rrect(ctx, 0, 0, pw, ph, 44)
+    ctx.set_source_rgba(*OUTLINE, k)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    ctx.restore()
+
+
 def insert_image(desc):
     """A full-screen cutaway that SHOWS what the narrator is talking about."""
     if OFFLINE:
@@ -2404,6 +2448,12 @@ def draw_mouth(ctx, emo, cy, R, face, mouth, talking, t=0.0):
         line(ctx, pts, 6)
     else:
         line(ctx, [(mx - 16, my), (mx + 16, my)], 7)
+
+
+def run_exit_dir(pos, acts):
+    """Which way the runners of this moment leave the picture: the side they are nearer to, all together."""
+    xs_ = [x for n, x in pos.items() if acts[n][0] == "run"]
+    return 1 if not xs_ or sum(xs_) / len(xs_) >= W / 2 else -1
 
 
 def char_shift(action, at, face):
@@ -4110,7 +4160,7 @@ def render(story, voice, audio, beats, out_path, tmp):
         if b["speaker"] in emo and b["speaker"] != b["focus"] and emo[b["speaker"]] == "shocked":
             emo[b["speaker"]] = "neutral"
         for name in act:
-            if name == b["focus"]:
+            if name == b["focus"] or name in (b.get("together") or ()):
                 if b["action"] != "idle" or act[name][0] not in PERSISTENT:
                     act[name] = (b["action"], b["start"])
             elif act[name][0] not in PERSISTENT:
@@ -4180,10 +4230,24 @@ def render(story, voice, audio, beats, out_path, tmp):
                         and b2["action"] == "arrive"), None)
             if arr is not None and bi < arr:
                 hidden.add(name)  # not in the scene yet
+        if RUN_EXIT:  # pages that set it: whoever ran off stays away until they speak or act again
+            for name in scene_pos[si]:
+                gone = False
+                for k2 in range(bi + 1):
+                    b2 = beats[k2]
+                    if b2["scene"] != si:
+                        continue
+                    runner = name == b2["focus"] or name in (b2.get("together") or ())
+                    if runner or name == b2["speaker"]:
+                        gone = runner and b2["action"] == "run" and k2 < bi
+                if gone:
+                    hidden.add(name)
         for name, x in scene_pos[si].items():
             x = W / 2 + (x - W / 2) * 0.55 if far else x
             face = 0 if len(scene_pos[si]) == 1 else (1 if scene_pos[si][name] < W / 2 else -1)
             a_name, a_start = act_at[bi][name]
+            if RUN_EXIT and a_name == "run":
+                face = run_exit_dir(scene_pos[si], act_at[bi])
             xs[name] = x + char_shift(a_name, t - a_start, face) * walk_k
             if a_name == "arrive":  # walks in from the nearest edge, then stays
                 k_in = min(1, (t - a_start) / 1.6)
@@ -4324,6 +4388,8 @@ def render(story, voice, audio, beats, out_path, tmp):
                 continue
             face = 0 if len(xs) == 1 else (1 if scene_pos[si][name] < W / 2 else -1)
             a_name, a_start = act_at[bi][name]
+            if RUN_EXIT and a_name == "run":  # runs the way it leaves
+                face = run_exit_dir(scene_pos[si], act_at[bi])
             hop = 0.0
             if emo_at[bi][name] == "shocked" and beat["focus"] == name and a_name == "idle":
                 hop = max(0, 50 - (t - beat["start"]) * 220)
@@ -4391,7 +4457,9 @@ def render(story, voice, audio, beats, out_path, tmp):
         span = max(0.5, nxt - beat["start"])
         if ins is not None and t - beat["start"] < beat.get("insert_from", 0) * span:
             ins = None  # the act first, the close-up later in the line
-        if ins is not None:  # cutaway: the picture fills the screen with a slow push-in
+        if ins is not None and INSERT_PANEL:  # a framed picture above the cast (pages that set it)
+            insert_panel(ctx, ins, t - beat["start"] - beat.get("insert_from", 0) * span, span)
+        elif ins is not None:  # cutaway: the picture fills the screen with a slow push-in
             kk = min(1, max(0, (t - beat["start"]) / span))
             zi = 1.0 + 0.07 * (kk * kk * (3 - 2 * kk))
             ctx.save()
@@ -4471,7 +4539,8 @@ def render(story, voice, audio, beats, out_path, tmp):
             k = min(1, age / 0.12)
             sc = 0.7 + 0.3 * k + 0.06 * math.sin(min(1, age / 0.25) * math.pi)
             ctx.save()
-            ctx.translate(W / 2, H * 0.13)
+            on_card = INSERT_PANEL and ins is not None  # a picture card is up: the tag sits on its bottom edge
+            ctx.translate(W / 2, H * (sum(INSERT_PANEL) + 0.004) if on_card else H * 0.13)
             ctx.scale(sc, sc)
             ctx.set_source_surface(ls, -ls.get_width() / 2, -ls.get_height() / 2)
             ctx.paint_with_alpha(k)

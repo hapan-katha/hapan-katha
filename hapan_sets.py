@@ -220,15 +220,23 @@ def approve(arg):
     (SET_DIR / "sets.json").write_text(json.dumps({k: approved(k) for _, k, _, _ in SETS}, indent=1))
 
 
+WEAK = {"old", "ancient", "kingdom", "village", "home", "inside", "path"}  # words in almost every place: weak hints
+EXTRA = {"village_road": "village street lane fence well", "tank_bund": "pond", "old_hut": "hut cottage",
+         "royal_hall": "palace"}  # more words for a set, without repainting it
+
+
 def match(place, old_times=False):
     """The approved set whose words best match a story's place, or None. Folk tales (old_times) never get the
-    modern sets (a house with photo frames, a classroom, a railway, a tea estate)."""
+    modern sets (a house with photo frames, a classroom, a railway, a tea estate). Words that are in almost every
+    place ("old Sri Lankan kingdom village ...") count little, so "kingdom village road" is the road, not the
+    palace; "village" alone leans to the village road."""
     words = set(re.findall(r"[a-z]+", place.lower()))
     best, score = None, 0
     for _, key, _, kw in SETS:
         if old_times and key in OLD_TIMES_SKIP:
             continue
-        hit = len(words & set(kw.split()))
+        kws = set(kw.split()) | set(EXTRA.get(key, "").split())
+        hit = sum(0.3 if w in WEAK else 1.0 for w in words & kws)
         if hit > score and approved(key):
             best, score = key, hit
     return SET_DIR / f"{best}.jpg" if best else None

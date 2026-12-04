@@ -30,9 +30,9 @@ TEAR = (0.45, 0.75, 1.0)
 PI = math.pi
 
 EMOTIONS = ["neutral", "happy", "sad", "shocked", "angry", "nervous", "smug", "crying"]
-LOCO = ["Stand", "Walk", "Run", "Sit", "Air"]
+LOCO = ["Stand", "Walk", "Run", "Sit", "Air", "Floor"]  # Floor: sat down hard on the ground, legs out in front
 GESTURES = ["Rest", "Explain", "Offer", "Beat", "Explain2", "Both Up", "Point", "Shrug", "Celebrate", "Facepalm",
-            "Hug", "Rest Seated", "Desk", "Jump Arms", "Flail", "Run Arms", "Sprawl"]
+            "Hug", "Rest Seated", "Desk", "Jump Arms", "Flail", "Run Arms", "Sprawl", "Floor Arms"]
 G = {n: i for i, n in enumerate(GESTURES)}
 TALK_MAP = {"explain": G["Explain"], "offer": G["Offer"], "beat": G["Beat"], "explain2": G["Explain2"],
             "both_up": G["Both Up"]}
@@ -313,13 +313,47 @@ def _flowers(col, x0, x1, y0, y1, clip, step=44, size=1.0):
     return out
 
 
-def _skirt(role, S, col, sit=False):
+RUN_FOLD = ("villager", "elder", "andare")  # men who fold the sarong up to run
+FLOOR_H = 44.0  # how high the hips are when sitting on the ground
+
+
+def _skirt_floor(role, S, col):
+    """The wrap cloth of someone sitting on the ground with the legs stretched out in front (after a fall)."""
+    leg, hw = S["leg"], S["tw"] / 2
+    ln = leg * SKIRT_ROLES[role] + 8  # how far the cloth reaches along the legs
+    light = tuple(min(1, c * 1.25 + 0.08) for c in col)
+    dark = tuple(c * 0.75 for c in col)
+    clip = "Skirt Floor Clip"
+    outline = PATH((-hw + 4, -16), [("L", (hw - 4, -16)), ("C", (hw + 20, -40), (ln * 0.6, -36), (ln - 6, -26)),
+                                    ("C", (ln + 6, -12), (ln + 8, 20), (ln, FLOOR_H - 2)),
+                                    ("L", (-hw + 10, FLOOR_H)), ("C", (-hw - 6, FLOOR_H - 4), (-hw - 4, 4),
+                                                                  (-hw + 4, -16))], closed=True)
+    kids = []
+    if role in ("villager", "elder") and sum(col) <= 2.6:  # the checks, now running along the legs
+        kids += [SHAPE(RECT(9, 120, 0), FILL(light, 0.8), x=float(x), y=0.0, clip=clip)
+                 for x in range(int(hw) + 24, int(ln), 46)]
+        kids += [SHAPE(RECT(ln * 2.4, 7, 0), FILL(dark, 0.7), y=float(y), clip=clip) for y in (-14, 6, 26)]
+    elif role == "teacher_saree":
+        kids += [SHAPE(RECT(16, 120, 0), FILL(GOLD), x=ln - 8, y=0.0, clip=clip)]
+    elif role == "villager_f":
+        kids += _flowers(col, -hw, ln + 20, -20, FLOOR_H + 10, clip)
+    else:  # plain cloth: two soft folds along the legs
+        fold = (0.8, 0.78, 0.72) if sum(col) > 2.6 else dark
+        kids += [SHAPE(PATH((hw * 0.6, y0), [("C", (ln * 0.4, y0 - 8), (ln * 0.7, y0 + 6), (ln - 14, y0))]),
+                       STROKE(4, fold), clip=clip) for y0 in (-10, 14)]
+    kids.append(SHAPE(outline, name=clip))
+    kids.append(SHAPE(outline, FILL(col), SOFT((0.05, 0.02, 0.15), 0.2, 5, 0, 26), STROKE(7)))
+    return NODE("Skirt Floor", *kids, opacity=0.0)
+
+
+def _skirt(role, S, col, sit=False, run=False):
     """Sarong / saree / redda: a wrap cloth from the waist down, drawn over the legs (Sinhala page roles only).
-    Two copies: hanging straight (standing, walking) and draped over the lap (sitting); _draw shows one."""
+    Copies: hanging straight (standing, walking), draped over the lap (sitting) and, for men, folded up above
+    the knees (running); _draw shows one."""
     leg, hw, seg = S["leg"], S["tw"] / 2, S["seg"]
     r = SKIRT_ROLES[role]
-    hem = leg * r
-    flare = 1.12 if role == "teacher_saree" else 1.06
+    hem = leg * (0.47 if run else r)
+    flare = 1.12 if role == "teacher_saree" else 1.16 if run else 1.06
     if sit:  # the same knee the "L Sit" pose uses
         seat = S["seat"]
         a = math.asin(max(-0.3, min(0.5, (seat - seg - 12) / seg)))
@@ -331,7 +365,7 @@ def _skirt(role, S, col, sit=False):
     else:
         pts = [(-hw + 4, -16), (hw - 4, -16), (hw * flare, hem), (-hw * flare, hem)]
         cx = 0.0
-    tag = "Skirt Sit" if sit else "Skirt"
+    tag = "Skirt Sit" if sit else "Skirt Run" if run else "Skirt"
     clip = f"{tag} Clip"
     outline = PATH(pts[0], [("L", q) for q in pts[1:] + pts[:1]], closed=True)
     if role in ("kandyan_king", "andare") and not sit:  # a wrap with a soft hem that rises toward one side
@@ -399,9 +433,11 @@ def _skirt(role, S, col, sit=False):
             kids += [SHAPE(frill, FILL(light), SOFT(tuple(c * 0.6 for c in col), 0.3, 6, 0, 6), STROKE(5))]
             kids += [SHAPE(LINE((hw * 0.35, -10), (hw * 0.55, hem)), STROKE(3, dark), clip=clip)]
         kids += _flowers(col, x0, x1, 0, hem + 20, clip)
+    if run:  # the folded edge: a darker band along the short hem
+        kids.insert(0, SHAPE(RECT(S["tw"] * 2.4, 12, 0), FILL(tuple(c * 0.7 for c in col), 0.85), y=hem - 8, clip=clip))
     kids.append(SHAPE(outline, name=clip))
     kids.append(SHAPE(outline, FILL(col), SOFT((0.05, 0.02, 0.15), 0.2, 5, 34, 0), STROKE(7)))
-    return NODE(tag, *kids, opacity=1.0 if not sit else 0.0)
+    return NODE(tag, *kids, opacity=1.0 if not (sit or run) else 0.0)
 
 
 def _mouths(hair_dark):
@@ -879,6 +915,11 @@ def rig_xml(look):
     skirt = ([_skirt(look["role"], S, pants), _skirt(look["role"], S, pants, sit=True)]
              if look.get("role") in SKIRT_ROLES else [])
     lw = 46 if look.get("role") == "retro" else 13  # wide 80s trousers
+    if skirt and beauty:  # Sinhala page: a cloth for sitting on the ground after a fall, and one folded up to run
+        skirt.append(_skirt_floor(look["role"], S, pants))
+        if look["role"] in RUN_FOLD:
+            skirt.append(_skirt(look["role"], S, pants, run=True))
+        lw = 19  # legs you can see when the sarong is folded up (outlined, like the arms)
     lower = NODE("Lower", *skirt, _leg("FwdL", 1, S, leg_col, lw), _leg("BackL", -1, S, leg_col, lw))
     front_arm = NODE("Front Arm", _arm("FA", 1, S, arm_col, watch), opacity=0.0)
     body = NODE("Body", front_arm, upper, lower, y=-S["leg"])
@@ -991,6 +1032,15 @@ def _animations(S):
         A.key(f"{chain} Foot", "rotation", -sh)
     anims.append(A)
 
+    A = Anim("L Floor")  # sat down hard on the ground: hips low, legs straight out in front, toes up
+    A.key("Body", "y", -FLOOR_H).key("Toon", "y", 985.0)
+    for nm in ("Fwd Swing", "FA Swing", "Back Swing"):
+        A.key(nm, "rotation", 0.0)
+    for chain, th, toe in (("FwdL", 0.13, 0.4), ("BackL", 0.09, 0.15)):
+        A.key(f"{chain} Thigh", "rotation", th).key(f"{chain} Shin", "rotation", 0.03)
+        A.key(f"{chain} Foot", "rotation", -PI / 2 + toe - th - 0.03)
+    anims.append(A)
+
     A = Anim("L Air")  # tucked legs in the air
     A.key("Body", "y", -leg).key("Toon", "y", 985.0)
     for nm in ("Fwd Swing", "FA Swing", "Back Swing"):
@@ -1029,6 +1079,7 @@ def _animations(S):
         _gesture(S, "Run Arms", lambda s: (60 + math.sin(s * 15) * 75, -100),
                  lambda s: (-60 - math.sin(s * 15) * 75, -100), "Fist", "Fist", frames=25, loop=True),
         _gesture(S, "Sprawl", (140, -200), (-140, -220), "Open", "Open"),
+        _gesture(S, "Floor Arms", (118, 20), (-128, 20), "Open", "Open"),  # propped on both hands on the ground
     ]
 
     # ---- faces (the classic Toon Twist faces, as poses the state machine can blend between)
@@ -1130,7 +1181,7 @@ def _state_machine():
               '<StateMachineNumber name="gesture" id="t:in_gesture"/>'
               '<StateMachineNumber name="loco" id="t:in_loco"/>')
     g_durs = {"G Celebrate": 150, "G Point": 160, "G Jump Arms": 110, "G Flail": 90, "G Run Arms": 90,
-              "G Facepalm": 220, "G Sprawl": 250, "G Rest Seated": 300}
+              "G Facepalm": 220, "G Sprawl": 250, "G Rest Seated": 300, "G Floor Arms": 140}
     viseme_layer = ('<StateMachineLayer name="Viseme" id="t:ly_viseme"><AnyState>'
                     '<StateTransition stateToId="t:st_vis_none" duration="0">'
                     '<TransitionBoolCondition inputId="t:in_talking" opValue="notEqual"/></StateTransition>'
@@ -1145,7 +1196,7 @@ def _state_machine():
                     + '</StateMachineLayer>')
     return ('<StateMachine name="Toon" id="t:sm">' + inputs
             + layer("Breathing", ["Breathing"])
-            + layer("Locomotion", ["L " + n for n in LOCO], "loco", {"L Sit": 300, "L Air": 120, "L Run": 120})
+            + layer("Locomotion", ["L " + n for n in LOCO], "loco", {"L Sit": 300, "L Air": 120, "L Run": 120, "L Floor": 150})
             + layer("Gesture", ["G " + n for n in GESTURES], "gesture", g_durs)
             + layer("Emotion", ["E " + e for e in EMOTIONS], "emotion", {"E " + e: 180 for e in EMOTIONS})
             + layer("Talk", ["Talk Rest", "Talk Bob"], "talking", {"Talk Rest": 150, "Talk Bob": 150}, kind="bool")
@@ -1190,6 +1241,8 @@ def viseme_for(mouth, t):
 
 def choose(look, action, at, t, talking):
     """(locomotion, gesture) for this moment."""
+    if action == "fall" and look.get("beauty"):  # Sinhala page: sits down hard instead of lying like a plank
+        return (5 if at > 0.2 else 0), (G["Flail"] if at < 0.34 else G["Floor Arms"])
     seated = action in ("sit", "sit_desk")
     if seated:
         loco = 3
@@ -1250,9 +1303,18 @@ def _draw(ctx, look, x, feet, s, face, emo, mouth, talking, blink, t, hop, actio
         for p in ("L", "R"):
             ov[(I(f"{p} Eye Shapes"), "activeComponentId")] = I(f"{p} Closed")
             ov[(I(f"{p} Lid"), "opacity")] = 0.0
+    floor = loco == 5
     if look.get("role") in SKIRT_ROLES:  # sarong / saree: hanging straight, or over the lap when seated
-        ov[(I("Skirt"), "opacity")] = 0.0 if seated else 1.0
+        folded = loco == 2 and I("Skirt Run") in ch.objs  # running: the sarong folded up above the knees
+        on_floor = floor and I("Skirt Floor") in ch.objs
+        ov[(I("Skirt"), "opacity")] = 0.0 if (seated or folded or on_floor) else 1.0
         ov[(I("Skirt Sit"), "opacity")] = 1.0 if seated else 0.0
+        if I("Skirt Run") in ch.objs:
+            ov[(I("Skirt Run"), "opacity")] = 1.0 if folded else 0.0
+        if I("Skirt Floor") in ch.objs:
+            ov[(I("Skirt Floor"), "opacity")] = 1.0 if on_floor else 0.0
+    if floor:  # sitting on the ground: the body leans back on the hands, the legs stay flat
+        ov[(I("Upper"), "rotation")] = -0.16
     if holding:
         for chain in ("Fwd", "FA"):
             ov[(I(f"{chain} Hand Shapes"), "activeComponentId")] = I(f"{chain} Fist")
@@ -1266,20 +1328,28 @@ def _draw(ctx, look, x, feet, s, face, emo, mouth, talking, blink, t, hop, actio
 
     p = cb.pose(action, at, t, talking, face, 0.0)
     lift = hop + (0.0 if action in ("fall", "walk", "run", "arrive") else p["dy"])
+    sat = action == "fall" and bool(look.get("beauty"))  # Sinhala page: a hop of surprise, then down on the bottom
+    if sat:
+        land = max(0.0, at - 0.3)
+        p = dict(p, extras=[], dx=0.0,
+                 rot=-f * (0.5 * math.sin(min(1.0, at / 0.3) * PI / 2) if at < 0.3
+                           else 0.5 * math.exp(-land * 7) * math.cos(land * 13)))  # rocks back, then legs lie flat
+        lift = (55 * math.sin(PI * min(1.0, at / 0.24)) if at < 0.24
+                else 16 * abs(math.sin(land * 11)) * math.exp(-land * 5))
     ctx.translate(x, feet)
     ctx.scale(s, s * loom)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
 
     # ground shadow (shrinks in the air, stretches when lying down), dust after a fall
-    lying = action == "fall" and at > 0.3
-    sw = 120 * max(0.45, 1 - lift / 300) * (2.6 if lying else 1)
+    lying = action == "fall" and at > 0.3 and not sat
+    sw = 120 * max(0.45, 1 - lift / 300) * (2.6 if lying else 1.7 if sat and at > 0.25 else 1)
     g = cairo.RadialGradient(0, 0, 5, 0, 0, sw)
     sh = cb._LIGHT.get("shadow", (0.1, 0.1, 0.25))
     g.add_color_stop_rgba(0, *sh, 0.5)
     g.add_color_stop_rgba(1, *sh, 0)
     ctx.save()
-    ctx.translate((f * 300 if lying else 0) - L * 40, 0)
+    ctx.translate((f * 300 if lying else f * 70 if sat and at > 0.25 else 0) - L * 40, 0)
     ctx.scale(1, 0.28)
     ctx.arc(0, 0, sw, 0, 2 * PI)
     ctx.set_source(g)
@@ -1292,13 +1362,28 @@ def _draw(ctx, look, x, feet, s, face, emo, mouth, talking, blink, t, hop, actio
             ctx.set_source_rgba(0.85, 0.78, 0.65, 0.7 * (1 - k))
             ctx.fill()
 
+    if sat and 0.28 < at < 1.1:  # a puff of dust on both sides where the bottom lands
+        k = (at - 0.28) / 0.82
+        for j in range(6):
+            sd = -1 if j % 2 else 1
+            ctx.arc(sd * (70 + j * 22 + k * 110), -12 - (j % 3) * 14 - k * 34, 16 + k * 44 + j * 4, 0, 2 * PI)
+            ctx.set_source_rgba(0.87, 0.8, 0.68, 0.75 * (1 - k))
+            ctx.fill()
+    if action == "run" and look.get("beauty"):  # little clouds of dust kicked up behind the feet
+        for j in range(4):
+            age = (at * 3.2 + j / 4) % 1
+            ctx.arc(-f * (70 + age * 190), -10 - age * 34, 13 + age * 36, 0, 2 * PI)
+            ctx.set_source_rgba(0.87, 0.8, 0.68, 0.6 * (1 - age))
+            ctx.fill()
     ctx.translate(p["dx"], -lift)
     sq = 1.0  # squash & stretch: stretch while flying, squash on landing
+    if sat:  # a soft squash as the bottom hits the ground
+        sq = 1 - 0.13 * math.exp(-((at - 0.33) / 0.07) ** 2)
     if action in ("jump", "celebrate"):
         speed = 4.5 if action == "jump" else 6
         h = abs(math.sin(at * speed))
         sq = 1 - 0.14 * (1 - h / 0.15) if h < 0.15 else 1 + 0.09 * abs(math.cos(at * speed))
-    elif hop > 0:
+    elif hop > 0 and not sat:
         sq = 1 + min(0.12, hop / 400)
     ctx.scale(1 / math.sqrt(sq), sq)
     if "speed" in p["extras"]:
@@ -1355,6 +1440,11 @@ def _draw(ctx, look, x, feet, s, face, emo, mouth, talking, blink, t, hop, actio
     if look.get("hat", "none") != "none":
         cb.draw_hat(ctx, look, 0.0, R, face)
     ctx.restore()
+    if sat and at > 0.42:  # seeing stars: three of them circle over the head
+        k = min(1.0, (at - 0.42) / 0.25)
+        for j in range(3):
+            a_ = at * 4.2 + j * 2 * PI / 3
+            cb.star(ctx, hx + math.cos(a_) * 96, hy - R - 34 + math.sin(a_) * 20, (15 + 5 * math.sin(a_)) * k)
     if ch.objs[I("Front Arm")].opacity > 0.01:  # a hand on the face goes over the hat brim too
         front = inst.get("front_shapes")
         if front is None:
