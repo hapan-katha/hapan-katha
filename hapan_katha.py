@@ -2093,6 +2093,43 @@ def stage_shot(beat, xs, feet, s, fall=0.0, ext=0.0):
     return z, cx, cy, rot, bg_dy - 0.07 * cb.H
 
 
+FAL_INSERT = "fal-ai/flux/schnell"  # about $0.003 a picture (0.98 megapixel), only when Cloudflare's free quota is out
+
+
+def _fal_picture(desc, key):
+    from io import BytesIO
+    try:
+        r = requests.post(f"https://fal.run/{FAL_INSERT}", headers={"Authorization": f"Key {key}"},
+                          json={"prompt": cb.insert_prompt(desc), "image_size": {"width": 768, "height": 1280},
+                                "num_inference_steps": 4, "num_images": 1, "enable_safety_checker": True},
+                          timeout=120)
+        r.raise_for_status()
+        img = Image.open(BytesIO(requests.get(r.json()["images"][0]["url"], timeout=60).content)).convert("RGB")
+        cb.log(f"Painted cutaway with fal FLUX schnell (~$0.003): {desc}")
+        return img
+    except Exception as e:
+        cb.log(f"fal picture failed ({e})")
+        return None
+
+
+def insert_image(desc):
+    """The big moments as pictures. fal FLUX schnell first (about $0.003 each, ~1 US cent a video), so this page
+    does not use up the Cloudflare free daily allowance that the other pages need for their backgrounds;
+    Cloudflare (free) is the backup. Variable INSERT_PAINTER = cloudflare puts Cloudflare first."""
+    if cb.OFFLINE:
+        return None
+    key = os.getenv("FAL_KEY", "").strip()
+    fal_first = key and (os.getenv("INSERT_PAINTER") or "fal").lower() != "cloudflare"
+    img = _fal_picture(desc, key) if fal_first else None
+    if img is None:
+        img = _engine["insert_image"](desc)
+    if img is None and key and not fal_first:
+        img = _fal_picture(desc, key)
+    if img is None:
+        cb.log("No picture for this moment: it stays on the stage")
+    return img
+
+
 def get_good_story():
     """The engine's loop, but one idea is polished at most twice: if it is still not funny, a fresh story is
     written (the log showed one weak idea polished 5 times with the viewer stuck at laugh 6)."""
@@ -2367,7 +2404,7 @@ def install(module):
     if cb.LANGUAGE != "sinhala":
         raise RuntimeError("LANGUAGE must be sinhala before cartoon_bot is imported")
     for name in ("validate", "revise_story", "ensure_fonts", "load_background", "ai_background", "draw_prop",
-                 "draw_hat", "synth_story", "stage_shot"):
+                 "draw_hat", "synth_story", "stage_shot", "insert_image"):
         _engine.setdefault(name, getattr(cb, name))
     cb.load_background = load_background
     _engine.setdefault("save_history", cb.save_history)
@@ -2380,6 +2417,7 @@ def install(module):
     cb.get_good_story = get_good_story
     cb.insert_prompt = insert_prompt
     cb.stage_shot = stage_shot
+    cb.insert_image = insert_image
     if (os.getenv("HAPAN_MUSIC") or "village").lower() != "engine":
         cb.make_music = make_music
     cb.ai_background = ai_background
