@@ -637,8 +637,9 @@ CLASSIC_TALES = [
     "door'. The disciple wants to see the fair too, so he takes the door off its hinges and carries it there on "
     "his back, proud that he never took his eyes off it. Meanwhile the open house stands empty for anyone. "
     "SHOW IT WITH: the disciple walks in holding the whole door (prop 'door') on the carrying line and keeps it "
-    "at the market; Mahadenamutta jumps in shock; picture card: the empty hut with no door, its pots and chest "
-    "gone and muddy footprints going in (thieves were there).",
+    "at the market; Mahadenamutta jumps in shock; picture cards: '@Golaya: walking along a village road carrying "
+    "a whole wooden house door on his shoulder, proud' (on the carrying line), and the empty hut with no door, its "
+    "pots and chest gone and muddy footprints going in (thieves were there).",
     "Whatever falls from the cart: Mahadenamutta tells the disciples walking behind the bullock cart to pick up "
     "anything that falls off it. When the bull drops dung on the road, they proudly pick it up and put it in the "
     "cart next to Mahadenamutta's lunch. "
@@ -2396,9 +2397,21 @@ NO_PEOPLE = re.compile(r",?\s*\b(?:and\s+|with\s+)?(?:no|without|not any)\s+(?:p
                        r"figures?|hands?|characters?)\b(?:\s+(?:in it|in the picture|visible|at all|anywhere))?", re.I)
 
 
+CARD_WHO = re.compile(r"^@(Golaya2|Golaya|Mahadenamutta)\s*:\s*(.+)$", re.S)
+
+
+def character_cards():
+    return (os.getenv("CHARACTER_CARDS") or "yes").lower() not in ("no", "off", "false", "0")
+
+
 def thing_only(desc):
     """The picture text if it shows only things ("the king's gold box" is fine, "the king runs" is not; the words
-    "no people" are taken out first: the painter is told that anyway)."""
+    "no people" are taken out first: the painter is told that anyway). A text "@Golaya: carrying a door ..." is a
+    CHARACTER CARD (one of our own characters, painted from his own picture): kept when the rest names nobody else."""
+    m = CARD_WHO.match(str(desc or "").strip())
+    if m:
+        rest = thing_only(m.group(2))
+        return f"@{m.group(1)}: {rest}" if rest and character_cards() else None
     d = re.sub(r"\s+", " ", NO_PEOPLE.sub("", str(desc or ""))).strip(" ,;")
     if len(d.split()) < 4:  # "gold_box": a key, not a picture (the painter drew a box still standing there)
         return None
@@ -2481,6 +2494,10 @@ def add_inserts(story):
     f"Good: 'looking straight down into a round stone well: dark water fills the middle of the picture and one "
     f"bright full moon is reflected in that water, at night'. "
     f"Good: 'a white goat standing in a yard with its whole head stuck inside a round brown clay pot'. "
+    f"ONE card (at most) may show ONE of our own characters doing what the stage cannot show (carrying a "
+    f"whole door on his shoulder, climbing, digging): start the text with @ and his key, e.g. '@Golaya: "
+    f"walking along a dusty village road carrying a whole wooden house door on his shoulder, proud'. Only "
+    f"Golaya, Golaya2 or Mahadenamutta, alone, nobody else in it. "
     f"When the line is about people doing something off screen (thieves came, the house was robbed), show the "
     f"TRACES, never the people: 'an empty mud hut with no door, its clay pots knocked over, the wooden chest "
     f"open and empty, muddy footprints going in through the doorway'. "
@@ -2797,6 +2814,104 @@ Return ONLY JSON: {{"shows": true, "people": false, "text": false, "religious": 
     return r if isinstance(r, dict) else None
 
 
+def _ref_png(name):
+    """Our own character, drawn by the rig on a plain light background: the painter's reference picture."""
+    from io import BytesIO
+    look = dict(FOLK_CAST[name])
+    cb.apply_role(look)
+    beautify(name, look)
+    look["prop"] = "walking_stick" if name == "Mahadenamutta" else "none"
+    W_, H_ = 640, 900
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W_, H_)
+    ctx = cairo.Context(surf)
+    ctx.set_source_rgb(0.96, 0.94, 0.9)
+    ctx.paint()
+    cb.draw_character(ctx, look, W_ / 2, H_ - 60, 1.15, 1, "happy", 0.0, False, False, 2.0,
+                      prop=look["prop"] if look["prop"] != "none" else None)
+    img = Image.frombuffer("RGBA", (W_, H_), bytes(surf.get_data()), "raw", "BGRA", 0, 1).convert("RGB")
+    buf = BytesIO()
+    img.save(buf, "PNG")
+    return buf.getvalue(), img
+
+
+CARD_MODEL = "@cf/black-forest-labs/flux-2-klein-4b"  # takes reference pictures (input_image_0)
+
+
+def _cf_character_picture(name, action):
+    """A card of one of OUR characters: FLUX.2 klein gets his own picture as a reference, so the card shows the same
+    round head, face and clothes (owner: "put a picture of him carrying the door on the card")."""
+    import base64
+    from io import BytesIO
+    if not (cb.CF_ACCOUNT_ID and cb.CF_API_TOKEN):
+        return None, None
+    ref, ref_img = _ref_png(name)
+    prompt = (f"Flat 2D cartoon illustration from a children's TV cartoon. The main character is EXACTLY the cartoon "
+              f"person in the reference image: the same round bald head, the same simple face, the same clothes "
+              f"and colours, the same thick dark outlines and flat colours, the same proportions (big round head, "
+              f"thin stick arms and legs). Show him: {action}. He is the only person in the picture, seen whole "
+              f"from head to feet, in the middle. Simple old Sri Lankan village background in the same flat style"
+              f"{', at night: dark blue sky, soft moonlight' if re.search(r'night|moon', action, re.I) else ''}. "
+              f"Landscape picture. No other people, no text, no letters, no temples or religious things.")
+    try:
+        r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{cb.CF_ACCOUNT_ID}/ai/run/{CARD_MODEL}",
+                          headers={"Authorization": f"Bearer {cb.CF_API_TOKEN}"}, timeout=180,
+                          files={"prompt": (None, prompt), "width": (None, str(PICTURE_SIZE[0])),
+                                 "height": (None, str(PICTURE_SIZE[1])),
+                                 "input_image_0": ("reference.png", ref, "image/png")})
+        if not r.ok:
+            cb.log(f"Character card: Cloudflare HTTP {r.status_code} {r.text[:160]}")
+            return None, ref_img
+        if r.headers.get("content-type", "").startswith("image"):
+            raw = r.content
+        else:
+            data = (r.json().get("result") or {}).get("image")
+            raw = requests.get(data, timeout=120).content if str(data).startswith("http") else base64.b64decode(data)
+        img = Image.open(BytesIO(raw)).convert("RGB")
+        cb.log(f"Painted character card of {name} with Cloudflare flux-2-klein-4b: {action}")
+        return img, ref_img
+    except Exception as e:
+        cb.log(f"Character card failed ({e})")
+        return None, ref_img
+
+
+def character_check(img, ref_img, name, action):
+    """Is the painted person really OUR character (picture 1 = our character, picture 2 = the card)?"""
+    from io import BytesIO
+    jpgs = []
+    for im in (ref_img, img):
+        buf = BytesIO()
+        im.convert("RGB").resize((480, 640) if im is ref_img else (640, 480)).save(buf, "JPEG", quality=82)
+        jpgs.append(buf.getvalue())
+    r = cb.gemini_vision(f"""Picture 1 is our cartoon character {name}. Picture 2 was painted for a cartoon story and has
+to show HIM: "{action}".
+"same": true only if the person in picture 2 clearly looks like the SAME cartoon character as picture 1 (same head
+shape, face style, hair or no hair, clothes and colours, same flat cartoon style); false if he looks like a
+different person or a different art style. "shows": true if he is doing what the text says.
+"others": true if any OTHER person is in picture 2. "text": letters or words. "religious": any temple, stupa,
+statue or religious symbol.
+Return ONLY JSON: {{"same": true, "shows": true, "others": false, "text": false, "religious": false, "sees": ""}}""", jpgs)
+    return r if isinstance(r, dict) else None
+
+
+def character_card(name, action):
+    """Two tries; a card that does not look like our character is never used (strangers confuse the viewer)."""
+    for attempt in (1, 2):
+        img, ref_img = _cf_character_picture(name, action)
+        if img is None:
+            return None
+        r = character_check(img, ref_img, name, action)
+        if r is None:
+            cb.log("Character card check could not run: card left out (it must look like our character)")
+            return None
+        if r.get("same") and r.get("shows") and not r.get("others") and not r.get("text") and not r.get("religious"):
+            cb.log(f"Character card OK (try {attempt}): {r.get('sees', '')}")
+            return img
+        cb.log(f"Character card FAILED (try {attempt}: same={r.get('same')} shows={r.get('shows')} "
+               f"others={r.get('others')} religious={r.get('religious')}): {r.get('sees', '')}")
+    cb.log("No character card for this moment: it stays on the stage")
+    return None
+
+
 def insert_image(desc):
     """A picture of a THING for the card above the characters, painted with Cloudflare Workers AI (free daily
     allowance; this page has its own Cloudflare account in its secrets). A viewer AI checks every picture; a
@@ -2808,6 +2923,13 @@ def insert_image(desc):
     if not thing_only(desc):
         cb.log(f"Picture skipped (it has people in it, our characters act that on stage): {desc}")
         return None
+    m = CARD_WHO.match(thing_only(desc))
+    if m:
+        try:
+            return character_card(m.group(1), m.group(2))
+        except Exception as e:  # never lose a video over a card
+            cb.log(f"Character card skipped ({type(e).__name__}: {e})")
+            return None
     key = os.getenv("FAL_KEY", "").strip()
     use_fal = bool(key) and (os.getenv("INSERT_PAINTER") or "cloudflare").lower() == "fal"
     paint = lambda d: (_fal_picture(d, key) if use_fal else None) or _cf_picture(d)
