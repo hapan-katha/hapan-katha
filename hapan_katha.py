@@ -505,6 +505,12 @@ The audience: Sinhala-speaking viewers in Sri Lanka and Sri Lankans abroad.
 {SAFETY}
 
 SHOW, DON'T TELL: every beat must SHOW what the line says, with an action, a prop or a visual "event".
+THE FUNNY OBJECT MUST BE SEEN: the characters cannot hold big or unusual things (a saw, a cake, a pot, a
+buffalo...), so show them with "insert" (a full-screen cartoon picture). Use 2 or 3 inserts in every video:
+when the funny object first appears, and THE FUNNY MOMENT ITSELF (e.g. "a huge carpenter's saw cutting a
+tall kiribath, white rice flying everywhere, two silly disciples watching proudly"). An insert describes the
+whole funny picture, in the old Sri Lankan village or palace world.
+WHO SPEAKS IS ON SCREEN: every character who speaks in a scene is in that scene's "characters" (max 3).
 WHAT THE ANIMATION CAN SHOW: characters standing, walking, running, jumping, falling, pointing, shrugging,
 facepalming, trembling, dizzy, celebrating, hugging, sitting on a chair or at a desk; the props listed below;
 the visual gags ("event"); and full-screen cutaway pictures ("insert") of any object, place, animal or crowd.
@@ -683,11 +689,15 @@ STORYBOARD (exactly what the viewer will see and hear, beat by beat):
 1. funny_score 1-10: how funny, surprising and satisfying it is for Sri Lankan viewers, and whether the first
    line would stop someone scrolling (7 = genuinely good; most drafts are 4-6).
 2. clarity 1-10: watching ONLY the storyboard, would a viewer follow every beat? Name each problem and its fix.
+   If the main funny object or the funny moment is only TALKED about and never seen (no insert, prop or
+   event shows it), clarity is at most 5: name the insert to add.
 3. sinhala 1-10: does every line sound like natural SPOKEN Sinhala from a Sri Lankan storyteller (10), or like
    literary Sinhala or a translation from English (below 6)? Latin letters in spoken text are a problem.
 4. best_hook: which of these cover hooks would make the most Sri Lankans stop scrolling? {json.dumps(hooks, ensure_ascii=False)}
 Set safe=false if anything touches religion, monks, politics, ethnic or caste jokes, mocks any community or
 region, names or shows real people or brands, or is offensive or sexual.
+For folk tales: set facts_ok=false if anything modern appears (cake, phones, vehicles, tea, money notes,
+schools, electricity, plastic): folk tales live in the old kings' time.
 For history videos also check, and set facts_ok=false if any fails:
  a) TIMELINE: every year, plant, crop, tool, building, piece of clothing and place fits that exact time.
  b) CHARACTER-ERA: every character belongs to that time (Mahadenamutta, Golaya, Golaya2 and Andare are folk-tale
@@ -761,6 +771,15 @@ FOLK_ONLY = {"Mahadenamutta", "Golaya", "Golaya2", "Andare"}  # legends: never i
 
 def validate(story):
     cast = story.get("cast") or {}
+    for sc in story.get("scenes") or []:  # whoever speaks must be on screen (the engine keeps only 3)
+        talk = []
+        for b in sc.get("beats") or []:
+            if b.get("speaker") in cast and b["speaker"] not in talk:
+                talk.append(b["speaker"])
+        if len(talk) > 3:
+            raise ValueError(f"{len(talk)} characters speak in one scene (max 3): writing again")
+        listed = [c for c in sc.get("characters") or [] if c in cast]
+        sc["characters"] = (talk + [c for c in listed if c not in talk])[:3]
     if story.get("format") == "history" and FOLK_ONLY & set(cast):
         raise ValueError("folk-tale characters (" + ", ".join(sorted(FOLK_ONLY & set(cast)))
                          + ") in a history story: rejected, writing again")
@@ -1718,6 +1737,55 @@ def _writing(fn):
     return run
 
 
+def get_good_story():
+    """The engine's loop, but one idea is polished at most twice: if it is still not funny, a fresh story is
+    written (the log showed one weak idea polished 5 times with the viewer stuck at laugh 6)."""
+    if cb.OFFLINE:
+        return validate(json.loads(json.dumps(SAMPLE_STORY)))
+    if not cb.GEMINI_KEY:
+        raise RuntimeError("GEMINI_API_KEY is missing")
+    best, best_score, note, polished, overall, overall_score = None, -1, "", 0, None, -1
+    for attempt in range(1, 7):
+        try:
+            if best is not None and best_score >= 5 and note and polished < 2:
+                polished += 1
+                cb.log(f"Draft {attempt}: polishing '{best['title']}' with the editor's note")
+                story = cb.validate(cb.revise_story(best, note))
+            else:
+                if polished >= 2:
+                    cb.log(f"Draft {attempt}: still not funny enough after 2 polishes, writing a fresh story")
+                best, best_score, note, polished = None, -1, "", 0
+                story = cb.validate(cb.write_story())
+            dup = cb.too_similar(story, cb.load_history())
+            if dup:
+                cb.log(f"Draft {attempt}: '{story['title']}' rejected, {dup}")
+                best, best_score, note = None, -1, ""
+                continue
+            review = cb.review_story(story)
+            score = int(review.get("funny_score", 0) or 0)
+            cb.log(f"Draft {attempt}: '{story['title']}' score={score} "
+                   f"safe={review.get('safe')} facts_ok={review.get('facts_ok')} ({review.get('reason')})")
+            if review.get("facts_ok") is False or review.get("safe") is not True:
+                cb.log(f"Draft {attempt} rejected: unsafe or a fact looks wrong")
+                if best is story:
+                    best, best_score = None, -1
+                continue
+            if score >= cb.MIN_SCORE:
+                return story
+            if score > best_score:
+                best, best_score = story, score
+            if score > overall_score:
+                overall, overall_score = story, score
+            note = review.get("reason", "")
+        except Exception as e:
+            cb.log(f"Draft {attempt} failed: {e}")
+        time.sleep(15)
+    if overall is not None and overall_score >= cb.MIN_SCORE - 1:
+        cb.log(f"Using the best draft '{overall['title']}' (score {overall_score}) so today's slot is not missed")
+        return overall
+    raise RuntimeError("Could not get a good enough story after 6 tries")
+
+
 # ----------------------------------------------------------------- Gemini voices (expressive acting)
 # The owner: the Microsoft voices read like the news, with no feeling. Gemini TTS can act each line ("pompous",
 # "proud of his mistake"...). Turned on by the GitHub variable VOICE_ENGINE = gemini (after the owner's test);
@@ -1739,6 +1807,12 @@ EMOTION_STYLE = {"angry": "angry", "shocked": "shocked", "happy": "happy", "smug
                  "nervous": "nervous", "sad": "sad", "crying": "crying", "neutral": ""}
 
 
+# Free Gemini keys allow only ~10 voice requests a day per model (one video = 8-12 lines). The secret
+# GEMINI_TTS_KEY can hold a key from a separate Google project with billing on: then only the voices are paid
+# (about 1-2 US cents a video) and the story writing stays on the free key.
+TTS_KEY = os.getenv("GEMINI_TTS_KEY", "").strip()
+
+
 def voice_engine():
     return (os.getenv("VOICE_ENGINE") or "edge").strip().lower()
 
@@ -1756,8 +1830,11 @@ def gemini_tts(text, voice, style, path):
                     "response_format": {"type": "audio"},
                     "generation_config": {"speech_config": [{"voice": voice}]}}
             r = requests.post("https://generativelanguage.googleapis.com/v1beta/interactions",
-                              headers={"x-goog-api-key": cb.GEMINI_KEY, "Content-Type": "application/json"},
+                              headers={"x-goog-api-key": TTS_KEY or cb.GEMINI_KEY, "Content-Type": "application/json"},
                               json=body, timeout=120)
+            if r.status_code == 429 and "per day" in r.text:  # today's free voices are used up: next model
+                last = f"{model}: daily limit reached (free tier)"
+                break
             if r.status_code == 429 and attempt == 1:
                 time.sleep(25)
                 continue
@@ -1858,6 +1935,7 @@ def install(module):
     cb.draw_prop = draw_prop
     cb.draw_hat = draw_hat
     cb.synth_story = synth_story
+    cb.get_good_story = get_good_story
     cb.ai_background = ai_background
     cb.procedural_background = procedural_background
     cb.FAMILY = {**cb.FAMILY, **FOLK_CAST}
