@@ -82,9 +82,9 @@ FOLK_SI = [
     "Andare tricks the king", "Andare and a feast", "Andare and the royal treasury",
     "Mahadenamutta solves a simple problem in the most complicated way",
     "Mahadenamutta and his disciples go on a journey", "Mahadenamutta gives expert advice",
-    "Andare in a modern office", "Mahadenamutta fixes Colombo traffic", "Mahadenamutta and a smartphone",
-    "Andare and a three-wheeler driver", "Mahadenamutta runs a tuition class", "Andare at a wedding",
-    "Mahadenamutta becomes a weather forecaster", "Andare sells something useless to the king",
+    "Andare and the king's new elephant", "Mahadenamutta catches a thief", "Mahadenamutta and the village well",
+    "Andare and the greedy rich man", "Mahadenamutta teaches his disciples to count", "Andare at a wedding",
+    "Mahadenamutta predicts the rain", "Andare sells something useless to the king",
     "Mahadenamutta builds a bridge", "Andare's clever excuse for being late"]
 TOPICS = {"relatable": RELATABLE_SI, "secret": SECRET_SI, "history": HISTORY_SI, "folk": FOLK_SI}
 
@@ -400,6 +400,8 @@ Write the ideas in English (a Sinhala writer will turn the chosen one into the s
 {"Ideas must NOT use the folk-tale characters (Mahadenamutta, Golaya, Andare): they are legends. Use only "
  "people who fit that exact time (invented ordinary people, or Kamala Miss telling it to Sunil today)."
  if fmt == "history" else "Ideas should star our recurring characters:" + chr(10) + CAST}
+{f"THE TOPIC NAMES {star_of(theme)}: every idea must have {star_of(theme)} as the MAIN character. "
+ f"Do not swap in another lead." if star_of(theme) and fmt != "history" else ""}
 The best ideas make a Sri Lankan laugh out loud and want to watch the next one: a strong character clash,
 a picture that is funny on its own, and an ending nobody sees coming.
 {SAFETY}
@@ -452,6 +454,14 @@ def owner_idea(hist):
     return None
 
 
+def star_of(theme):
+    """The fixed character a topic names ("Andare at a wedding" -> Andare): he must lead that story."""
+    for name in ("Mahadenamutta", "Andare", "Kamala", "Sunil", "Raja"):
+        if name.lower() in (theme or "").lower():
+            return name
+    return None
+
+
 def write_story():
     hist = cb.load_history()
     recent = {h.get("theme") for h in hist[-30:]}
@@ -490,6 +500,9 @@ BUILD THE VIDEO AROUND THIS IDEA:
 - Funny visual: {idea.get('visual')}
 {f"- Everyday analogy: {idea.get('analogy')}" if idea.get('analogy') else ""}
 """ if idea else "")
+    lead = star_of(theme) if fmt != "history" and not mine else None
+    if lead:
+        idea_text += f"\nTHE LEAD: the topic names {lead}, so {lead} is the MAIN character (most lines, the big moment).\n"
     E = cb  # engine lists (actions, events, props...) stay in sync with cartoon_bot.py
     prompt = f"""{format_brief(fmt, theme)}
 The audience: Sinhala-speaking viewers in Sri Lanka and Sri Lankans abroad.
@@ -780,6 +793,9 @@ def validate(story):
             raise ValueError(f"{len(talk)} characters speak in one scene (max 3): writing again")
         listed = [c for c in sc.get("characters") or [] if c in cast]
         sc["characters"] = (talk + [c for c in listed if c not in talk])[:3]
+    lead = star_of(story.get("theme")) if story.get("format") != "history" else None
+    if lead and lead not in cast:
+        raise ValueError(f"the topic '{story.get('theme')}' needs {lead} as the lead, but he/she is not in it: writing again")
     if story.get("format") == "history" and FOLK_ONLY & set(cast):
         raise ValueError("folk-tale characters (" + ", ".join(sorted(FOLK_ONLY & set(cast)))
                          + ") in a history story: rejected, writing again")
