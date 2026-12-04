@@ -397,6 +397,8 @@ Never change the order's words between beat 1 and the proud answer: the joke IS 
 WHAT THEY DID must be SEEN, not only told: the disciples on screen doing it (e.g. both standing with eyes wide
 open, proud, while the narrator says the thief walks off with the box) plus a picture card of the result.
 When time passes ("that night", "next morning") start a NEW scene with its own "light" (night = "night").
+Every line says EXACTLY what happened. Never a line that suggests something that did not happen (he opened the
+wrong parcel = "this is not my lunch parcel!", NOT "who put dung in my rice?": that says the rice was spoiled).
 In a classic tale keep its real ending (the empty house, the moon in the sky): show it with a picture card."""
 
 
@@ -641,10 +643,14 @@ CLASSIC_TALES = [
     "a whole wooden house door on his shoulder, proud' (on the carrying line), and the empty hut with no door, its "
     "pots and chest gone and muddy footprints going in (thieves were there).",
     "Whatever falls from the cart: Mahadenamutta tells the disciples walking behind the bullock cart to pick up "
-    "anything that falls off it. When the bull drops dung on the road, they proudly pick it up and put it in the "
-    "cart next to Mahadenamutta's lunch. "
+    "anything that falls off it. When the bull drops dung on the road, they proudly wrap it in a banana leaf and "
+    "put it in the cart right next to Mahadenamutta's lunch, also wrapped in a banana leaf: the two parcels look "
+    "EXACTLY the same. In the evening, hungry, he opens the WRONG parcel. His line must say exactly that, e.g. "
+    "'අපොයි! මේ මගේ බත් මුල නෙවෙයිනේ! මේ ගොම!' (never 'who put dung IN my rice': nobody did). The disciple, proud, "
+    "quotes the order with the same words. "
     "SHOW IT WITH: walk, point, celebrate (proud disciples), Mahadenamutta jumps in shock; picture cards: a "
-    "bullock cart on a village road, a lunch parcel in the cart with cow dung beside it.",
+    "bullock cart on a village road with fresh dung on the road behind it, two identical banana-leaf parcels side "
+    "by side in the cart, the opened parcel with dung inside.",
     "Andare and the two 'deaf' people: Andare's wife wants to meet the king. Andare tells the king, kindly, "
     "that his wife is hard of hearing, and tells his wife that the king is hard of hearing. When they meet, both "
     "shout every word as loud as they can, each wondering why the other shouts, while Andare stands between "
