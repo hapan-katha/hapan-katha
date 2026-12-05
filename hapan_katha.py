@@ -2466,6 +2466,8 @@ def add_inserts(story):
 1) ACTING for every beat, like a lively cartoon (big, clear, funny; never flat):
    "emotion" of the speaker (or of the person the narrator talks about): one of {cb.EMOTIONS},
    "action" of that person: one of {ACT_OK},
+   The BODY must say the same as the FACE: jump and celebrate are ONLY for joy (a happy "yes master!", a
+   proud victory); shock, disgust or fear = tremble; anger = point; sadness = idle. Never jump in shock.
    "together": the OTHER characters on screen who do that SAME action at the same moment, e.g. both disciples
    run off together, all three pull the rope together, all three fall down together, everyone celebrates:
    ["Golaya2"] (else leave it out). "pull" = heaving on a rope: use it on the line where they pull.
@@ -2595,6 +2597,27 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
 HEAD_ICONS = {"question_marks", "lightbulb", "zzz", "sparkles"}  # drawn above a head: the picture card would hide them
 
 
+JOY = ("happy", "smug")
+SHOCK_BODY = {"shocked": "tremble", "nervous": "tremble", "crying": "tremble", "sad": "idle", "angry": "point",
+              "neutral": "idle"}
+
+
+def body_fits_feeling(b):
+    """The body says the same as the face (owner: "why do they jump? the feeling must come through the face and
+    the body"). A jump or a celebration is only for joy: shocked, scared or crying -> trembling, angry -> pointing.
+    Others join a jump or celebration only when they are happy too (the disciples are nervous when the master is
+    shocked: they do not jump with him)."""
+    act, emo = b.get("action"), b.get("emotion") or "neutral"
+    if act in ("jump", "celebrate") and emo not in JOY:
+        b["action"] = SHOCK_BODY.get(emo, "idle")
+        b.pop("together", None)
+    elif act in ("jump", "celebrate") and b.get("together"):
+        reac = b.get("reactions") or {}
+        b["together"] = [n for n in b["together"] if reac.get(n, emo) in JOY]
+        if not b["together"]:
+            b.pop("together")
+
+
 def picture_rules(story):
     """A beat with a picture card: the characters are framed whole under the card (a name tag then sits on the
     card's bottom edge), no icon above the head; only things in it; a night scene gets a night picture; nobody
@@ -2615,6 +2638,7 @@ def picture_rules(story):
                 b.pop("prop", None)
                 if b.get("shot") in ("closeup", "over_shoulder", "low_angle"):
                     b["shot"] = "wide"  # the rope and everybody on it must be seen
+            body_fits_feeling(b)
             if b.get("action") == "run" and b.get("shot") in ("over_shoulder", "closeup", "extreme_closeup"):
                 b["shot"] = "wide"  # the runners leave the picture: an over-the-shoulder shot then showed only a
                                     # big blurred head in front of an empty road for 4 seconds
