@@ -2692,6 +2692,9 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
             b, on = beats[i], set(scene_of[i].get("characters", []))
             if it.get("emotion") in cb.EMOTIONS:
                 b["emotion"] = it["emotion"]
+            if re.search(r"කැරකෙ|කරකැවෙ|කරකවලා|ඔළුව කරක", b.get("text", "")) and it.get("action") in (
+                    "tremble", "idle", "", None, "point", "shrug"):
+                it["action"] = "dizzy"  # "my head is spinning!" was acted as trembling
             if re.search(r"ලණු|කඹ", b.get("text", "")) and re.search(r"ඇද|අදි|අදින", b.get("text", "")) \
                     and it.get("action") in ("tremble", "idle", "", None):
                 it["action"] = "pull"  # "we pull the rope hard!" acted with trembling: show the rope
@@ -2707,7 +2710,10 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
             if re.search(r"තුන්දෙනාම|තුන්දෙනා|දෙන්නාම|දෙන්නා|ඔක්කොම|සේරම|හැමෝම|එකට", b.get("text", "")):
                 crew = [n for n in on if n != b.get("focus")  # "all three pulled": then all three DO it
                         and story["cast"].get(n, {}).get("role") != "kandyan_king"]
-            if crew and b.get("action") in ("run", "fall", "celebrate", "jump", "tremble", "walk", "pull"):
+            elif re.search(r"අපිත්|අපි දෙන්න|අපි දෙන්නා", b.get("text", "")) and b.get("speaker") in on:
+                crew = [n for n in on if n not in (b.get("focus"), b.get("speaker"), "Mahadenamutta")
+                        and story["cast"].get(n, {}).get("role") != "kandyan_king"]  # "we too!": the disciples
+            if crew and b.get("action") in ("run", "fall", "celebrate", "jump", "tremble", "walk", "pull", "dizzy"):
                 b["together"] = crew
             else:
                 b.pop("together", None)
