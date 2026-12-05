@@ -394,6 +394,8 @@ SERIES_FORMULA = """THE FORMULA OF THIS SERIES (Mahadenamutta and his disciples;
    ("ඔබතුමා කිව්වේ ... කියලනේ!"). This is the punchline: the viewer hears the same words and laughs.
 6. (optional, the last beat) Mahadenamutta's short pompous reply that makes it worse.
 Never change the order's words between beat 1 and the proud answer: the joke IS that they are the same words.
+The disciples NEVER doubt, question or argue with the order before doing it ("but master, why...?" kills the
+joke): they are eager, proud and sure they understood. Only the viewer sees the misunderstanding coming.
 WHAT THEY DID must be SEEN, not only told: the disciples on screen doing it (e.g. both standing with eyes wide
 open, proud, while the narrator says the thief walks off with the box) plus a picture card of the result.
 When time passes ("that night", "next morning") start a NEW scene with its own "light" (night = "night").
@@ -740,10 +742,6 @@ SERIES_JOKES = [
     "on the very same spot, wet and sleepy. Proud answer: 'ඔබතුමා කිව්වේ ඔබතුමා එනකම් මෙතනින් යන්න එපා "
     "කියලනේ!' SHOW IT WITH: idle, rain, tremble, zzz, a new scene next morning; card: an empty village market "
     "at night in the rain.",
-    "'වැස්සත් පැළ වලට වතුර දාන්න!' (water the plants even if it rains): Mahadenamutta says water the plants "
-    "every day, even if it rains. It rains heavily; the disciples stand in the downpour pouring pots of water on "
-    "the drowning plants. Proud answer: 'ඔබතුමා කිව්වේ වැස්සත් වතුර දාන්න කියලනේ!' SHOW IT WITH: rain, prop "
-    "clay_pot, celebrate (proud); card: young plants in a garden bed completely under rain water.",
     "'පොළෙන් ලාභම අඹ ටික ගේන්න!' (bring the cheapest mangoes): they come back proudly with the cheapest "
     "mangoes in the market: rotten, black and full of flies. Proud answer: 'ඔබතුමා කිව්වේ ලාභම ඒවා ගේන්න "
     "කියලනේ!' SHOW IT WITH: celebrate (proud), tremble (Mahadenamutta), bees as the flies; cards: a heap of "
@@ -1158,10 +1156,7 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
         if isinstance(story.get(k), str):
             story[k] = FOREIGN.sub("", story[k])
     short_hook(story)
-    top = FOREIGN.sub("", str(story.get("post_title") or story.get("title") or "")).strip()
-    cap = str(story.get("caption") or "").strip()
-    if top and top not in cap:  # the post starts with a catchy line about THIS story (owner: "a title that can go viral")
-        story["caption"] = f"{top}\n\n{cap}" if cap else top
+    pass  # (the post's first line is added by post_text() in add_inserts, once the story is final)
     for sc in story.get("scenes") or []:  # whoever speaks must be on screen (the engine keeps only 3)
         talk = []
         for b in sc.get("beats") or []:
@@ -2577,10 +2572,24 @@ ICONS_OK = ["question_marks", "lightbulb", "zzz", "sparkles", "money_rain", "con
 ACT_OK = [a for a in KIT_ACTIONS if a not in ("arrive", "hug")]
 
 
+def post_text(story):
+    """The post starts with a catchy line about THIS story (owner: "a title that can go viral"). Done once, on the
+    final story; a first line the writer copied from an earlier draft (they end with "...") is dropped."""
+    top = FOREIGN.sub("", str(story.get("post_title") or story.get("title") or "")).strip()
+    lines = [ln for ln in str(story.get("caption") or "").splitlines() if ln.strip()]
+    if top and len(lines) > 1 and lines[0].strip() != top and ("..." in lines[0] or "…" in lines[0]):
+        lines = lines[1:]
+    lines = [ln for ln in lines if ln.strip() != top]
+    body = "\n".join(lines)
+    story["caption"] = (f"{top}\n\n{body}" if body else top) if top else body
+    return story
+
+
 def add_inserts(story):
     """The director's pass, one small call on the chosen story: (1) the 2 cutaway pictures when the writer forgot
     them (the funny moment was only talked about), (2) acting: a clear face and body action on every line, and
     how the LISTENERS react (before this everyone but the speaker kept a blank face)."""
+    post_text(story)
     if cb.OFFLINE:
         return story
     beats = [b for sc in story["scenes"] for b in sc["beats"]]
