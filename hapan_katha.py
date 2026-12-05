@@ -411,9 +411,29 @@ wrong parcel = "this is not my lunch parcel!", NOT "who put dung in my rice?": t
 In a classic tale keep its real ending (the empty house, the moon in the sky): show it with a picture card."""
 
 
+# Videos the page owner watched and LOVED (he laughed). The writer copies their rhythm, their spoken Sinhala and
+# their shape, never their jokes. A small step of "learning": when the owner loves a new video, add it here.
+LIKED_EXAMPLES = """THREE VIDEOS THE PAGE OWNER LOVED (copy their rhythm, short spoken lines and shape; NEVER copy their jokes):
+1. Mahadenamutta: ගෝලයෝ! කරත්තෙන් වැටෙන හැම දේම පරිස්සමට අරන් තියන්න! / Golaya: හරි ගුරුතුමනි! වැටෙන එකක්වත් අපි
+අරින්නේ නෑ! / narrator: කරත්තේ පස්සෙන් යද්දී ගොනා පාරේ ගොම දැම්මා. / Golaya2: අන්න වැටුණා! උණු උණුවෙම කෙසෙල් කොළයක
+ඔතමු! / narrator: ගෝලයෝ ඒ මුලත් බත් මුල ළඟින්ම කරත්තේ තිබ්බා. / Golaya: අපි නම් අද නියමෙටම වැඩේ කළා! / narrator: හවස
+බඩගින්නේ මහදැනමුත්තා එක මුලක් ඇරියා. / Mahadenamutta: අපොයි! මේ මගේ බත් මුල නෙවෙයිනේ! මේ ගොම! / Golaya: ඔබතුමා කිව්වේ
+වැටෙන හැම දේම අරන් තියන්න කියලනේ!
+2. Mahadenamutta: රන් පෙට්ටිය ළඟ රෑම ඇස් ඇරගෙන ඉන්න! / Golaya: හරි ගුරුතුමනි! එළිවෙනකම්ම ඇස් ඇරගෙන ඉන්නම්! / Golaya2:
+ඇහැට කූඹියෙක් ගියත් ඇස් පිල්ලමක්වත් ගහන්නේ නෑ! / narrator: ඔන්න ඔය වෙලාවෙම හොරෙක් හොරෙන්ම ඇතුළට රිංගුවා. / Golaya2:
+අර හොරා පෙට්ටිය ගන්නවා! ඇස් පිල්ලම් ගහන්න එපා! / narrator: දෙන්නාගේ ඇස් ඉස්සරහම හොරා පෙට්ටිය අරන් දිව්වා! /
+Mahadenamutta: හත්වලාමේ! රන් පෙට්ටිය කෝ? / Golaya: ඔබතුමා කිව්වේ ඇස් ඇරගෙන ඉන්න කියලනේ!
+3. Mahadenamutta: සල්ලිකාර ගෙදරදී හිනා නොවෙන්න මම කරන දේම කරපන්! / Golaya: හරි ගුරුතුමනි! / narrator: පඩියේ පැටලිලා
+මහදැනමුත්තා බිම ඇදගෙන වැටුණා! / Golaya: ඔන්න අපිත් බිමට පනිනවා! / Mahadenamutta: අපොයි, මගේ ඔළුව කැරකෙනවා! / Golaya2:
+ඔන්න අපිත් කරකැවෙනවා! / Mahadenamutta: මොකක්ද මේ? මෝඩයෝ! / Golaya2: මෝඩයෝ! මෝඩයෝ! / Mahadenamutta: ඈ? මටත් මෝඩයෝ
+කියනවද? / Golaya: ඔබතුමා කිව්වේ මම කරන දේම කරපන් කියලනේ!
+What they share: the order in a few words, an eager "yes master", the silly deed SEEN on screen, one escalation,
+the discovery, the proud answer with the SAME words. Every line short, spoken, 3 to 9 words."""
+
+
 def format_formula(fmt):
     if fmt == "folk" and focus_on():
-        return SERIES_FORMULA
+        return SERIES_FORMULA + "\n\n" + LIKED_EXAMPLES
     if fmt == "secret":
         return """THE FORMULA:
 1. HOOK (beat 1, up to 12 words): the strange act or rule as a FACT, already happening on screen. The focus
@@ -689,10 +709,7 @@ def next_unused(items):
 # do it word for word, a result anyone gets, and the proud answer quoting the same words. The writer only tells
 # it. Used after the classic tales, once each (same history as the classics); CLASSICS = no skips only the tales.
 SERIES_JOKES = [
-    "'ඔළුව පාවිච්චි කරපන්!' (use your head): Mahadenamutta tells Golaya to use his head to fix the loose fence "
-    "post. Golaya proudly taps the post into the ground with his round bald head, 'ටොක් ටොක් ටොක්!', sees stars and wobbles dizzy with a silly grin. "
-    "Proud answer: 'ඔබතුමා කිව්වේ ඔළුව පාවිච්චි කරපන් කියලනේ!' SHOW IT WITH: dizzy, fall; card: a wooden fence post "
-    "half hammered into red earth with a small dent on its top.",
+    # 'use your head' removed (owner, 5 Dec 2026: the head-bang itself was never seen in the video)
     "'අත අරින්න එපා!' (don't let go): Mahadenamutta hands Golaya2 the goat's rope for the market and says never let "
     "go. The goat runs off and Golaya2 is towed behind it like a kite, feet flying, through the paddy field and the "
     "market, still holding the rope and waving proudly. Proud answer: 'ඔබතුමා කිව්වේ අත අරින්න එපා කියලනේ!' SHOW IT WITH: pull, run, fall; cards: a "
@@ -702,10 +719,9 @@ SERIES_JOKES = [
     "rack. Proud answer: 'ඔබතුමා කිව්වේ ලිප නිවෙන්න දෙන්න එපා කියලනේ!' SHOW IT WITH: point, celebrate, tremble "
     "(Mahadenamutta); cards: a clay hearth burning a broken wooden stool, a bare hut with nothing left in it.",
     "'අමුත්තාට පුටුවක් දෙන්න!' (give the guest a chair): a village farmer visits; Mahadenamutta says give him a "
-    "chair. The disciples GIVE it to him to take home, and he leaves happily carrying it; Mahadenamutta is left "
-    "standing. Proud answer: 'ඔබතුමා කිව්වේ අමුත්තාට පුටුවක් දෙන්න කියලනේ!' SHOW IT WITH: point, shrug, idle; the "
-    "farmer is the one extra person; card: a farmer's back walking down a village road carrying a wooden chair "
-    "(only the chair and the road if a person cannot be shown: the chair alone going away on the road).",
+    "chair. The disciples GIVE it to him to take home: Golaya proudly carries the chair on his head all the way to "
+    "the farmer's house, and Mahadenamutta is left standing. Proud answer: 'ඔබතුමා කිව්වේ අමුත්තාට පුටුවක් දෙන්න "
+    "කියලනේ!' SHOW IT WITH: point, shrug, idle; the farmer is the one extra person.",
     "'හැම දේම හෝදලා තියන්න!' (wash everything): before the festival Mahadenamutta says wash everything in the "
     "kitchen. They wash the pots, the spoons... and the salt and the sugar, which melt away. Proud answer: "
     "'ඔබතුමා කිව්වේ හැම දේම හෝදලා තියන්න කියලනේ!' SHOW IT WITH: celebrate (proud), tremble (Mahadenamutta); "
@@ -780,7 +796,158 @@ def classic_tale(hist):
         [t for t in CLASSIC_TALES if not focus_on() or ("Mahadenamutta" in t and "Andare" not in t)]
     if focus_on():
         tales = tales + SERIES_JOKES
-    return next_unused([t for t in tales if f"classic: {t[:60]}" not in used])
+    return next_unused([t for t in tales if f"classic: {t[:60]}" not in used
+                        and f"classic: {t[:60]}"[:69] not in _SET_ASIDE])
+
+
+# THE MOMENT THE JOKE IS ABOUT (owner, 5 Dec 2026, "use your head": "the story's main joke never comes in the
+# video, the video is useless"). The director put the character card on the dizzy line and the head-bang itself
+# was only a picture of a fence post. So every joke now carries its KEY PICTURE: it is put on the line where the
+# deed happens, whatever the director chose, and the viewer check is asked whether that moment is really SEEN.
+# A video where it is not seen is never posted: the bot moves on to the next joke.
+#   saying: (card on the deed line or None when the stage acts it, words that find that line, the moment in English)
+JOKE_KEYS = {
+    "අත අරින්න එපා": ("@Golaya2: being dragged along a village road behind a running white goat, gripping "
+                      "the goat's long rope, his feet flying off the ground, grinning proudly",
+                      r"එළ|ලණු|ඇද", "Golaya2 dragged along behind the running goat, still holding its rope"),
+    "ලිප නිවෙන්න": ("a clay village hearth with a big fire burning a broken wooden stool, a broom and a reed mat "
+                    "stuffed into it, sparks flying up",
+                    r"පුටු|කොස්ස|පැදුර|ලිපට|දැම්ම|පිච්ච", "the disciples burning the furniture to keep the fire going"),
+    "අමුත්තාට පුටුවක්": ("@Golaya: walking proudly along a village road carrying a wooden chair upside down on top "
+                         "of his head", r"පුටුව|ඔළුව|උස්සගෙන|ගෙදරට", "Golaya carrying the chair away on his head"),
+    "හැම දේම හෝදලා": ("@Golaya: proudly scrubbing a clay pot full of white salt in a tub of water, the salt "
+                      "melting away into the water", r"ලුණු|සීනි|හේද|සෝද", "the disciples washing the salt and sugar away"),
+    "කට වහගෙන": ("a brown cow happily eating the last cabbage in a village vegetable garden, half eaten cabbages "
+                 "all around it", r"හරක|එළදෙන|ගව|එළවළු|ගෝවා", "the cow eating the vegetable garden"),
+    "හිස් අතින් යන්න": ("@Golaya: standing proudly at a wedding gift table holding a live hen under one arm and a "
+                        "dried fish in the other", r"කුකුළ|කරවල|මාළු|තෑගි", "the disciples arriving at the "
+                        "wedding with a hen and a dried fish as gifts"),
+    "කෙටි පාරෙන් එන්න": ("@Golaya: standing soaked and covered in brown mud from head to toe, thorns and leaves "
+                         "stuck all over his clothes, grinning proudly", r"මඩ|කටු|වැව|තෙම|කුඹුර",
+                         "the disciples arriving soaked, muddy and full of thorns"),
+    "කුඩේ අරගෙන යන්න": ("@Golaya: walking in heavy rain, soaked to the skin, a closed black umbrella tucked under "
+                        "his arm, smiling proudly", r"කුඩ|තෙම|වැස්ස|වහින",
+                        "Golaya walking in the rain soaked with the umbrella closed under his arm"),
+    "කාවවත් ගෙදරට": ("@Mahadenamutta: sleeping curled up on the front step outside a closed hut door at night, "
+                     "his walking stick beside him", r"එළියේ|පඩිය|පඩිපෙළ|නිදා|ඇරිය|දොර",
+                     "Mahadenamutta locked out, sleeping on the step outside"),
+    "මට නොකියා": ("@Mahadenamutta: lying on a reed mat on a veranda, wide awake with tired red eyes and messy "
+                  "hair, unable to sleep", r"නිදා|නින්ද|ඇහැර|ගුරුතුමනි, මම",
+                  "a disciple waking Mahadenamutta every few minutes so he never sleeps"),
+    "මම එනකම් මෙතනින්": ("@Golaya: sitting on the very same spot in an empty village market at night in the rain, "
+                         "wet and sleepy", r"වැස්ස|රෑ|එතනම|පහුවදා|තෙම",
+                         "the disciples still waiting on the same spot, wet, the next morning"),
+    "පොළෙන් ලාභම අඹ": ("a heap of black rotten mangoes on a banana leaf with flies buzzing over them",
+                       r"අඹ|කුණු|මැස්ස", "the disciples bringing back rotten black mangoes"),
+    "එයාට අතක් දීපන්": ("a smashed clay pot with white rice spilled all over a dusty village road",
+                        r"බිඳ|වැටුණ|වැටෙනව|හැලුණ", "Golaya only holding out his hand while Golaya2 falls with the pot"),
+    "පරිස්සමෙන් පාර": ("@Golaya: sitting in a deep muddy ditch beside a village road, covered in mud, mud splashed "
+                       "high, grinning", r"කාණු|මඩ|වැටුණ", "the disciples leaping across the road and landing in the "
+                       "muddy ditch"),
+    "මම කරන දේම": (None, r"", "the disciples throwing themselves down when Mahadenamutta trips and falls"),
+    "ඔළුව උස්සගෙන": ("@Golaya: sitting on the ground in a heap of mangoes with a bunch of bananas on top of his "
+                     "head, his nose pointing proudly up at the sky", r"කෙසෙල්|ගෙඩි|කඩේ|ඔළුව උඩ",
+                     "the disciples crashing into the fruit stall and sitting with bananas on their heads"),
+}
+
+
+def joke_key(story):
+    theme = str(story.get("theme") or "")
+    if not theme.startswith("classic: "):
+        return None
+    for saying, key in JOKE_KEYS.items():
+        if saying in theme[:80]:
+            return key
+    return None
+
+
+def force_key_card(story):
+    """The key picture goes on the line where the deed happens (not on the order, not on the proud answer)."""
+    key = joke_key(story)
+    if not key:
+        return story
+    card, find, moment = key
+    story["key_moment"] = moment
+    if not card:
+        return story
+    beats = [b for sc in story["scenes"] for b in sc["beats"]]
+    if any(b.get("insert") == card for b in beats):
+        return story
+    first_scene = len(story["scenes"][0]["beats"]) if len(story["scenes"]) > 1 else 1
+    proud = [i for i, b in enumerate(beats) if "කිව්වේ" in b.get("text", "")]
+    end = proud[-1] if proud else len(beats)
+    pool = [i for i in range(first_scene, end) if find and re.search(find, beats[i].get("text", ""))]
+    pool.sort(key=lambda i: (beats[i].get("speaker") != "narrator", i))  # the narrator tells the deed
+    i = pool[0] if pool else max(first_scene, end - 1)
+    if not 0 <= i < len(beats):
+        return story
+    for j in (i - 1, i + 1):  # never two cards in a row: the key picture wins
+        if 0 <= j < len(beats) and beats[j].get("insert"):
+            beats[j].pop("insert")
+    if card.startswith("@"):  # at most two character cards
+        others = [b for b in beats if str(b.get("insert", "")).startswith("@") and b is not beats[i]]
+        for b in others[1:]:
+            b.pop("insert")
+    beats[i]["insert"] = card
+    cb.log(f"Key picture of the joke on beat {i}: {card}")
+    return story
+
+
+_NOW = {"story": None}
+
+
+def key_viewer_check(video, beats):
+    """The engine's viewer check, plus one question: is the joke's key moment really SEEN in a picture?"""
+    import tempfile, subprocess
+    story = _NOW.get("story") or {}
+    moment = story.get("key_moment")
+    if not moment:
+        return _ENGINE["viewer_check"](video, beats)
+    frames, lines = [], []
+    with tempfile.TemporaryDirectory() as tmp:
+        for b in beats:
+            mid = b["start"] + (b["end"] - b["start"]) * 0.6
+            path = f"{tmp}/f{len(frames)}.jpg"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{mid:.2f}", "-i", str(video), "-frames:v", "1",
+                            "-vf", "scale=360:-1", "-q:v", "5", path], check=False)
+            try:
+                frames.append(open(path, "rb").read())
+            except OSError:
+                continue
+            who = "Narrator" if b.get("speaker") == "narrator" else b.get("speaker", "Narrator")
+            lines.append(f"Frame {len(frames)}: {who} says \"{b.get('text', '')}\"")
+    if not frames:
+        return None
+    qa = cb.gemini_vision(f"""You are a first-time viewer scrolling Facebook Reels. These {len(frames)} frames are from one short
+cartoon video, in order (one per line). What you hear during each frame:
+{chr(10).join(lines)}
+
+1. In one sentence, what is the story?
+2. clarity 1-10: does what you SEE in each frame match what you HEAR, and is the story easy to follow?
+   (9-10 = crystal clear; below 6 = confusing).
+3. funny 1-10: would you laugh or smile?
+4. List every frame where the picture and the words don't match or something is confusing.
+5. The whole joke is this moment: "{moment}". Look ONLY at the pictures, not the words: is that moment
+   really SHOWN in at least one frame (you can see it happening, or its clear result with the person in it)?
+   A picture of only the object, or people just standing while the narrator tells it, is NOT shown.
+   "key_shown": true or false, and "key_frame": the frame number that shows it (0 if none).
+Return ONLY JSON: {{"story": "...", "clarity": 0, "funny": 0, "problems": ["frame N: ..."], "key_shown": false,
+"key_frame": 0}}""", frames)
+    if isinstance(qa, dict) and qa.get("key_shown") is False:
+        cb.log(f"KEY MOMENT NOT SEEN in the video ({moment}): this joke is set aside for this run")
+        qa["problems"] = list(qa.get("problems") or []) + [f"the key moment is never seen: {moment}"]
+        try:
+            qa["clarity"] = min(4, int(float(qa.get("clarity", 0))))
+        except (TypeError, ValueError):
+            qa["clarity"] = 0
+        _SET_ASIDE.add(str(story.get("theme", ""))[:69])
+    elif isinstance(qa, dict):
+        cb.log(f"Key moment seen in frame {qa.get('key_frame')}: {moment}")
+    return qa
+
+
+_SET_ASIDE = set()
+_ENGINE = {}
 
 
 def owner_idea(hist):
@@ -2775,6 +2942,8 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
         cb.log(f"Director pass skipped ({e})")
     finally:
         _QUALITY["on"] = q
+    _NOW["story"] = story
+    force_key_card(story)
     return picture_rules(story)
 
 
@@ -3503,6 +3672,8 @@ def install(module):
                  "draw_hat", "synth_story", "stage_shot", "insert_image", "char_shift"):
         _engine.setdefault(name, getattr(cb, name))
     cb.load_background = load_background
+    _ENGINE.setdefault("viewer_check", cb.viewer_check)
+    cb.viewer_check = key_viewer_check  # + was the joke's key moment really seen?
     _engine.setdefault("save_history", cb.save_history)
     cb.save_history = save_history
     cb.PROPS["walking_stick"] = (_p_walking_stick, "upright")
