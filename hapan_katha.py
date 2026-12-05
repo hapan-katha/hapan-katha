@@ -756,8 +756,9 @@ SERIES_JOKES = [
     "'මම කරන දේම කරපන්!' (do exactly as I do): before a rich man's feast Mahadenamutta says do exactly as I do, "
     "so nobody laughs at us. He trips on the step and falls: both disciples throw themselves down too. He gets up "
     "dizzy: they wobble dizzy. He shouts 'මෝඩයෝ!': they shout 'මෝඩයෝ!' back at him. Proud answer: 'ඔබතුමා කිව්වේ "
-    "මම කරන දේම කරපන් කියලනේ!' SHOW IT WITH: fall together, dizzy together, point; place village market; card: a "
-    "long feast table with banana-leaf plates full of rice and curries.",
+    "මම කරන දේම කරපන් කියලනේ!' SHOW IT WITH: fall together, dizzy together, point; place \"rich man's manor yard "
+    "(walauwa)\" for the WHOLE story (the fall happens right there, in front of the house); card: the front steps "
+    "of a white manor house with a red clay-tiled roof.",
     "'ඔළුව උස්සගෙන යන්න!' (walk with your head held high = be proud, not shy): before walking through the "
     "village market Mahadenamutta says hold your heads high. They march with their noses pointing at the sky, "
     "bump into each other and walk straight into a fruit stall: the whole pile of mangoes and bananas comes "
