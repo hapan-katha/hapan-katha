@@ -950,6 +950,42 @@ _SET_ASIDE = set()
 _ENGINE = {}
 
 
+def drafts_on():
+    """FB_DRAFTS (owner, 5 Dec 2026: "keep each post as a draft on Facebook; I look and publish or delete it").
+    Empty or yes = the reel goes to the Page as a DRAFT; no = published straight away."""
+    return (os.getenv("FB_DRAFTS") or "yes").strip().lower() not in ("no", "0", "off", "false")
+
+
+def publish_reel(video_path, description):
+    """The engine's reel upload, but finished as a DRAFT when drafts are on (the Reels API takes video_state
+    DRAFT, PUBLISHED or SCHEDULED). The story still goes into the history, so the joke is not made twice."""
+    if not drafts_on():
+        return _ENGINE["publish_reel"](video_path, description)
+    if not (cb.FB_PAGE_ID and cb.FB_TOKEN):
+        raise RuntimeError("FB_PAGE_ID / FB_PAGE_TOKEN missing")
+    base = f"https://graph.facebook.com/{cb.GRAPH_VERSION}/{cb.FB_PAGE_ID}/video_reels"
+    r = requests.post(base, data={"upload_phase": "start", "access_token": cb.FB_TOKEN}, timeout=60)
+    r.raise_for_status()
+    video_id, upload_url = r.json()["video_id"], r.json()["upload_url"]
+    with open(video_path, "rb") as f:
+        r = requests.post(upload_url, data=f, timeout=900, headers={
+            "Authorization": f"OAuth {cb.FB_TOKEN}", "offset": "0",
+            "file_size": str(os.path.getsize(video_path))})
+    r.raise_for_status()
+    r = requests.post(base, timeout=60, data={
+        "upload_phase": "finish", "video_id": video_id, "video_state": "DRAFT",
+        "description": description, "access_token": cb.FB_TOKEN})
+    r.raise_for_status()
+    cb.log(f"Saved on Facebook as a DRAFT (video id {video_id}): look at it and publish or delete it")
+    return video_id
+
+
+def notify(msg):
+    if drafts_on():
+        msg = msg.replace("✅ Published:", "📝 Draft ready on Facebook (publish or delete):")
+    return _ENGINE["notify"](msg)
+
+
 def owner_idea(hist):
     """The owner's own joke ideas (ideas.txt in the repo, one per line) go first, one per folk slot, each once."""
     try:
@@ -1324,6 +1360,34 @@ def short_hook(story):
     return story
 
 
+def proud_answer(story):
+    """The series' punchline is the proud answer with the master's own words ("ඔබතුමා කිව්වේ ... කියලනේ!"). The
+    editor's polish once dropped it for a new ending (owner's reel, 5 Dec 2026: "wash everything" ended on "we threw
+    the water in the yard"): if no line says it, it is added as the last line, by a disciple."""
+    theme = str(story.get("theme") or "")
+    joke = next((j for j in SERIES_JOKES if theme.startswith("classic: ") and j[:60] in theme), None)
+    if not joke:
+        return story
+    m = re.search(r"Proud answer[^']*'([^']+)'", joke)
+    beats = [b for sc in story["scenes"] for b in sc["beats"]]
+    if not m or any("කිව්වේ" in b.get("text", "") for b in beats[-3:]):
+        return story
+    last = story["scenes"][-1]
+    chars = last.setdefault("characters", [])
+    who = next((n for n in ("Golaya", "Golaya2") if n in chars), None)
+    if who is None:
+        if len(chars) >= 3 or "Golaya" not in story.get("cast", {}):
+            return story
+        chars.append("Golaya")
+        who = "Golaya"
+    line = re.sub(r"\s+", " ", m.group(1)).strip()
+    reac = {n: "angry" if n == "Mahadenamutta" else "smug" for n in chars if n != who}
+    last["beats"].append({"speaker": who, "text": line, "shot": "closeup", "focus": who, "emotion": "smug",
+                          "action": "shrug", "event": "none", "pause": True, "reactions": reac})
+    cb.log(f"The proud answer was missing: added as the last line ({who}: {line})")
+    return story
+
+
 def validate(story):
     cast = story.get("cast") or {}
     for sc in story.get("scenes") or []:  # Gemini once put Arabic letters inside a Sinhala word ("ගැااුවා")
@@ -1389,6 +1453,7 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
         if n < 6:
             raise ValueError(f"only {n} lines (the series needs 7 to 10: the order, the repeat, what they did, the "
                              f"discovery, the proud answer): writing again")
+        proud_answer(story)
     extras = [n for n in cast if n not in FOLK_CAST]
     if era == "old" and len(extras) > 1:
         raise ValueError(f"{len(extras)} extra people ({', '.join(extras)}): the kit allows one, writing again")
@@ -3673,6 +3738,10 @@ def install(module):
         _engine.setdefault(name, getattr(cb, name))
     cb.load_background = load_background
     _ENGINE.setdefault("viewer_check", cb.viewer_check)
+    _ENGINE.setdefault("publish_reel", cb.publish_reel)
+    cb.publish_reel = publish_reel  # a DRAFT unless FB_DRAFTS = no
+    _ENGINE.setdefault("notify", cb.notify)
+    cb.notify = notify
     cb.viewer_check = key_viewer_check  # + was the joke's key moment really seen?
     _engine.setdefault("save_history", cb.save_history)
     cb.save_history = save_history
