@@ -94,9 +94,9 @@ TOPICS = {"relatable": RELATABLE_SI, "secret": SECRET_SI, "history": HISTORY_SI,
 # to video. Variable HAPAN_FOCUS = off goes back to all formats and characters.
 FOCUS_CAST = ("Mahadenamutta", "Golaya", "Golaya2")
 FOCUS_PLACES = ["Mahadenamutta's veranda", "old village road", "paddy field", "village market",
-                "inside an old mud hut", "old village kitchen", "village well"]
+                "inside an old mud hut", "old village kitchen", "village well", "rich man's manor yard (walauwa)"]
 FOCUS_SETS = {"teacher_veranda", "village_road", "paddy_field", "village_market", "old_hut", "old_kitchen",
-              "village_well"}
+              "village_well", "walauwa"}
 FOCUS_TOPICS = [
     "Mahadenamutta sends the disciples to buy something at the market", "Mahadenamutta tells them to guard the house",
     "Mahadenamutta asks for something to be brought quickly", "Mahadenamutta tells them to cook rice",
@@ -394,6 +394,9 @@ SERIES_FORMULA = """THE FORMULA OF THIS SERIES (Mahadenamutta and his disciples;
    ("ඔබතුමා කිව්වේ ... කියලනේ!"). This is the punchline: the viewer hears the same words and laughs.
 6. (optional, the last beat) Mahadenamutta's short pompous reply that makes it worse.
 Never change the order's words between beat 1 and the proud answer: the joke IS that they are the same words.
+NEVER SAY WHAT NOBODY CAN SEE: a line that describes something on screen (bananas on their heads, soaked
+clothes, a stuck pot) must be shown: by the kit (actions, props, icons), by a picture card, or by the one
+character card ("@Golaya: ..."). If none of these can show it, leave the line out.
 THE PROUD ANSWER is ONE short line (at most 8 words, said in 2-3 seconds): "ඔබතුමා කිව්වේ ... කියලනේ!", nothing explained after
 it; Mahadenamutta's optional last line is just as short. Short punchlines are funnier and make people share.
 SLAPSTICK IS CARTOON, NEVER PAIN: falls, bumps and mud end in stars, a dizzy wobble and a silly grin; nobody bleeds,
@@ -763,8 +766,11 @@ SERIES_JOKES = [
     "village market Mahadenamutta says hold your heads high. They march with their noses pointing at the sky, "
     "bump into each other and walk straight into a fruit stall: the whole pile of mangoes and bananas comes "
     "tumbling down on them and they sit in the fruit with a banana on each head, still noses up. Proud answer: "
-    "'ඔබතුමා කිව්වේ ඔළුව උස්සගෙන යන්න කියලනේ!' SHOW IT WITH: walk (proud), dizzy, fall together, sit; place "
-    "village market; card: a toppled market fruit stall, mangoes and bananas rolling over the ground.",
+    "'ඔබතුමා කිව්වේ ඔළුව උස්සගෙන යන්න කියලනේ!' SHOW IT WITH: walk (proud), fall (the two disciples only: "
+    "Mahadenamutta was not walking with them, he arrives after), dizzy; place village market; cards: a toppled "
+    "market fruit stall with mangoes and bananas rolling over the ground (on the crash line), and the CHARACTER "
+    "card '@Golaya: sitting on the ground in a heap of mangoes with a bunch of bananas on top of his head, his "
+    "nose pointing proudly up at the sky' on the line about the bananas on their heads.",
 ]
 
 
@@ -2615,7 +2621,7 @@ def add_inserts(story):
             b.pop("insert")
         b.pop("label", None)  # name tags come only from this pass
     have = sum(1 for b in beats if b.get("insert"))
-    want = max(0, min(3, max(1, len(beats) // 3)) - have)
+    want = max(0, min(4, max(1, len(beats) // 3 + 1)) - have)
     q, _QUALITY["on"] = _QUALITY["on"], False
     try:
       for _try in (1, 2):  # (a second try when the first answer set nothing: the log showed "0 of 5 lines")
@@ -2660,10 +2666,13 @@ def add_inserts(story):
     f"Good: 'looking straight down into a round stone well: dark water fills the middle of the picture and one "
     f"bright full moon is reflected in that water, at night'. "
     f"Good: 'a white goat standing in a yard with its whole head stuck inside a round brown clay pot'. "
-    f"ONE card (at most) may show ONE of our own characters doing what the stage cannot show (carrying a "
-    f"whole door on his shoulder, climbing, digging): start the text with @ and his key, e.g. '@Golaya: "
-    f"walking along a dusty village road carrying a whole wooden house door on his shoulder, proud'. Only "
-    f"Golaya, Golaya2 or Mahadenamutta, alone, nobody else in it. "
+    f"FIRST read every line and find the ones that describe something the stage CANNOT show (our characters can "
+    f"only: {', '.join(ACT_OK)}; they cannot hold fruit on their heads, look up at the sky, get soaked, climb, "
+    f"carry big things...). EVERY such line MUST get a card, or the viewer hears something he never sees. "
+    f"Up to TWO cards may show ONE of our own characters doing it (a CHARACTER CARD): start the text with @ and "
+    f"his key, e.g. '@Golaya: sitting in a heap of mangoes with a bunch of bananas on his head, nose up at the "
+    f"sky' or '@Golaya2: walking home in heavy rain, soaked, a closed umbrella under his arm'. Only Golaya, "
+    f"Golaya2 or Mahadenamutta, alone, nobody else in it. "
     f"Painters cannot paint something MISSING: describe only what IS there (not 'a table where the box is "
     f"missing' but 'an empty wooden table with a clean square mark in the dust and two gold coins left on it'). "
     f"When the line is about people doing something off screen (thieves came, the house was robbed), show the "
@@ -2707,10 +2716,18 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
                 b["reactions"] = reac
             crew = [n for n in (it.get("together") or []) if n in on and n != b.get("focus")
                     and story["cast"].get(n, {}).get("role") != "kandyan_king"]
-            if re.search(r"තුන්දෙනාම|තුන්දෙනා|දෙන්නාම|දෙන්නා|ඔක්කොම|සේරම|හැමෝම|එකට", b.get("text", "")):
+            text_ = b.get("text", "")
+            if re.search(r"තුන්දෙනාම|තුන්දෙනා|ඔක්කොම|සේරම|හැමෝම", text_) or (
+                    re.search(r"එකට", text_) and not re.search(r"දෙන්නා|දෙන්න", text_)):
                 crew = [n for n in on if n != b.get("focus")  # "all three pulled": then all three DO it
                         and story["cast"].get(n, {}).get("role") != "kandyan_king"]
-            elif re.search(r"අපිත්|අපි දෙන්න|අපි දෙන්නා", b.get("text", "")) and b.get("speaker") in on:
+            elif re.search(r"ගෝලයෝ දෙන්නා|දෙන්නාම|දෙන්නා|දෙන්නගේ", text_) and focus_on():
+                # "the two of them" = the two disciples (Mahadenamutta fell with them although he was not there)
+                duo = [n for n in ("Golaya", "Golaya2") if n in on]
+                if b.get("focus") not in duo and duo:
+                    b["focus"] = duo[0]
+                crew = [n for n in duo if n != b.get("focus")]
+            elif re.search(r"අපිත්|අපි දෙන්න|අපි දෙන්නා", text_) and b.get("speaker") in on:
                 crew = [n for n in on if n not in (b.get("focus"), b.get("speaker"), "Mahadenamutta")
                         and story["cast"].get(n, {}).get("role") != "kandyan_king"]  # "we too!": the disciples
             if crew and b.get("action") in ("run", "fall", "celebrate", "jump", "tremble", "walk", "pull", "dizzy"):
@@ -2744,6 +2761,9 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
         for it in r.get("inserts") or []:
             i, pic = int(it.get("beat", -1)), thing_only(it.get("picture"))
             near = any(0 <= j < len(beats) and beats[j].get("insert") for j in (i - 1, i + 1))
+            if pic and pic.startswith("@") and sum(str(x.get("insert", "")).startswith("@") for x in beats) >= 2:
+                cb.log(f"Character card left out (two already): {pic}")
+                continue
             if added < want and 0 <= i < len(beats) and pic and not beats[i].get("insert") and not near:
                 beats[i]["insert"] = pic
                 added += 1
