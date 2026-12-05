@@ -2504,6 +2504,8 @@ def add_inserts(story):
     f"whole door on his shoulder, climbing, digging): start the text with @ and his key, e.g. '@Golaya: "
     f"walking along a dusty village road carrying a whole wooden house door on his shoulder, proud'. Only "
     f"Golaya, Golaya2 or Mahadenamutta, alone, nobody else in it. "
+    f"Painters cannot paint something MISSING: describe only what IS there (not 'a table where the box is "
+    f"missing' but 'an empty wooden table with a clean square mark in the dust and two gold coins left on it'). "
     f"When the line is about people doing something off screen (thieves came, the house was robbed), show the "
     f"TRACES, never the people: 'an empty mud hut with no door, its clay pots knocked over, the wooden chest "
     f"open and empty, muddy footprints going in through the doorway'. "
@@ -2613,6 +2615,9 @@ def picture_rules(story):
                 b.pop("prop", None)
                 if b.get("shot") in ("closeup", "over_shoulder", "low_angle"):
                     b["shot"] = "wide"  # the rope and everybody on it must be seen
+            if b.get("action") == "run" and b.get("shot") in ("over_shoulder", "closeup", "extreme_closeup"):
+                b["shot"] = "wide"  # the runners leave the picture: an over-the-shoulder shot then showed only a
+                                    # big blurred head in front of an empty road for 4 seconds
     return story
 
 
