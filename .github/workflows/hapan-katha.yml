@@ -83,6 +83,7 @@ jobs:
           CLASSICS: ${{ vars.CLASSICS }}                   # no = skip the classic folk tales (new stories only)
           HAPAN_FOCUS: ${{ vars.HAPAN_FOCUS }}             # empty = the Mahadenamutta series only; off = all formats
           CHARACTER_CARDS: ${{ vars.CHARACTER_CARDS }}     # no = never paint our own characters on picture cards
+          FB_DRAFTS: ${{ vars.FB_DRAFTS }}                 # empty = save each reel as a Facebook DRAFT; no = publish
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
