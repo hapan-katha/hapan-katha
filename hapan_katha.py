@@ -1022,6 +1022,13 @@ def star_of(theme):
 _FB_CHECKED = [False]
 
 
+def _fb_stop(msg):
+    """Ends the WHOLE run (the story loop catches ordinary errors as "Draft 1 failed" and then went on writing
+    with the paid key: owner's log, 5 Dec 2026)."""
+    cb.notify(f"❌ {msg}")
+    sys.exit(1)
+
+
 def check_facebook_token():
     """Before any money is spent (owner's run, 5 Dec 2026: two videos made, then "403 Forbidden"): is the Page
     token really the token of THIS Page? A Page token answers /me with the Page itself."""
@@ -1029,7 +1036,7 @@ def check_facebook_token():
         return
     _FB_CHECKED[0] = True
     if not (cb.FB_PAGE_ID and cb.FB_TOKEN):
-        raise RuntimeError("FB_PAGE_ID / FB_PAGE_TOKEN missing in GitHub Secrets")
+        _fb_stop("FB_PAGE_ID / FB_PAGE_TOKEN missing in GitHub Secrets. No video made, nothing spent.")
     try:
         r = requests.get(f"https://graph.facebook.com/{cb.GRAPH_VERSION}/me",
                          params={"fields": "id,name", "access_token": cb.FB_TOKEN}, timeout=30)
@@ -1039,13 +1046,13 @@ def check_facebook_token():
         return
     if not r.ok:
         err = me.get("error") or {}
-        raise RuntimeError(f"FB_PAGE_TOKEN does not work (code {err.get('code')}/{err.get('error_subcode')}: "
-                           f"{err.get('message')}). No video made, nothing spent.")
+        _fb_stop(f"FB_PAGE_TOKEN does not work (code {err.get('code')}/{err.get('error_subcode')}: "
+                 f"{err.get('message')}). No video made, nothing spent.")
     same = str(me.get("id")) == str(cb.FB_PAGE_ID).strip()
     cb.log(f"Facebook token belongs to: '{me.get('name')}' | same as FB_PAGE_ID: {'yes' if same else 'NO'}")
     if not same:
-        raise RuntimeError(f"FB_PAGE_TOKEN is the token of '{me.get('name')}', not of the Page in FB_PAGE_ID "
-                           f"(it must be the Hapan Katha PAGE token). No video made, nothing spent.")
+        _fb_stop(f"FB_PAGE_TOKEN is the token of '{me.get('name')}', not of the Page in FB_PAGE_ID "
+                 f"(it must be the Hapan Katha PAGE token). No video made, nothing spent.")
 
 
 def write_story():
@@ -3079,10 +3086,38 @@ def body_fits_feeling(b):
             b.pop("together")
 
 
+def series_moods(story):
+    """The series' faces (owner's reels, 5 Dec 2026: Mahadenamutta red with anger while only GIVING the order, a
+    disciple red with anger when he proudly refuses to let go). The disciples are never angry: they are proud,
+    happy, nervous or shocked. Mahadenamutta is calm and sure of himself while he gives the order (first scene);
+    his anger comes only when he finds out what they did."""
+    if not focus_on() or story.get("format") != "folk":
+        return story
+    scenes = story.get("scenes") or []
+    for si, sc in enumerate(scenes):
+        for bi, b in enumerate(sc.get("beats") or []):
+            who = b.get("focus") or b.get("speaker")
+            if who in ("Golaya", "Golaya2") and b.get("emotion") == "angry":
+                b["emotion"] = "smug"
+            reac = b.get("reactions") or {}
+            for n in ("Golaya", "Golaya2"):
+                if reac.get(n) == "angry":
+                    reac[n] = "smug"
+            order = (si == 0 and len(scenes) > 1) or (si == 0 and bi == 0)
+            if order and who == "Mahadenamutta" and b.get("emotion") in ("angry", "shocked", "crying", "sad"):
+                b["emotion"] = "smug"
+                if b.get("action") in ("tremble",):
+                    b["action"] = "point"
+            if order and reac.get("Mahadenamutta") in ("angry", "shocked"):
+                reac["Mahadenamutta"] = "smug"
+    return story
+
+
 def picture_rules(story):
     """A beat with a picture card: the characters are framed whole under the card (a name tag then sits on the
     card's bottom edge), no icon above the head; only things in it; a night scene gets a night picture; nobody
     holds a prop while pulling a rope. (A card on the very first line waits until the hook title is gone.)"""
+    series_moods(story)
     for sc in story.get("scenes") or []:
         night = sc.get("light") == "night"
         for b in sc.get("beats") or []:
