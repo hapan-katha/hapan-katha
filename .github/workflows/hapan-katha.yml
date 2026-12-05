@@ -32,10 +32,18 @@ jobs:
       - name: Skip if this slot already has a post
         id: gate
         if: github.event_name == 'schedule' || inputs.scheduled == 'true'
+        env:
+          DRY_RUN: ${{ vars.DRY_RUN }}
         run: |
           python3 - <<'PY'
           import calendar, json, os, time
           skip = "false"
+          if os.environ.get("DRY_RUN", "").strip():
+              # preview mode: nothing is posted or saved, so timed runs would only spend money (Gemini, voices)
+              print("Preview mode (DRY_RUN is set): timed runs are off, use the Run workflow button")
+              with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                  f.write("skip=true\n")
+              raise SystemExit(0)
           try:
               last = json.load(open("history.json"))[-1]["date"]
               ago = time.time() - calendar.timegm(time.strptime(last, "%Y-%m-%d %H:%M"))
@@ -67,11 +75,11 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TTS_KEY: ${{ secrets.GEMINI_TTS_KEY }}   # optional: a paid key only for the voices
-          FAL_KEY: ${{ secrets.FAL_KEY }}                 # picture cards (things only), about $0.003 each
+          FAL_KEY: ${{ secrets.FAL_KEY }}                 # used for picture cards only when INSERT_PAINTER = fal
           PAID_WRITING: ${{ vars.PAID_WRITING }}           # yes = script writing also uses that paid key
           HAPAN_MUSIC: ${{ vars.HAPAN_MUSIC }}             # empty = Sri Lankan village tune, engine = old marimba
           CAPTION_Y: ${{ vars.CAPTION_Y }}                 # empty = 0.78
-          INSERT_PAINTER: ${{ vars.INSERT_PAINTER }}       # empty = fal first (~$0.003), cloudflare = free first
+          INSERT_PAINTER: ${{ vars.INSERT_PAINTER }}       # empty = Cloudflare (free); fal = fal FLUX schnell (~$0.003)
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
