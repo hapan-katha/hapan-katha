@@ -33,7 +33,7 @@ from PIL import Image, ImageDraw, ImageFont, features  # noqa: E402
 import cartoon_bot as cb  # noqa: E402
 
 PAGE_NAME = "හපන් කතා"
-PAGE_TAG = "#හපන්කතා"
+PAGE_TAG = "#HapanKatha"  # English only (owner, 5 Dec 2026): easy to type and search
 SL_OFFSET = 5.5  # Sri Lanka is UTC+5:30
 
 # ----------------------------------------------------------------- topics (Sri Lankan, never Old West)
@@ -809,7 +809,7 @@ def classic_tale(hist):
 JOKE_KEYS = {
     "අත අරින්න එපා": ("@Golaya2: being dragged along a village road behind a running white goat, gripping "
                       "the goat's long rope, his feet flying off the ground, grinning proudly",
-                      r"එළ|ලණු|ඇද", "Golaya2 dragged along behind the running goat, still holding its rope"),
+                      r"ඇදගෙන|ඇදිලා|ඇදුණ|ඇද්ද|ඇදල|පියෑඹ|එල්ලිලා", "Golaya2 dragged along behind the running goat, still holding its rope"),
     "ලිප නිවෙන්න": ("a clay village hearth with a big fire burning a broken wooden stool, a broom and a reed mat "
                     "stuffed into it, sparks flying up",
                     r"පුටු|කොස්ස|පැදුර|ලිපට|දැම්ම|පිච්ච", "the disciples burning the furniture to keep the fire going"),
@@ -877,7 +877,8 @@ def force_key_card(story):
     proud = [i for i, b in enumerate(beats) if "කිව්වේ" in b.get("text", "")]
     end = proud[-1] if proud else len(beats)
     pool = [i for i in range(first_scene, end) if find and re.search(find, beats[i].get("text", ""))]
-    pool.sort(key=lambda i: (beats[i].get("speaker") != "narrator", i))  # the narrator tells the deed
+    pool.sort(key=lambda i: (beats[i].get("speaker") != "narrator", -i))  # the narrator tells the deed; the
+    # last such line, as the first one is often the set-up ("he gave Golaya2 the goat's rope", 5 Dec 2026)
     i = pool[0] if pool else max(first_scene, end - 1)
     if not 0 <= i < len(beats):
         return story
@@ -956,6 +957,19 @@ def drafts_on():
     return (os.getenv("FB_DRAFTS") or "yes").strip().lower() not in ("no", "0", "off", "false")
 
 
+def _fb_ok(r, step):
+    """Facebook's own reason in the log (a bare "403 Forbidden" says nothing). Its error text has no token in it."""
+    if r.ok:
+        return
+    try:
+        err = r.json().get("error") or {}
+        why = f"code {err.get('code')}/{err.get('error_subcode')}: {err.get('message')}"
+    except Exception:
+        why = r.text[:300]
+    cb.log(f"Facebook refused step {step} (HTTP {r.status_code}) {why}")
+    r.raise_for_status()
+
+
 def publish_reel(video_path, description):
     """The engine's reel upload, but finished as a DRAFT when drafts are on (the Reels API takes video_state
     DRAFT, PUBLISHED or SCHEDULED). The story still goes into the history, so the joke is not made twice."""
@@ -965,17 +979,17 @@ def publish_reel(video_path, description):
         raise RuntimeError("FB_PAGE_ID / FB_PAGE_TOKEN missing")
     base = f"https://graph.facebook.com/{cb.GRAPH_VERSION}/{cb.FB_PAGE_ID}/video_reels"
     r = requests.post(base, data={"upload_phase": "start", "access_token": cb.FB_TOKEN}, timeout=60)
-    r.raise_for_status()
+    _fb_ok(r, "1 start the upload")
     video_id, upload_url = r.json()["video_id"], r.json()["upload_url"]
     with open(video_path, "rb") as f:
         r = requests.post(upload_url, data=f, timeout=900, headers={
             "Authorization": f"OAuth {cb.FB_TOKEN}", "offset": "0",
             "file_size": str(os.path.getsize(video_path))})
-    r.raise_for_status()
+    _fb_ok(r, "2 send the video")
     r = requests.post(base, timeout=60, data={
         "upload_phase": "finish", "video_id": video_id, "video_state": "DRAFT",
         "description": description, "access_token": cb.FB_TOKEN})
-    r.raise_for_status()
+    _fb_ok(r, "3 save it as a draft")
     cb.log(f"Saved on Facebook as a DRAFT (video id {video_id}): look at it and publish or delete it")
     return video_id
 
@@ -1005,7 +1019,37 @@ def star_of(theme):
     return None
 
 
+_FB_CHECKED = [False]
+
+
+def check_facebook_token():
+    """Before any money is spent (owner's run, 5 Dec 2026: two videos made, then "403 Forbidden"): is the Page
+    token really the token of THIS Page? A Page token answers /me with the Page itself."""
+    if _FB_CHECKED[0] or cb.OFFLINE or cb.DRY_RUN:
+        return
+    _FB_CHECKED[0] = True
+    if not (cb.FB_PAGE_ID and cb.FB_TOKEN):
+        raise RuntimeError("FB_PAGE_ID / FB_PAGE_TOKEN missing in GitHub Secrets")
+    try:
+        r = requests.get(f"https://graph.facebook.com/{cb.GRAPH_VERSION}/me",
+                         params={"fields": "id,name", "access_token": cb.FB_TOKEN}, timeout=30)
+        me = r.json()
+    except Exception as e:
+        cb.log(f"Facebook token check could not run ({e}): carrying on")
+        return
+    if not r.ok:
+        err = me.get("error") or {}
+        raise RuntimeError(f"FB_PAGE_TOKEN does not work (code {err.get('code')}/{err.get('error_subcode')}: "
+                           f"{err.get('message')}). No video made, nothing spent.")
+    same = str(me.get("id")) == str(cb.FB_PAGE_ID).strip()
+    cb.log(f"Facebook token belongs to: '{me.get('name')}' | same as FB_PAGE_ID: {'yes' if same else 'NO'}")
+    if not same:
+        raise RuntimeError(f"FB_PAGE_TOKEN is the token of '{me.get('name')}', not of the Page in FB_PAGE_ID "
+                           f"(it must be the Hapan Katha PAGE token). No video made, nothing spent.")
+
+
 def write_story():
+    check_facebook_token()
     hist = cb.load_history()
     recent = {h.get("theme") for h in hist[-30:]}
     fmt = pick_format()
@@ -1103,7 +1147,7 @@ Rules:
   hashtags, no "watch till the end", no clickbait lies.
 - "caption": ONE short Sinhala sentence that adds to the post_title, then one easy, fun question Sri Lankans want
   to answer (about their own life, e.g. "ඔයාගේ ගමේත් මහදැනමුත්තා කෙනෙක් ඉන්නවද? 😂").
-- "hashtags": exactly 3, starting with "{PAGE_TAG}", e.g. "#මහදැනමුත්තා", "#SinhalaCartoon".
+- "hashtags": exactly 3, starting with "{PAGE_TAG}", in English letters only, e.g. "#Mahadenamutta", "#SinhalaCartoon".
 - "place": EXACTLY one of the kit's places (copy its words), then the time of day, e.g. "old village road,
   golden evening". The place is a painted background: never add objects to it (a well, a cart, a bridge, a
   tree to climb are picture cards).
@@ -1503,9 +1547,9 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
         story["series"] = key
     tags = [t if t.startswith("#") else "#" + t for t in (str(x).strip().replace(" ", "") for x in story["hashtags"]) if t]
     if focus_on() and story.get("format") == "folk":  # 3 relevant tags: more do nothing on Facebook (2026)
-        story["hashtags"] = [PAGE_TAG, "#මහදැනමුත්තා", "#SinhalaCartoon"]
+        story["hashtags"] = [PAGE_TAG, "#Mahadenamutta", "#SinhalaCartoon"]
     else:
-        story["hashtags"] = [PAGE_TAG] + [t for t in tags if t != PAGE_TAG][:2]
+        story["hashtags"] = [PAGE_TAG] + [t for t in tags if t != PAGE_TAG and re.fullmatch(r"#[A-Za-z0-9_]+", t)][:2]
     return story
 
 
@@ -2503,8 +2547,7 @@ SAMPLE_STORY = {
     "caption": "ගෝලයෝ කිව්ව දේම කළා. ඔයාටත් මෙහෙම වචනෙට වචනේ වැඩ කරන යාළුවෙක් ඉන්නවද?",
     "hashtags": [
         PAGE_TAG,
-        "#මහදැනමුත්තා",
-        "#ගෝලයෝ",
+        "#Mahadenamutta",
         "#SinhalaCartoon"
     ],
     "format": "folk",
