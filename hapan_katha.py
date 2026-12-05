@@ -674,11 +674,62 @@ def next_unused(items):
     return items[0]
 
 
+# The series' own jokes (owner, 5 Dec 2026: new stories written from a bare topic scored 6 and were muddled, the
+# classic tales 9-10). Each one is a COMPLETE joke: an everyday Sinhala saying given as an order, the disciples
+# do it word for word, a result anyone gets, and the proud answer quoting the same words. The writer only tells
+# it. Used after the classic tales, once each (same history as the classics); CLASSICS = no skips only the tales.
+SERIES_JOKES = [
+    "'ඔළුව පාවිච්චි කරපන්!' (use your head): Mahadenamutta tells Golaya to use his head to fix the loose fence "
+    "post. Golaya proudly bangs the post into the ground with his own head, again and again, and falls down dizzy. "
+    "Proud answer: 'ඔබතුමා කිව්වේ ඔළුව පාවිච්චි කරපන් කියලනේ!' SHOW IT WITH: dizzy, fall; card: a wooden fence post "
+    "half hammered into red earth with a small dent on its top.",
+    "'අත අරින්න එපා!' (don't let go): Mahadenamutta hands Golaya2 the goat's rope for the market and says never let "
+    "go. The goat runs off and drags Golaya2 through the whole village, the paddy field and the market, still "
+    "holding the rope. Proud answer: 'ඔබතුමා කිව්වේ අත අරින්න එපා කියලනේ!' SHOW IT WITH: pull, run, fall; cards: a "
+    "frightened white goat running down a village road trailing a long rope, a trampled paddy field.",
+    "'ලිප නිවෙන්න දෙන්න එපා!' (don't let the fire go out): Mahadenamutta goes to bathe and tells them to keep the "
+    "hearth burning. The firewood runs out, so they burn the broom, the stools, the mat... and his walking-stick "
+    "rack. Proud answer: 'ඔබතුමා කිව්වේ ලිප නිවෙන්න දෙන්න එපා කියලනේ!' SHOW IT WITH: point, celebrate, tremble "
+    "(Mahadenamutta); cards: a clay hearth burning a broken wooden stool, a bare hut with nothing left in it.",
+    "'අමුත්තාට පුටුවක් දෙන්න!' (give the guest a chair): a village farmer visits; Mahadenamutta says give him a "
+    "chair. The disciples GIVE it to him to take home, and he leaves happily carrying it; Mahadenamutta is left "
+    "standing. Proud answer: 'ඔබතුමා කිව්වේ අමුත්තාට පුටුවක් දෙන්න කියලනේ!' SHOW IT WITH: point, shrug, idle; the "
+    "farmer is the one extra person; card: a farmer's back walking down a village road carrying a wooden chair "
+    "(only the chair and the road if a person cannot be shown: the chair alone going away on the road).",
+    "'හැම දේම හෝදලා තියන්න!' (wash everything): before the festival Mahadenamutta says wash everything in the "
+    "kitchen. They wash the pots, the spoons... and the salt and the sugar, which melt away. Proud answer: "
+    "'ඔබතුමා කිව්වේ හැම දේම හෝදලා තියන්න කියලනේ!' SHOW IT WITH: celebrate (proud), tremble (Mahadenamutta); "
+    "place 'old village kitchen'; cards: a clay salt pot standing empty in a puddle of water, shining clean pots.",
+    "'හෙමින් ගිහින් වෙදමහත්තයාව එක්කන් එන්න!' (go gently, bring the doctor): Mahadenamutta has a stomach ache and "
+    "says go gently. They walk so slowly, step by step, that by the time they come back with the doctor it is "
+    "the next morning and the ache is gone. Proud answer: 'ඔබතුමා කිව්වේ හෙමින් යන්න කියලනේ!' SHOW IT WITH: walk "
+    "(very slow), sit (Mahadenamutta waiting), new scene next morning; card: a snail on a village road at sunrise.",
+    "'කට වහගෙන ඉන්න!' (keep your mouth shut): Mahadenamutta is tired of their chatter and says keep your mouths "
+    "shut. Then the neighbour's cow walks into his vegetable garden; the disciples see it and can only point and "
+    "hum 'mm! mm!' while the cow eats everything. Proud answer (only now opening the mouth): 'ඔබතුමා කිව්වේ කට "
+    "වහගෙන ඉන්න කියලනේ!' SHOW IT WITH: point, jump (trying to warn), tremble; card: a brown cow happily eating "
+    "the last cabbage in a village vegetable garden.",
+    "'හිස් අතින් යන්න එපා!' (don't go empty-handed): they are sent to a wedding with the order not to go empty "
+    "handed, so they arrive holding whatever was near: a broom, a clay pot with no lid and a live hen. Proud "
+    "answer: 'ඔබතුමා කිව්වේ හිස් අතින් යන්න එපා කියලනේ!' SHOW IT WITH: props broom and clay_pot, celebrate; "
+    "cards: a wedding table with a broom and a hen standing among the gifts.",
+    "'පොල් ගෙඩි වැටෙනකම් බලාගෙන ඉන්න!' (wait until the coconuts fall): Mahadenamutta says don't climb, wait until "
+    "the coconuts fall. They sit under the palm for days, growing hungry; a monkey up the tree eats every one. "
+    "Proud answer: 'ඔබතුමා කිව්වේ ගෙඩි වැටෙනකම් බලාගෙන ඉන්න කියලනේ!' SHOW IT WITH: sit, zzz, new scene days later; "
+    "card: a monkey high in a coconut palm holding a coconut.",
+    "'කෙටි පාරෙන් එන්න!' (come by the short way): Mahadenamutta says hurry home by the short way. They come in a "
+    "straight line: through the paddy mud, through the thorn bushes and through the tank, arriving soaked, muddy "
+    "and covered in thorns, long after him. Proud answer: 'ඔබතුමා කිව්වේ කෙටි පාරෙන් එන්න කියලනේ!' SHOW IT WITH: "
+    "run, fall, tremble; cards: two muddy footprint trails going straight through a paddy field and a thorn bush.",
+]
+
+
 def classic_tale(hist):
-    if (os.getenv("CLASSICS") or "yes").lower() == "no":
-        return None
     used = {h.get("theme", "") for h in hist}
-    tales = [t for t in CLASSIC_TALES if not focus_on() or ("Mahadenamutta" in t and "Andare" not in t)]
+    tales = [] if (os.getenv("CLASSICS") or "yes").lower() == "no" else \
+        [t for t in CLASSIC_TALES if not focus_on() or ("Mahadenamutta" in t and "Andare" not in t)]
+    if focus_on():
+        tales = tales + SERIES_JOKES
     return next_unused([t for t in tales if f"classic: {t[:60]}" not in used])
 
 
