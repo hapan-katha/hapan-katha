@@ -520,7 +520,8 @@ KIT_PROPS = {
     "old": {"clay_pot": "a clay pot (any pot, jar or bowl)", "money_bag": "a cloth pouch of gold coins",
             "coin": "one gold coin", "scroll": "a rolled letter", "lantern": "a lamp", "torch": "a burning torch",
             "broom": "a broom", "fish": "a fish", "flowers": "a bunch of flowers", "map": "a map",
-            "door": "a whole wooden house door, carried (taken off its hinges)"},
+            "door": "a whole wooden house door, carried (taken off its hinges)",
+            "closed_umbrella": "a big umbrella, rolled up and NOT opened, held like a stick"},
     "new": {"phone": "a phone", "book": "a book", "letter": "a letter", "umbrella": "an umbrella", "mug": "a cup of tea",
             "gift": "a wrapped gift", "cake": "a cake", "flowers": "flowers", "magnifier": "a magnifying glass",
             "map": "a map", "ice_cream": "an ice cream", "broom": "a broom", "fish": "a fish", "coin": "a coin",
@@ -721,6 +722,37 @@ SERIES_JOKES = [
     "straight line: through the paddy mud, through the thorn bushes and through the tank, arriving soaked, muddy "
     "and covered in thorns, long after him. Proud answer: 'ඔබතුමා කිව්වේ කෙටි පාරෙන් එන්න කියලනේ!' SHOW IT WITH: "
     "run, fall, tremble; cards: two muddy footprint trails going straight through a paddy field and a thorn bush.",
+    "'කුඩේ අරගෙන යන්න!' (take the umbrella): it looks like rain, Mahadenamutta hands Golaya his big umbrella "
+    "and says take the umbrella. It pours; Golaya walks the whole way home soaked to the skin, the umbrella "
+    "closed under his arm, perfectly dry. Proud answer: 'ඔබතුමා කිව්වේ කුඩේ අරගෙන යන්න කියලනේ! ඉහලන්න කිව්වේ "
+    "නෑනේ!' SHOW IT WITH: prop closed_umbrella on Golaya in the rain scene, walk, rain, tremble (cold); card: a closed black umbrella, bone dry, "
+    "leaning on a wall beside a big puddle.",
+    "'කාවවත් ගෙදරට ගන්න එපා!' (let nobody into the house): Mahadenamutta goes to the fair and orders them to let "
+    "nobody in. He comes back late at night tired and they will not let HIM in either; he sleeps on the veranda "
+    "step. Proud answer: 'ඔබතුමා කිව්වේ කාවවත් ගෙදරට ගන්න එපා කියලනේ!' SHOW IT WITH: point, shrug, sit "
+    "(Mahadenamutta outside), zzz, night; card: a closed hut door at night with a walking stick leaning on it.",
+    "'මට නොකියා කොහේවත් යන්න එපා!' (don't go anywhere without telling me): Mahadenamutta lies down for his "
+    "afternoon sleep. Every few minutes a disciple wakes him: 'ගුරුතුමනි, මම වතුර බොන්න යනවා!', 'ගුරුතුමනි, මම "
+    "මිදුලට යනවා!' He never sleeps. Proud answer: 'ඔබතුමා කිව්වේ නොකියා කොහේවත් යන්න එපා කියලනේ!' SHOW IT "
+    "WITH: sit, zzz then jump awake, dizzy (Mahadenamutta); card: a reed mat and a pillow on a veranda floor.",
+    "'මම එනකම් මෙතනින් යන්න එපා!' (don't move from here until I come): at the market Mahadenamutta tells them "
+    "to wait right there. The market closes, it rains, night falls, he forgets them; next morning he finds them "
+    "on the very same spot, wet and sleepy. Proud answer: 'ඔබතුමා කිව්වේ ඔබතුමා එනකම් මෙතනින් යන්න එපා "
+    "කියලනේ!' SHOW IT WITH: idle, rain, tremble, zzz, a new scene next morning; card: an empty village market "
+    "at night in the rain.",
+    "'වැස්සත් පැළ වලට වතුර දාන්න!' (water the plants even if it rains): Mahadenamutta says water the plants "
+    "every day, even if it rains. It rains heavily; the disciples stand in the downpour pouring pots of water on "
+    "the drowning plants. Proud answer: 'ඔබතුමා කිව්වේ වැස්සත් වතුර දාන්න කියලනේ!' SHOW IT WITH: rain, prop "
+    "clay_pot, celebrate (proud); card: young plants in a garden bed completely under rain water.",
+    "'පොළෙන් ලාභම අඹ ටික ගේන්න!' (bring the cheapest mangoes): they come back proudly with the cheapest "
+    "mangoes in the market: rotten, black and full of flies. Proud answer: 'ඔබතුමා කිව්වේ ලාභම ඒවා ගේන්න "
+    "කියලනේ!' SHOW IT WITH: celebrate (proud), tremble (Mahadenamutta), bees as the flies; cards: a heap of "
+    "black rotten mangoes on a banana leaf with flies, a market stall with fresh golden mangoes.",
+    "'ඉර එළිය වැටෙන්න කලින් නැගිටින්න!' (be up before the sunrise): to go to the fair early. Afraid to oversleep, "
+    "they stay awake all night staring at the sky; at dawn they finally fall asleep and miss the fair. Proud "
+    "answer, half asleep: 'ඔබතුමා කිව්වේ ඉර එළිය වැටෙන්න කලින් නැගිටින්න කියලනේ! අපි නිදාගත්තේම නෑනේ!' SHOW IT "
+    "WITH: sit, night then a new scene at sunrise, zzz, angry Mahadenamutta; card: the sun rising over paddy "
+    "fields.",
 ]
 
 
@@ -844,9 +876,13 @@ Rules:
   surprising words); captions show them in yellow.
 - Never ask viewers to tag, share, like, follow or comment a specific word. A genuine, open question at the end
   of the caption is fine.
-- "caption": 1-2 Sinhala sentences that tease the surprise, then one easy, fun question Sri Lankans want to answer
-  (about their own life, e.g. "ඔයාගේ ගමේත් මහදැනමුත්තා කෙනෙක් ඉන්නවද? 😂").
-- "hashtags": 3 to 5, starting with "{PAGE_TAG}", e.g. "#සිංහල", "#SriLanka", "#SinhalaCartoon".
+- "post_title": the FIRST LINE of the Facebook post, the line that makes people stop scrolling and tap: 5 to 12
+  spoken Sinhala words about THIS story's funny situation, curious or cheeky, ending with one or two emojis
+  (e.g. "ගුරුතුමා කිව්වේ දොර බලාගන්න කියලා විතරයි... 😂🚪"). It teases the joke, NEVER tells the punchline, no
+  hashtags, no "watch till the end", no clickbait lies.
+- "caption": ONE short Sinhala sentence that adds to the post_title, then one easy, fun question Sri Lankans want
+  to answer (about their own life, e.g. "ඔයාගේ ගමේත් මහදැනමුත්තා කෙනෙක් ඉන්නවද? 😂").
+- "hashtags": exactly 3, starting with "{PAGE_TAG}", e.g. "#මහදැනමුත්තා", "#SinhalaCartoon".
 - "place": EXACTLY one of the kit's places (copy its words), then the time of day, e.g. "old village road,
   golden evening". The place is a painted background: never add objects to it (a well, a cart, a bridge, a
   tree to climb are picture cards).
@@ -872,7 +908,7 @@ Rules:
 
 Return ONLY JSON:
 {{"title": "max 6 Sinhala words", "hook": "2-5 Sinhala words", "hook_options": ["...", "...", "..."],
-  "highlights": ["word"], "caption": "...", "hashtags": ["{PAGE_TAG}", "..."],
+  "highlights": ["word"], "post_title": "...", "caption": "...", "hashtags": ["{PAGE_TAG}", "..."],
   "cast": {{"Name": {{"gender": "male", "shirt": "#hex", "pants": "#hex", "jacket": null, "hat": "none",
             "hat_color": "#hex", "hair": "short", "hair_color": "#hex", "mustache": false, "glasses": false,
             "build": "average", "prop": "none", "role": "none"}}}},
@@ -1122,6 +1158,10 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
         if isinstance(story.get(k), str):
             story[k] = FOREIGN.sub("", story[k])
     short_hook(story)
+    top = FOREIGN.sub("", str(story.get("post_title") or story.get("title") or "")).strip()
+    cap = str(story.get("caption") or "").strip()
+    if top and top not in cap:  # the post starts with a catchy line about THIS story (owner: "a title that can go viral")
+        story["caption"] = f"{top}\n\n{cap}" if cap else top
     for sc in story.get("scenes") or []:  # whoever speaks must be on screen (the engine keeps only 3)
         talk = []
         for b in sc.get("beats") or []:
@@ -1212,12 +1252,13 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
     picture_rules(story)  # once more: the engine's own check may have changed a shot
     _ERA["old"] = story.get("format") == "folk"
     key = series_of(story)
-    if key and not story.get("series"):  # "මහදැනමුත්තාගේ සැලසුම් #7" as the caption's first line
-        n = 1 + sum(1 for h in cb.load_history() if h.get("series") == key)
+    if key and not story.get("series"):  # kept for the history only (owner: no "මහදැනමුත්තාගේ සැලසුම් #7" line)
         story["series"] = key
-        story["caption"] = f"{SERIES[key]} #{n}\n{story.get('caption', '')}".strip()
     tags = [t if t.startswith("#") else "#" + t for t in (str(x).strip().replace(" ", "") for x in story["hashtags"]) if t]
-    story["hashtags"] = [PAGE_TAG] + [t for t in tags if t != PAGE_TAG][:4]
+    if focus_on() and story.get("format") == "folk":  # 3 relevant tags: more do nothing on Facebook (2026)
+        story["hashtags"] = [PAGE_TAG, "#මහදැනමුත්තා", "#SinhalaCartoon"]
+    else:
+        story["hashtags"] = [PAGE_TAG] + [t for t in tags if t != PAGE_TAG][:2]
     return story
 
 
@@ -1293,7 +1334,7 @@ def word_set(text):
 # How captions and the hook look on this page (chosen by the owner from previews)
 # Option "C", chosen by the owner on 1 Dec 2026 (A = old Toon Twist style, B = the stickman brief's 62 px)
 CAPTION_SIZE = 72      # px on a 1080x1920 video
-CAPTION_WORDS = 3      # up to this many words on screen at once
+CAPTION_WORDS = 2      # up to this many words on screen at once (owner: 2, so they move with the voice)
 CAPTION_LETTERS = 13   # ...if together they have at most this many visible letters
 CAPTION_Y = float(os.getenv("CAPTION_Y") or 0.78)  # height on screen (GitHub variable CAPTION_Y; 0.80 = lower)
 HOOK_ON_SCREEN = True  # the hook words also appear big at the top for the first 2.5 seconds
@@ -1634,6 +1675,46 @@ def _draw_door(ctx, hand, face):
     cb.fill_stroke(ctx, ink, 2)
 
 
+def _draw_closed_umbrella(ctx, hand, face):
+    """A big black umbrella, rolled up tight, held by its hooked handle and pointing at the ground (the joke
+    "take the umbrella": he took it, he never opened it)."""
+    hx, hy = hand
+    if hy > -60:
+        return
+    ink = cb.OUTLINE
+    tip = (hx + (8 if face >= 0 else -8), -12.0)
+    ctx.save()
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.move_to(hx, hy - 6)  # the hooked wooden handle above the fist
+    ctx.curve_to(hx, hy - 46, hx + 34, hy - 46, hx + 34, hy - 22)
+    ctx.set_source_rgb(*ink)
+    ctx.set_line_width(14)
+    ctx.stroke_preserve()
+    ctx.set_source_rgb(0.42, 0.26, 0.14)
+    ctx.set_line_width(8)
+    ctx.stroke()
+    top, bot = hy + 26, tip[1] - 40  # the rolled canopy: a long slim cone, tied in the middle
+    ctx.move_to(hx - 4, hy + 8)
+    ctx.line_to(hx - 26, top + (bot - top) * 0.35)
+    ctx.line_to(tip[0] - 5, bot)
+    ctx.line_to(tip[0] + 5, bot)
+    ctx.line_to(hx + 26, top + (bot - top) * 0.35)
+    ctx.line_to(hx + 4, hy + 8)
+    ctx.close_path()
+    cb.fill_stroke(ctx, (0.13, 0.13, 0.16), 5)
+    yy = top + (bot - top) * 0.5
+    ctx.rectangle(hx - 20, yy - 6, 40, 12)
+    cb.fill_stroke(ctx, (0.6, 0.15, 0.15), 3)
+    ctx.move_to(tip[0], bot)  # the metal tip
+    ctx.line_to(*tip)
+    ctx.set_source_rgb(*ink)
+    ctx.set_line_width(7)
+    ctx.stroke()
+    ctx.restore()
+    ctx.arc(hx, hy, 15, 0, 2 * math.pi)  # the fist on the handle
+    cb.fill_stroke(ctx, ink, 2)
+
+
 def draw_prop(ctx, name, hand, elbow, face, t):
     """Mahadenamutta's walking stick (polla): from the hand straight down to the floor, a curved handle on top.
     Every other prop is drawn by the engine as before."""
@@ -1641,6 +1722,8 @@ def draw_prop(ctx, name, hand, elbow, face, t):
         return _draw_kastane(ctx, hand, elbow, face)
     if name == "door":
         return _draw_door(ctx, hand, face)
+    if name == "closed_umbrella":
+        return _draw_closed_umbrella(ctx, hand, face)
     if name != "walking_stick":
         return _engine["draw_prop"](ctx, name, hand, elbow, face, t)
     hx, hy = hand
@@ -2169,7 +2252,8 @@ SAMPLE_STORY = {
         "හොරෙක්",
         "රන්"
     ],
-    "caption": "මහදැනමුත්තාගේ සැලසුම් #1\nගෝලයෝ කිව්ව දේම කළා 😂 ඔයාටත් මෙහෙම වචනෙට වචනේ වැඩ කරන යාළුවෙක් ඉන්නවද?",
+    "post_title": "ගුරුතුමා කිව්වේ ඇස් ඇරගෙන ඉන්න කියලා විතරයි... 😂👀",
+    "caption": "ගෝලයෝ කිව්ව දේම කළා. ඔයාටත් මෙහෙම වචනෙට වචනේ වැඩ කරන යාළුවෙක් ඉන්නවද?",
     "hashtags": [
         PAGE_TAG,
         "#මහදැනමුත්තා",
@@ -2536,8 +2620,8 @@ def add_inserts(story):
    idea, zzz = sleeping, sparkles = something magic or shiny, money_rain = money, confetti = celebration,
    bees = bees or wasps attacking).
    "prop" (optional): what the speaker HOLDS when the story is about a thing: clay_pot (any pot, jar or
-   bowl), money_bag, coin, scroll, lantern, torch, broom, fish, letter, umbrella, book, door (a whole house
-   door carried by a person). Mahadenamutta always
+   bowl), money_bag, coin, scroll, lantern, torch, broom, fish, letter, book, door (a whole house door
+   carried by a person), closed_umbrella (rolled up, never opened). Mahadenamutta always
    holds his walking stick and the king his sword: NEVER give those two a prop (a thing they use is held by
    the person giving it to them, or shown as a picture). Nobody who pulls a rope holds a prop.
 2) {f"PICTURES: a picture card appears above the characters while they talk. Choose up to {want} beat(s) "
@@ -3244,6 +3328,54 @@ def gemini_tts(text, voice, style, path):
     raise RuntimeError(last or "no TTS model answered")
 
 
+def voiced_words(text, clip, sr=None):
+    """Word times for a voice that gives none (Gemini): the words are spread over the parts of the clip where
+    someone is actually SPEAKING, skipping the silence at the start and end and the acted pauses in the middle,
+    Before, the words were spread evenly
+    over the whole clip and the captions ran ahead of or behind the voice."""
+    import numpy as np
+    sr = sr or cb.SR
+    ws = text.split()
+    n = len(clip)
+    if not ws or n < sr // 10:
+        return []
+    hop = int(sr * 0.02)
+    frames = max(1, n // hop)
+    energy = np.sqrt(np.add.reduceat(np.asarray(clip[: frames * hop], np.float32) ** 2,
+                                     np.arange(0, frames * hop, hop)) / hop)
+    loud = energy > max(0.012, 0.12 * float(np.percentile(energy, 95)))
+    # close tiny gaps (< 0.12 s) inside words, then find the spoken runs
+    gap = int(0.12 / 0.02)
+    idx = np.flatnonzero(loud)
+    if not len(idx):
+        return cb.estimate_words(text, n / sr)
+    runs, a, b = [], idx[0], idx[0]
+    for i in idx[1:]:
+        if i - b <= gap:
+            b = i
+        else:
+            runs.append((a, b + 1))
+            a = b = i
+    runs.append((a, b + 1))
+    speech = sum(r1 - r0 for r0, r1 in runs)
+    weights = [len(w) + 2 for w in ws]
+    total = float(sum(weights))
+    # spoken time -> clip time
+    def at(share, start):
+        left = share * speech
+        for r0, r1 in runs:  # a word that starts exactly where a run ends starts in the NEXT run
+            if left < r1 - r0 or (not start and left <= r1 - r0):
+                return (r0 + left) * 0.02
+            left -= r1 - r0
+        return runs[-1][1] * 0.02
+    out, acc = [], 0.0
+    for w, wt in zip(ws, weights):
+        s0, acc = acc, acc + wt
+        t0, t1 = at(s0 / total, True), at(acc / total, False)
+        out.append((t0, max(t0 + 0.08, t1), w))
+    return out
+
+
 def gemini_story(story, tmp):
     """Every beat acted by the character's own Gemini voice; raises on any failure (the caller falls back)."""
     from pathlib import Path as _P
@@ -3263,7 +3395,7 @@ def gemini_story(story, tmp):
             mood = EMOTION_STYLE.get(beat.get("emotion", ""), "") if beat["speaker"] != "narrator" else ""
             style = persona + (f", now {mood}" if mood else "")
             clip = gemini_tts(beat["text"], voice, style, _P(tmp) / f"gem_s{si}b{bi}.wav")
-            out.append((clip, []))
+            out.append((clip, voiced_words(beat["text"], clip)))
             time.sleep(1.0)  # be gentle with the free quota
     cb.log("Voices made with: Gemini TTS (" + ", ".join(f"{k}={v[0]}" for k, v in cast_voice.items()) + ")")
     return out
@@ -3328,6 +3460,7 @@ def install(module):
     cb.PROPS["kastane"] = (_p_kastane, "upright")
     cb.PROPS["clay_pot"] = (_p_clay_pot, "upright")
     cb.PROPS["door"] = (_p_clay_pot, "upright")  # drawn by this page's draw_prop (the entry only makes it valid)
+    cb.PROPS["closed_umbrella"] = (_p_clay_pot, "upright")
     cb.PROPS["money_bag"] = (_p_coin_pouch, cb.PROPS["money_bag"][1])
     if "bees" not in cb.EVENTS:
         cb.EVENTS["bees"] = (_ev_bees, "front", True)
