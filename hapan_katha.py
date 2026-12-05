@@ -394,6 +394,10 @@ SERIES_FORMULA = """THE FORMULA OF THIS SERIES (Mahadenamutta and his disciples;
    ("ඔබතුමා කිව්වේ ... කියලනේ!"). This is the punchline: the viewer hears the same words and laughs.
 6. (optional, the last beat) Mahadenamutta's short pompous reply that makes it worse.
 Never change the order's words between beat 1 and the proud answer: the joke IS that they are the same words.
+THE PROUD ANSWER is ONE short line (at most 8 words, said in 2-3 seconds): "ඔබතුමා කිව්වේ ... කියලනේ!", nothing explained after
+it; Mahadenamutta's optional last line is just as short. Short punchlines are funnier and make people share.
+SLAPSTICK IS CARTOON, NEVER PAIN: falls, bumps and mud end in stars, a dizzy wobble and a silly grin; nobody bleeds,
+cries from pain or gets hurt, and everybody is fine at the end (children watch too).
 The disciples NEVER doubt, question or argue with the order before doing it ("but master, why...?" kills the
 joke): they are eager, proud and sure they understood. Only the viewer sees the misunderstanding coming.
 WHAT THEY DID must be SEEN, not only told: the disciples on screen doing it (e.g. both standing with eyes wide
@@ -683,12 +687,12 @@ def next_unused(items):
 # it. Used after the classic tales, once each (same history as the classics); CLASSICS = no skips only the tales.
 SERIES_JOKES = [
     "'ඔළුව පාවිච්චි කරපන්!' (use your head): Mahadenamutta tells Golaya to use his head to fix the loose fence "
-    "post. Golaya proudly bangs the post into the ground with his own head, again and again, and falls down dizzy. "
+    "post. Golaya proudly taps the post into the ground with his round bald head, 'ටොක් ටොක් ටොක්!', sees stars and wobbles dizzy with a silly grin. "
     "Proud answer: 'ඔබතුමා කිව්වේ ඔළුව පාවිච්චි කරපන් කියලනේ!' SHOW IT WITH: dizzy, fall; card: a wooden fence post "
     "half hammered into red earth with a small dent on its top.",
     "'අත අරින්න එපා!' (don't let go): Mahadenamutta hands Golaya2 the goat's rope for the market and says never let "
-    "go. The goat runs off and drags Golaya2 through the whole village, the paddy field and the market, still "
-    "holding the rope. Proud answer: 'ඔබතුමා කිව්වේ අත අරින්න එපා කියලනේ!' SHOW IT WITH: pull, run, fall; cards: a "
+    "go. The goat runs off and Golaya2 is towed behind it like a kite, feet flying, through the paddy field and the "
+    "market, still holding the rope and waving proudly. Proud answer: 'ඔබතුමා කිව්වේ අත අරින්න එපා කියලනේ!' SHOW IT WITH: pull, run, fall; cards: a "
     "frightened white goat running down a village road trailing a long rope, a trampled paddy field.",
     "'ලිප නිවෙන්න දෙන්න එපා!' (don't let the fire go out): Mahadenamutta goes to bathe and tells them to keep the "
     "hearth burning. The firewood runs out, so they burn the broom, the stools, the mat... and his walking-stick "
@@ -703,23 +707,15 @@ SERIES_JOKES = [
     "kitchen. They wash the pots, the spoons... and the salt and the sugar, which melt away. Proud answer: "
     "'ඔබතුමා කිව්වේ හැම දේම හෝදලා තියන්න කියලනේ!' SHOW IT WITH: celebrate (proud), tremble (Mahadenamutta); "
     "place 'old village kitchen'; cards: a clay salt pot standing empty in a puddle of water, shining clean pots.",
-    "'හෙමින් ගිහින් වෙදමහත්තයාව එක්කන් එන්න!' (go gently, bring the doctor): Mahadenamutta has a stomach ache and "
-    "says go gently. They walk so slowly, step by step, that by the time they come back with the doctor it is "
-    "the next morning and the ache is gone. Proud answer: 'ඔබතුමා කිව්වේ හෙමින් යන්න කියලනේ!' SHOW IT WITH: walk "
-    "(very slow), sit (Mahadenamutta waiting), new scene next morning; card: a snail on a village road at sunrise.",
     "'කට වහගෙන ඉන්න!' (keep your mouth shut): Mahadenamutta is tired of their chatter and says keep your mouths "
     "shut. Then the neighbour's cow walks into his vegetable garden; the disciples see it and can only point and "
     "hum 'mm! mm!' while the cow eats everything. Proud answer (only now opening the mouth): 'ඔබතුමා කිව්වේ කට "
     "වහගෙන ඉන්න කියලනේ!' SHOW IT WITH: point, jump (trying to warn), tremble; card: a brown cow happily eating "
     "the last cabbage in a village vegetable garden.",
     "'හිස් අතින් යන්න එපා!' (don't go empty-handed): they are sent to a wedding with the order not to go empty "
-    "handed, so they arrive holding whatever was near: a broom, a clay pot with no lid and a live hen. Proud "
-    "answer: 'ඔබතුමා කිව්වේ හිස් අතින් යන්න එපා කියලනේ!' SHOW IT WITH: props broom and clay_pot, celebrate; "
-    "cards: a wedding table with a broom and a hen standing among the gifts.",
-    "'පොල් ගෙඩි වැටෙනකම් බලාගෙන ඉන්න!' (wait until the coconuts fall): Mahadenamutta says don't climb, wait until "
-    "the coconuts fall. They sit under the palm for days, growing hungry; a monkey up the tree eats every one. "
-    "Proud answer: 'ඔබතුමා කිව්වේ ගෙඩි වැටෙනකම් බලාගෙන ඉන්න කියලනේ!' SHOW IT WITH: sit, zzz, new scene days later; "
-    "card: a monkey high in a coconut palm holding a coconut.",
+    "handed, so they arrive holding whatever was near: a dried fish, a clay pot with no lid and a live hen. Proud "
+    "answer: 'ඔබතුමා කිව්වේ හිස් අතින් යන්න එපා කියලනේ!' SHOW IT WITH: props fish and clay_pot, chicken, "
+    "celebrate; card: a wedding gift table with a dried fish and a hen standing among the gifts.",
     "'කෙටි පාරෙන් එන්න!' (come by the short way): Mahadenamutta says hurry home by the short way. They come in a "
     "straight line: through the paddy mud, through the thorn bushes and through the tank, arriving soaked, muddy "
     "and covered in thorns, long after him. Proud answer: 'ඔබතුමා කිව්වේ කෙටි පාරෙන් එන්න කියලනේ!' SHOW IT WITH: "
@@ -746,11 +742,28 @@ SERIES_JOKES = [
     "mangoes in the market: rotten, black and full of flies. Proud answer: 'ඔබතුමා කිව්වේ ලාභම ඒවා ගේන්න "
     "කියලනේ!' SHOW IT WITH: celebrate (proud), tremble (Mahadenamutta), bees as the flies; cards: a heap of "
     "black rotten mangoes on a banana leaf with flies, a market stall with fresh golden mangoes.",
-    "'ඉර එළිය වැටෙන්න කලින් නැගිටින්න!' (be up before the sunrise): to go to the fair early. Afraid to oversleep, "
-    "they stay awake all night staring at the sky; at dawn they finally fall asleep and miss the fair. Proud "
-    "answer, half asleep: 'ඔබතුමා කිව්වේ ඉර එළිය වැටෙන්න කලින් නැගිටින්න කියලනේ! අපි නිදාගත්තේම නෑනේ!' SHOW IT "
-    "WITH: sit, night then a new scene at sunrise, zzz, angry Mahadenamutta; card: the sun rising over paddy "
-    "fields.",
+    # written to fit the kit exactly (owner, 5 Dec: "super jokes, but they must fit our video exactly")
+    "'එයාට අතක් දීපන්!' (give him a hand = help him): Golaya2 staggers along the village road under a heavy clay "
+    "pot of rice. Mahadenamutta orders Golaya: 'එයාට අතක් දීපන්!'. Golaya runs up, proudly holds out his empty "
+    "hand ('මෙන්න අත!') and just stands there; Golaya2 topples and the pot smashes. Proud answer: 'ඔබතුමා කිව්වේ "
+    "අතක් දීපන් කියලනේ! මම දුන්නනේ!' SHOW IT WITH: prop clay_pot on Golaya2, tremble (Golaya2), point (Golaya's "
+    "hand out), fall (Golaya2); card: a smashed clay pot with white rice spilled on a dusty village road.",
+    "'පරිස්සමෙන් පාර පැනපන්!' (cross the road carefully; පනිනවා also means to jump): on the way to the market "
+    "Mahadenamutta tells them to cross the road carefully. They take a run-up and JUMP across the road with "
+    "enormous leaps and land head first in the muddy ditch on the other side. Proud answer, covered in mud: "
+    "'ඔබතුමා කිව්වේ පරිස්සමෙන් පාර පැනපන් කියලනේ! අපි පැන්නා!' SHOW IT WITH: run, jump (proud, happy), fall, "
+    "dizzy; card: a deep muddy ditch beside a village road with mud splashed high.",
+    "'මම කරන දේම කරපන්!' (do exactly as I do): before a rich man's feast Mahadenamutta says do exactly as I do, "
+    "so nobody laughs at us. He trips on the step and falls: both disciples throw themselves down too. He gets up "
+    "dizzy: they wobble dizzy. He shouts 'මෝඩයෝ!': they shout 'මෝඩයෝ!' back at him. Proud answer: 'ඔබතුමා කිව්වේ "
+    "මම කරන දේම කරපන් කියලනේ!' SHOW IT WITH: fall together, dizzy together, point; place village market; card: a "
+    "long feast table with banana-leaf plates full of rice and curries.",
+    "'ඔළුව උස්සගෙන යන්න!' (walk with your head held high = be proud, not shy): before walking through the "
+    "village market Mahadenamutta says hold your heads high. They march with their noses pointing at the sky, "
+    "bump into each other and walk straight into a fruit stall: the whole pile of mangoes and bananas comes "
+    "tumbling down on them and they sit in the fruit with a banana on each head, still noses up. Proud answer: "
+    "'ඔබතුමා කිව්වේ ඔළුව උස්සගෙන යන්න කියලනේ!' SHOW IT WITH: walk (proud), dizzy, fall together, sit; place "
+    "village market; card: a toppled market fruit stall, mangoes and bananas rolling over the ground.",
 ]
 
 
