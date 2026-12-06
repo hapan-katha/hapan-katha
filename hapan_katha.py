@@ -399,6 +399,9 @@ clothes, a stuck pot) must be shown: by the kit (actions, props, icons), by a pi
 character card ("@Golaya: ..."). If none of these can show it, leave the line out.
 THE PROUD ANSWER is ONE short line (at most 8 words, said in 2-3 seconds): "ඔබතුමා කිව්වේ ... කියලනේ!", nothing explained after
 it; Mahadenamutta's optional last line is just as short. Short punchlines are funnier and make people share.
+NOBODY UNSEEN: every person or animal the story says comes, speaks, takes or gives something is ON SCREEN in
+that scene (in "characters"; at most ONE villager besides our three). Never "a guest came" or "the trader said"
+about someone the viewer does not see: he cannot know it happened.
 SLAPSTICK IS CARTOON, NEVER PAIN: falls, bumps and mud end in stars, a dizzy wobble and a silly grin; nobody bleeds,
 cries from pain or gets hurt, and everybody is fine at the end (children watch too).
 The disciples NEVER doubt, question or argue with the order before doing it ("but master, why...?" kills the
@@ -728,18 +731,9 @@ def next_unused(items):
 # it. Used after the classic tales, once each (same history as the classics); CLASSICS = no skips only the tales.
 SERIES_JOKES = [
     # 'use your head' removed (owner, 5 Dec 2026: the head-bang itself was never seen in the video)
-    # the chair joke again (owner, 6 Dec 2026: "make the things a story needs automatically; first the chair story"):
-    # the chair is now a MADE THING on Golaya's head, and the guest is never seen (the owner disliked the stranger)
-    "'අමුත්තෙක් ආවොත් පුටුවක් දෙන්න!' (if a guest comes, give him a chair): Mahadenamutta goes off to bathe and "
-    "tells the disciples: if a guest comes, give him a chair. A guest comes while he is away (the guest is NEVER "
-    "seen or heard and is not in the cast: the narrator only says he came). The disciples GIVE him the chair to "
-    "keep: Golaya carries it on his head along the village road, all the way to the guest's house. Mahadenamutta "
-    "comes back tired and has nowhere to sit ('කෝ මගේ පුටුව?'). Proud answer: 'ඔබතුමා කිව්වේ අමුත්තාට පුටුවක් "
-    "දෙන්න කියලනේ!' SHOW IT WITH: exactly 3 scenes: \"Mahadenamutta's veranda\" (the order and the happy "
-    "repeat), \"old village road\" with only Golaya and Golaya2 (the narrator says the guest came, then ONE "
-    "narrator line: Golaya carried the chair on his head to the guest's house; walk, proud; the bot puts the "
-    "chair on his head, do not give him a prop), \"Mahadenamutta's veranda\" again (he is back: tremble, "
-    "question_marks, then the proud answer with a shrug). No picture card of a chair.",
+    # The chair joke is gone for good (owner, 6 Dec 2026, its third try: "the guest is said to come but is never
+    # seen, so nobody knows if he came; no humour, it does not fit, it feels made up"). Lesson: a story never leans
+    # on a person nobody sees, and "give him a chair" = "give it away" is not a mistake a Sinhala listener makes.
     "'අත අරින්න එපා!' (don't let go): Mahadenamutta hands Golaya2 the goat's rope for the market and says never let "
     "go. The goat runs off and Golaya2 is towed behind it like a kite, feet flying, through the paddy field and the "
     "market, still holding the rope and waving proudly. Proud answer: 'ඔබතුමා කිව්වේ අත අරින්න එපා කියලනේ!' SHOW IT WITH: pull, run, fall; cards: a "
@@ -841,12 +835,6 @@ JOKE_KEYS = {
     "ලිප නිවෙන්න": ("a clay village hearth with a big fire burning a broken wooden stool, a broom and a reed mat "
                     "stuffed into it, sparks flying up",
                     r"පුටු|කොස්ස|පැදුර|ලිපට|දැම්ම|පිච්ච", "the disciples burning the furniture to keep the fire going"),
-    "පුටුවක් දෙන්න": ("@Golaya: walking proudly along a village road with a simple wooden chair balanced on top "
-                      "of his head", r"ඔළුව|ඔලුව|උස්සගෙන|උස්සන්|ගෙනිච්ච|ගෙනිහි|ගෙනියන|අරගෙන ගි|අරන් ගි|තියාගෙන|කරේ",
-                      "Golaya carrying the chair away on his head",
-                      {"who": "Golaya", "name": "chair", "what": "a simple old wooden village chair with four "
-                       "legs and a straight back", "word": "පුටුව", "carry": "head", "size": "big",
-                       "line_only": True}),  # only while he carries it away: it is gone when the master is back
     "හැම දේම හෝදලා": ("@Golaya: proudly scrubbing a clay pot full of white salt in a tub of water, the salt "
                       "melting away into the water", r"ලුණු|සීනි|හේද|සෝද", "the disciples washing the salt and sugar away"),
     "කට වහගෙන": ("a brown cow happily eating the last cabbage in a village vegetable garden, half eaten cabbages "
@@ -913,12 +901,21 @@ def force_key_card(story):
     first_scene = len(story["scenes"][0]["beats"]) if len(story["scenes"]) > 1 else 1
     proud = [i for i, b in enumerate(beats) if "කිව්වේ" in b.get("text", "")]
     end = proud[-1] if proud else len(beats)
-    pool = [i for i in range(first_scene, end) if find and re.search(find, beats[i].get("text", ""))]
+    doer = lambda k: beats[k].get("speaker") != "Mahadenamutta"  # the master finds out; he never does the deed
+    pool = [i for i in range(first_scene, end) if doer(i) and find and re.search(find, beats[i].get("text", ""))]
     pool.sort(key=lambda i: (beats[i].get("speaker") != "narrator", -i))  # the narrator tells the deed; the
     # last such line, as the first one is often the set-up ("he gave Golaya2 the goat's rope", 5 Dec 2026)
-    i = pool[0] if pool else max(first_scene, end - 1)
-    if not 0 <= i < len(beats):
+    if not pool:
+        # No line names the deed with the words we know. The old guess ("the line before the proud answer") put
+        # the chair on Golaya's head while the master asked "where is my chair?" (6 Dec 2026). The deed is told
+        # before the master finds out: the narrator's last line before his first line after the opening scene.
+        found = next((k for k in range(first_scene, end) if not doer(k)), end)
+        pool = [k for k in range(first_scene, found) if beats[k].get("speaker") == "narrator"][-1:] \
+            or list(range(first_scene, found))[-1:]
+    if not pool:
+        cb.log("Key picture: no line tells the deed, so no card is forced (the storyboard decides)")
         return story
+    i = pool[0]
     for j in (i - 1, i + 1):  # never two cards in a row: the key picture wins
         if 0 <= j < len(beats) and beats[j].get("insert"):
             beats[j].pop("insert")
@@ -986,7 +983,7 @@ def key_viewer_check(video, beats):
             lines.append(f"Frame {len(frames)}: {who} says \"{b.get('text', '')}\"")
     if not frames:
         return None
-    qa = cb.gemini_vision(f"""You are a first-time viewer scrolling Facebook Reels. These {len(frames)} frames are from one short
+    qa = sharp_vision(f"""You are a first-time viewer scrolling Facebook Reels. These {len(frames)} frames are from one short
 cartoon video, in order (one per line). What you hear during each frame:
 {chr(10).join(lines)}
 
@@ -1000,7 +997,7 @@ cartoon video, in order (one per line). What you hear during each frame:
    A picture of only the object, or people just standing while the narrator tells it, is NOT shown.
    "key_shown": true or false, and "key_frame": the frame number that shows it (0 if none).
 Return ONLY JSON: {{"story": "...", "clarity": 0, "funny": 0, "problems": ["frame N: ..."], "key_shown": false,
-"key_frame": 0}}""", frames)
+"key_frame": 0}}""", frames, "Viewer judge")
     if isinstance(qa, dict) and qa.get("key_shown") is False:
         cb.log(f"KEY MOMENT NOT SEEN in the video ({moment}): this joke is set aside for this run")
         qa["problems"] = list(qa.get("problems") or []) + [f"the key moment is never seen: {moment}"]
@@ -1509,6 +1506,19 @@ def proud_answer(story):
         return story
     m = re.search(r"Proud answer[^']*'([^']+)'", joke)
     beats = [b for sc in story["scenes"] for b in sc["beats"]]
+    if m:
+        # The punchline comes last: the polish once added "now let us be guests there and sit on it!" after it
+        # (6 Dec 2026). Only ONE short reply of the master may follow a disciple's proud answer.
+        last = story["scenes"][-1]["beats"]
+        p = max((k for k, x in enumerate(last) if "කිව්වේ" in x.get("text", "")
+                 and x.get("speaker") in ("Golaya", "Golaya2")), default=None)
+        if p is not None:
+            keep = [x for x in last[p + 1:] if x.get("speaker") == "Mahadenamutta"][:1]
+            if len(keep) != len(last) - p - 1:
+                del last[p + 1:]
+                last.extend(keep)
+                cb.log("Lines after the proud answer were cut: the punchline comes last")
+            return story
     if not m or any("කිව්වේ" in b.get("text", "") for b in beats[-3:]):
         return story
     last = story["scenes"][-1]
@@ -3018,8 +3028,8 @@ def add_inserts(story):
    "label" (only on 1 to 3 beats, never on beat 0): a short Sinhala NAME TAG shown at the top so a viewer
    without sound still follows: WHO this is the first time a new person appears, WHERE we are when the place
    changes, or WHEN it is, only on the first beat AFTER time has really passed (a new scene: that night, the
-   next day). 1 to 4 words that fit THIS story: a person's name ("ගමේ ගොවියා"), a place ("පොළේ"), a time
-   ("පහුවදා උදේ"); NEVER what happens (not "දොර ගැලවීම"). Never a whole sentence, NEVER any word that is in that beat's
+   next day). 1 to 4 words that fit THIS story: a person's name ("ගමේ ගොවියා"), a place ("පොළේ"), or a time
+   (only when the lines themselves say that time has passed); NEVER what happens (not "දොර ගැලවීම"). Never a whole sentence, NEVER any word that is in that beat's
    spoken line (the caption already shows those), never on two beats in a row, never about a time that has
    not come yet.
    "icon" (optional, only where it really fits): one of {ICONS_OK} (question_marks = confusion, lightbulb = an
@@ -3119,6 +3129,10 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
             new_face = b.get("speaker") not in ("narrator", None) and all(
                 x.get("speaker") != b["speaker"] for x in beats[:i])
             ours = re.search(r"මහ|දැනමු|දේනමු|ගෝල|රජ|අන්දරේ", lab)  # viewers know them; Gemini misspelt the name
+            if re.search(r"පහුව|පසුව|උදේ|උදෑස|රෑ|රාත්‍ර|හවස|සවස|දවල්|දවස|පැය|පස්සේ|මැදියම", lab):
+                before = scene_of[i - 1].get("light") if i > 0 else None  # a time tag needs time to have passed:
+                if not new_scene or scene_of[i].get("light") == before:   # the light of the new scene is different
+                    lab = ""
             if lab and i > 0 and (new_scene or new_face) and len(lab.split()) <= 3 and len(lab) <= 18 \
                     and labels < 4 and repeats == 0 and not prev_has and not ours:
                 b["label"] = lab
@@ -4186,6 +4200,38 @@ def board_sheet(frames, path):
         pass
 
 
+def sharp_vision(prompt, images, what="Picture judge"):
+    """The picture checks with the STRONGEST model, on the paid key when the writing is paid. (Owner's run,
+    6 Dec 2026: the free lite model passed a storyboard in which a chair stood on Golaya's head while the master
+    asked where his chair was, and the disciples "ran off with the chair" with no chair in the picture.) If no
+    strong model answers, the engine's lite check is used."""
+    import base64
+    if (os.getenv("PICTURE_JUDGE") or "").strip().lower() in ("lite", "free"):  # the owner's switch back to free
+        return cb.gemini_vision(prompt, images)
+    if not cb.OFFLINE:
+        body = {"contents": [{"parts": [{"text": prompt}] + [
+            {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(im).decode()}} for im in images]}],
+            "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}}
+        try:
+            full = [m for m in cb.gemini_models() if "lite" not in m and m not in _SLOW][:2]
+        except Exception:
+            full = []
+        paid = bool(TTS_KEY and PAID_WRITING)
+        for model in full:
+            try:
+                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                  params={"key": TTS_KEY if paid else cb.GEMINI_KEY}, json=body, timeout=150)
+                if not r.ok:
+                    continue
+                text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                out = json.loads(text.strip().removeprefix("```json").removesuffix("```"))
+            except Exception:
+                continue
+            cb.log(f"{what}: {model}{' [paid key]' if paid else ''}")
+            return out
+    return cb.gemini_vision(prompt, images)
+
+
 def board_check(story, frames, beats):
     """A viewer AI reads the storyboard: which lines do not show what their words say? None = it could not run.
     Returns {"bad": {line number: {"sees", "problem"}}, "key_shown": True / False / None}."""
@@ -4204,7 +4250,7 @@ def board_check(story, frames, beats):
 THE KEY MOMENT of this story is: "{moment}". Look only at the pictures: is it really SHOWN in at least one frame
 (you see it happening, or its clear result with the person in it, on the stage or on a picture card)?
 "key_shown": true or false, "key_frame": that frame's number (0 if none).""" if moment else "")
-    r = cb.gemini_vision(f"""These {len(shots)} pictures are the STORYBOARD of one short Sinhala cartoon: one still for each spoken
+    r = sharp_vision(f"""These {len(shots)} pictures are the STORYBOARD of one short Sinhala cartoon: one still for each spoken
 line, in order (the first words of the line are also written on the picture). The cartoon is not built yet. Find
 the lines whose PICTURE does not show what the WORDS say, so they can be repaired first.
 What is said at each frame:
@@ -4217,15 +4263,23 @@ For every frame decide "ok":
 - A still cannot show movement. Walking, running, trembling, jumping or pulling may look like standing. That is
   fine: NEVER mark a frame wrong because movement is missing.
 - Pure talk (an order, a happy "yes", a question, a proud answer) is ok when the person talking is in the picture.
-- ok = false ONLY when: the words name a thing, an animal or a result that matters for the story and it is nowhere
-  in the picture (not in a hand, not on a head, not on the ground, not on the picture card); OR the picture shows a
-  DIFFERENT thing than the words say (a door when they say a chair); OR the person the line is about is not in the
-  picture; OR a face clearly says the opposite of the words (red with anger while happily obeying or giving a calm
-  order).
-"sees": 6 to 14 English words, what the picture really shows. "problem": one short English sentence saying what
-is missing or wrong ("" when ok).{key_q}
+- First write "sees" for the frame (6 to 14 English words: who is in it, what each one holds or has on the head,
+  what the picture card shows, what a name tag at the top says). Then judge. ok = false when ANY of these is true:
+  a) the words say someone carries, takes, brings, holds or runs off with a thing, and nobody in the picture has
+     that thing and no picture card shows it;
+  b) the words name a thing, an animal or a result that matters for the story and it is nowhere in the picture;
+  c) the picture shows a DIFFERENT thing than the words say (a door when they say a chair);
+  d) the picture shows a thing the words say is GONE, lost or given away (someone asks "where is my chair?" while a
+     chair is standing or carried right there);
+  e) the words say a person or an animal comes, arrives, leaves, speaks or is given something, and that person or
+     animal is not in the picture;
+  f) the person the line is about is not in the picture;
+  g) a face clearly says the opposite of the words (red with anger while happily obeying or giving a calm order);
+  h) a name tag at the top says a time or a place the words contradict.
+"problem": one short English sentence saying what is missing or wrong, with the letter of the test ("" when ok).
+Be strict: a viewer with the sound off must be able to follow the story from these pictures alone.{key_q}
 Return ONLY JSON: {{"frames": [{{"frame": 1, "ok": true, "sees": "", "problem": ""}}], "key_shown": true, "key_frame": 0}}""",
-                         shots)
+                     shots, "Storyboard judge")
     if not isinstance(r, dict) or not isinstance(r.get("frames"), list):
         return None
     bad = {}
@@ -4394,12 +4448,16 @@ def storyboard(story):
             cb.log("Storyboard repair: " + "; ".join(done))
             make_things(story)
             picture_rules(story)
-        story["storyboard"] = {"rounds": 2, "problems": [p["problem"] for p in (res or {}).get("bad", {}).values()]}
-        if res and res["key_shown"] is False:
+        left = (res or {}).get("bad", {})
+        story["storyboard"] = {"rounds": 2, "problems": [p["problem"] for p in left.values()]}
+        if res and (res["key_shown"] is False or len(left) >= 3):
             story["board_failed"] = True
             _SET_ASIDE.add(str(story.get("theme", ""))[:69])
-            cb.log("Storyboard: the key moment still cannot be shown. This joke is set aside now, before any voice "
-                   "is made: a new story is written")
+            cb.log(("Storyboard: the key moment still cannot be shown." if res["key_shown"] is False else
+                    f"Storyboard: {len(left)} lines still do not show their words.")
+                   + " This story is set aside now, before any voice is made: a new story is written")
+        elif left:
+            cb.log(f"Storyboard: going on with {len(left)} line(s) that could not be repaired (look at the draft)")
     except Exception as e:  # a storyboard problem never costs a video
         cb.log(f"Storyboard skipped ({type(e).__name__}: {e})")
     return story
