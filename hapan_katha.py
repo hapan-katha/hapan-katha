@@ -837,8 +837,8 @@ JOKE_KEYS = {
                     r"පුටු|කොස්ස|පැදුර|ලිපට|දැම්ම|පිච්ච", "the disciples burning the furniture to keep the fire going"),
     "හැම දේම හෝදලා": ("@Golaya: proudly scrubbing a clay pot full of white salt in a tub of water, the salt "
                       "melting away into the water", r"ලුණු|සීනි|හේද|සෝද", "the disciples washing the salt and sugar away"),
-    "කට වහගෙන": ("a brown cow happily eating the last cabbage in a village vegetable garden, half eaten cabbages "
-                 "all around it", r"හරක|එළදෙන|ගව|එළවළු|ගෝවා", "the cow eating the vegetable garden"),
+    "කට වහගෙන": ("a brown cow with a big green cabbage leaf hanging out of its open chewing mouth, standing in a "
+                 "village vegetable garden among bitten half eaten cabbages", r"හරක|එළදෙන|ගව|එළවළු|ගෝවා", "the cow eating the vegetable garden"),
     "හිස් අතින් යන්න": ("@Golaya: standing proudly at a wedding gift table holding a plump brown hen under one arm and a "
                         "dried fish in the other", r"කුකුළ|කරවල|මාළු|තෑගි", "the disciples arriving at the "
                         "wedding with a hen and a dried fish as gifts",
@@ -873,6 +873,45 @@ JOKE_KEYS = {
                      "head, his nose pointing proudly up at the sky", r"කෙසෙල්|ගෙඩි|කඩේ|ඔළුව උඩ",
                      "the disciples crashing into the fruit stall and sitting with bananas on their heads"),
 }
+
+
+# THE RESULT, WHEN THE MASTER FINDS OUT (owner, 6 Dec 2026, about the published cow video: "it was as expected; with
+# these it would be superb": the master asked who had eaten his garden and no eaten garden was to be seen). A second
+# picture card for his first line after the deed. Each text says what IS in the picture, never what is missing:
+# the painter drew whole cabbages for "an empty garden with no cabbages left".
+JOKE_AFTER = {
+    "අත අරින්න එපා": "a frayed end of rope lying in brown mud with a trail of goat hoof prints leading away into "
+                     "the distance",
+    "ලිප නිවෙන්න": "a heap of grey ash with burnt black chair legs and a charred broom handle in front of a clay "
+                   "village hearth",
+    "හැම දේම හෝදලා": "two clay pots lying on their sides on a wet kitchen floor in a big puddle of milky white "
+                     "water",
+    "කට වහගෙන": "a bare garden bed of trampled brown soil with short bitten green stumps and deep cow hoof "
+                "prints, a broken stick fence beside it",
+    "හිස් අතින් යන්න": "a wedding gift table covered with a white cloth and wrapped presents, a brown hen standing "
+                       "on it beside a dried fish",
+    "කෙටි පාරෙන් එන්න": "a trail of wet muddy footprints and broken thorn twigs across a clean polished veranda "
+                        "floor",
+    "කුඩේ අරගෙන යන්න": "a dry rolled up black umbrella lying on a veranda floor beside a big puddle of rain water "
+                       "and wet footprints",
+}
+
+
+def after_card(story, beats, i):
+    """The result card on the master's first line after the deed (line i), when it has room."""
+    theme = str(story.get("theme") or "")
+    text = next((t for saying, t in JOKE_AFTER.items() if saying in theme[:80]), None)
+    if not text or any(b.get("insert") == text for b in beats):
+        return
+    j = next((k for k in range(i + 1, len(beats)) if beats[k].get("speaker") == "Mahadenamutta"), None)
+    if j is None or j == i + 1:  # (never two cards in a row: the key picture was a moment ago)
+        j = next((k for k in range(i + 2, len(beats)) if beats[k].get("speaker") == "Mahadenamutta"), None)
+    if j is None or "කිව්වේ" in beats[j].get("text", ""):
+        return
+    if j + 1 < len(beats) and beats[j + 1].get("insert"):
+        beats[j + 1].pop("insert")
+    beats[j]["insert"] = text
+    cb.log(f"Result picture on beat {j} (the master finds out): {text}")
 
 
 def joke_key(story):
@@ -927,6 +966,7 @@ def force_key_card(story):
     if i + 1 < len(beats):
         beats[i + 1]["pause"] = True  # a breath after the key picture: a gag needs time to be understood
     cb.log(f"Key picture of the joke on beat {i}: {card}")
+    after_card(story, beats, i)
     if thing:
         give_joke_thing(story, beats, i, thing)
     return story
@@ -3746,6 +3786,33 @@ def props_fit_words(story):
     return story
 
 
+_HUM = re.compile(r"[\sම්\u200dහංඃ!?.,…~\-]+")
+_SHUT = []  # (start, end) of the lines hummed through a shut mouth, in the film being drawn right now
+
+
+def hum_line(text):
+    """A line that is only a hum behind shut lips ("ම්ම්! ම්ම්!"), not words."""
+    t = str(text or "")
+    return "ම්" in t and bool(_HUM.fullmatch(t))
+
+
+def shut_render(story, voice, audio, beats, out_path, tmp):
+    """A hummed line keeps the lips SHUT (the published cow video, 6 Dec 2026: the joke is "keep your mouth shut",
+    yet the disciples' mouths opened and closed with the humming sound, like talking)."""
+    _SHUT[:] = [(b["start"], b["end"]) for b in beats if hum_line(b.get("text"))]
+    try:
+        return _engine["render"](story, voice, audio, beats, out_path, tmp)
+    finally:
+        _SHUT[:] = []
+
+
+def shut_levels(voice, n):
+    lv = _engine["mouth_levels"](voice, n)
+    for a, z in _SHUT:
+        lv[max(0, int(a * cb.FPS) - 1):int(z * cb.FPS) + 2] = 0.0
+    return lv
+
+
 def series_moods(story):
     """The series' faces (owner's reels, 5 Dec 2026: Mahadenamutta red with anger while only GIVING the order, a
     disciple red with anger when he proudly refuses to let go). The disciples are never angry: they are proud,
@@ -3760,6 +3827,8 @@ def series_moods(story):
             who = b.get("focus") or b.get("speaker")
             if who in ("Golaya", "Golaya2") and b.get("emotion") == "angry":
                 b["emotion"] = "smug"
+            if hum_line(b.get("text")) and b.get("emotion") in ("happy", "shocked", "crying"):
+                b["emotion"] = "nervous"  # those three faces have an OPEN mouth; this one is pressed shut
             reac = b.get("reactions") or {}
             for n in ("Golaya", "Golaya2"):
                 if reac.get(n) == "angry":
@@ -3885,10 +3954,14 @@ def char_shift(action, at, face):
 
 def stage_shot(beat, xs, feet, s, fall=0.0, ext=0.0):
     xs = {n: min(max(x, 0.1 * cb.W), 0.9 * cb.W) for n, x in xs.items()}  # the camera never chases a runner out
+    # A card that could not be painted leaves no hole: the line is framed like any other. (The published cow
+    # video, 6 Dec 2026: "who ate my garden?" was shown from far away under half a picture of empty roof, because
+    # the frame still kept room for a card the painter had failed twice.)
+    card = beat.get("insert") if _CARDS.get(beat.get("insert"), True) is not None else None
     z, cx, cy, rot, bg_dy = _engine["stage_shot"](beat, xs, feet, s, fall, ext)
     if os.getenv("HAPAN_STAGE") == "old":
         return z, cx, cy, rot, bg_dy
-    if beat.get("action") == "run" and not beat.get("insert"):  # room to run: the camera stays where the
+    if beat.get("action") == "run" and not card:  # room to run: the camera stays where the
         key = id(beat)                                              # runners started, so they dash out of it
         if key not in _RUN_CAM:
             span = (max(xs.values()) - min(xs.values())) if xs else 0
@@ -3898,7 +3971,7 @@ def stage_shot(beat, xs, feet, s, fall=0.0, ext=0.0):
         z, cx = _RUN_CAM[key]
         cy = feet - 0.30 * cb.H / z
         rot = 0.0
-    elif beat.get("action") == "pull" and not beat.get("insert"):  # everybody on the rope, and the rope itself
+    elif beat.get("action") == "pull" and not card:  # everybody on the rope, and the rope itself
         way = pull_way(beat, xs)
         lo, hi = (min(xs.values()), max(xs.values())) if xs else (cb.W / 2, cb.W / 2)
         front, back = 0.09 * cb.W, 0.13 * cb.W  # the fists reach forward, the heads lean back
@@ -3918,13 +3991,13 @@ def stage_shot(beat, xs, feet, s, fall=0.0, ext=0.0):
                     break
         cy = feet - 0.22 * cb.H / z  # a little higher than usual: the rope and the fists stay above the caption
         rot = 0.0
-    elif fall and not beat.get("insert") and (beat.get("together") or beat["shot"] in ("wide", "far")):
+    elif fall and not card and (beat.get("together") or beat["shot"] in ("wide", "far")):
         span = (max(xs.values()) - min(xs.values())) if xs else 0  # several people sit down hard: show them all
         z = max(1.25, min(1.8, 0.75 * cb.W / (span + 0.2 * cb.W)))
         cx = sum(xs.values()) / max(1, len(xs))
         cy = feet - 0.17 * cb.H / z  # they sit above the caption line, also after the camera's push-in
         rot = 0.0
-    elif fall and not beat.get("insert"):  # one person sat down hard: look at them, legs and all
+    elif fall and not card:  # one person sat down hard: look at them, legs and all
         z = min(z, 2.0)
         cx = xs.get(beat["focus"], cx)
         cy = feet - 0.16 * cb.H / z
@@ -3935,13 +4008,13 @@ def stage_shot(beat, xs, feet, s, fall=0.0, ext=0.0):
         z = max(1.3, min(2.0, fit * cb.W / (span + 0.17 * cb.W)))
         cx = sum(xs.values()) / max(1, len(xs))
         cy = feet - 0.30 * cb.H / z  # feet at 80 % of the frame
-    elif beat.get("insert") and cb.INSERT_PANEL:  # a picture card is up: everybody whole, under the card
+    elif card and cb.INSERT_PANEL:  # a picture card is up: everybody whole, under the card
         span = (max(xs.values()) - min(xs.values())) if xs else 0
         z = max(1.45, min(2.3, 0.78 * cb.W / (span + 0.17 * cb.W)))
         cx = sum(xs.values()) / max(1, len(xs))
         cy = feet - 0.34 * cb.H / z  # feet at 84 %, heads (crowns too) below the card
         rot = 0.0
-    if (beat.get("prop") == "door" or beat.get("load") == "ground") and not beat.get("insert"):  # the whole door (or a made thing standing beside him) must be in the picture: it
+    if (beat.get("prop") == "door" or beat.get("load") == "ground") and not card:  # the whole door (or a made thing standing beside him) must be in the picture: it
         x = xs.get(beat.get("focus"), cx)                       # stands beside him, on the side he faces
         f = 1 if len(xs) == 1 or x < cb.W / 2 else -1
         z = 2.3 if len(xs) == 1 else 1.9
@@ -4343,22 +4416,30 @@ For every frame decide "ok":
   * small differences of amount or detail: "the cow ate ALL the cabbages" is shown well enough by a cow eating
     among half-eaten cabbages; "shining pots" by clean pots.
   Judge like a kind viewer who wants to follow the story with the sound off, not like a proofreader.
-"problem": one short English sentence saying what is missing or wrong, with the letter of the test ("" when ok).{key_q}
-Return ONLY JSON: {{"frames": [{{"frame": 1, "ok": true, "kind": "", "sees": "", "problem": ""}}], "key_shown": true,
-"key_frame": 0}}""", shots, "Storyboard judge")
+"problem": one short English sentence saying what is missing or wrong, with the letter of the test ("" when ok).
+"wish_card": for AT MOST TWO frames of the whole storyboard that are ok and have no picture card, but where a card
+would make the story clearer with the sound off (the master asks who ate his garden: show the ruined garden; they
+say the salt is gone: show the empty pots). Write the card yourself: ONE English sentence of 14 to 26 words that
+describes a picture of THINGS, animals or a place only, never people. Say what IS in the picture, never what is
+missing (not "a garden with no cabbages left" but "a bare bed of trampled brown soil with short bitten stumps and
+hoof prints"). "" for every other frame.{key_q}
+Return ONLY JSON: {{"frames": [{{"frame": 1, "ok": true, "kind": "", "sees": "", "problem": "", "wish_card": ""}}],
+"key_shown": true, "key_frame": 0}}""", shots, "Storyboard judge")
     if not isinstance(r, dict) or not isinstance(r.get("frames"), list):
         return None
-    bad = {}
+    bad, wishes = {}, {}
     for it in r["frames"]:
         try:
             i = line_of[int(it.get("frame"))]
         except (TypeError, ValueError, KeyError, AttributeError):
             continue
+        if it.get("ok") is not False and len(str(it.get("wish_card") or "").split()) >= 8 and len(wishes) < 2:
+            wishes[i] = re.sub(r"\s+", " ", str(it["wish_card"])).strip(" .")[:220]
         if it.get("ok") is False and str(it.get("problem") or "").strip():
             kind = "contradiction" if "contra" in str(it.get("kind") or "").lower() else "missing"
             bad[i] = {"sees": str(it.get("sees") or "")[:160], "problem": str(it.get("problem"))[:200], "kind": kind}
     key = r.get("key_shown") if moment and isinstance(r.get("key_shown"), bool) else None
-    return {"bad": bad, "key_shown": key, "key_frame": r.get("key_frame")}
+    return {"bad": bad, "key_shown": key, "key_frame": r.get("key_frame"), "wishes": wishes}
 
 
 def board_fixes(story, bad, key_missing):
@@ -4408,7 +4489,7 @@ What you may set on a line (leave out what should stay):
   wrong card away. Lines that have a card now: {cards}; never give two lines in a row a card.
 Mahadenamutta holds only his walking stick. Choose the smallest change that lets a viewer SEE what the words say.
 A thing you put in a hand is held on THAT line only. For a [contradiction] the usual repair is to take the wrong
-thing away ("prop": "none", or "card": ""). For a narrator's line about a result, a picture card is usually best.
+thing away: "prop": "none" empties the hands of EVERYBODY on that line and after it; "card": "" removes the card. For a narrator's line about a result, a picture card is usually best.
 A line you cannot repair with these: leave it out.
 Return ONLY JSON: {{"fixes": [{{"i": 0, "who": "", "emotion": "", "action": "", "prop": "", "new_thing": null, "card": null}}]}}""",
                       temperature=0.3) or {}
@@ -4465,9 +4546,14 @@ def apply_fixes(story, fixes, allowed):
                 b.setdefault("give", {}).pop(who, None)
                 _this_line_only(scene_of[i], b, who)
                 what.append(f"new thing {name} ({CARRY_WORDS[spec['carry']]})")
-        elif prop == "none" and who in on and who != "Mahadenamutta":
+        elif prop == "none":
+            # EVERYBODY's hands on that line (the master keeps his stick). 6 Dec 2026: "the salt has melted away"
+            # while both disciples held pots full of salt; the repair emptied only the hands of the one the
+            # camera looked at, the other still held his pot, and a good story was set aside for it.
             b.pop("prop", None)
-            b.setdefault("give", {})[who] = "none"
+            for n in on:
+                if n != "Mahadenamutta":
+                    b.setdefault("give", {})[n] = "none"
             what.append("hands empty")
         elif (prop in KIT_PROPS[era] or prop in MADE_SPECS) and who in on and who != "Mahadenamutta" \
                 and b.get("action") != "pull":
@@ -4488,6 +4574,29 @@ def apply_fixes(story, fixes, allowed):
                 what.append(f"card: {card}")
         if what:
             done.append(f"line {i}: " + ", ".join(what))
+    return done
+
+
+def apply_wishes(story, wishes):
+    """The judge's wished-for result cards go on their lines, where there is room (no card there or beside it, at
+    most four cards in a video). They are painted with the film; a wrong painting is simply left out."""
+    beats = [b for sc in story["scenes"] for b in sc["beats"]]
+    done = []
+    for i, text in sorted((wishes or {}).items()):
+        if not 0 <= i < len(beats) or beats[i].get("insert"):
+            continue
+        if sum(1 for x in beats if x.get("insert")) >= 4:
+            break
+        if any(0 <= j < len(beats) and beats[j].get("insert") for j in (i - 1, i + 1)):
+            continue
+        card = thing_only(text)
+        if not card or card.startswith("@"):
+            continue
+        beats[i]["insert"] = card
+        done.append(f"line {i}: {card}")
+    if done:
+        cb.log("Storyboard wish (a result card): " + "; ".join(done))
+        picture_rules(story)
     return done
 
 
@@ -4513,6 +4622,7 @@ def storyboard(story):
             if not bad and key is not False:
                 cb.log(f"Storyboard {'after the repair' if rnd == 2 else 'check'}: all {n} lines show what they say{tail}")
                 story["storyboard"] = {"rounds": rnd, "problems": []}
+                apply_wishes(story, res.get("wishes"))
                 return story
             cb.log(f"Storyboard {'after the repair' if rnd == 2 else 'check'}: {len(bad)} of {n} lines do not show "
                    f"their words{tail}" + (": " + "; ".join(f"line {i} [{p.get('kind', 'missing')}] ({p['problem']})"
@@ -4540,6 +4650,8 @@ def storyboard(story):
                    + " This story is set aside now, before any voice is made")
         elif left:
             cb.log(f"Storyboard: going on with {len(left)} small gap(s) that could not be repaired")
+        if res and not story.get("board_failed"):
+            apply_wishes(story, res.get("wishes"))
     except Exception as e:  # a storyboard problem never costs a video
         cb.log(f"Storyboard skipped ({type(e).__name__}: {e})")
     return story
@@ -4892,6 +5004,10 @@ def install(module):
                  "draw_hat", "synth_story", "stage_shot", "insert_image", "char_shift"):
         _engine.setdefault(name, getattr(cb, name))
     cb.load_background = load_background
+    _engine.setdefault("render", cb.render)
+    _engine.setdefault("mouth_levels", cb.mouth_levels)
+    cb.render = shut_render              # a hummed line ("ම්ම්!") keeps the lips shut
+    cb.mouth_levels = shut_levels
     _ENGINE.setdefault("viewer_check", cb.viewer_check)
     _ENGINE.setdefault("publish_reel", cb.publish_reel)
     cb.publish_reel = publish_reel  # a DRAFT unless FB_DRAFTS = no
