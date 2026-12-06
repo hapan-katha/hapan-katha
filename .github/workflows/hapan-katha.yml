@@ -14,9 +14,14 @@ on:
         description: "true when started by the cron-job.org alarm clock"
         required: false
         default: "false"
+      make_things:
+        description: "Only paint the things the stories need (a chair, a hen...). Free. No video, nothing posted."
+        type: boolean
+        required: false
+        default: false
 
 permissions:
-  contents: write            # lets the bot save backgrounds and story history
+  contents: write            # lets the bot save backgrounds, made things and story history
 
 concurrency: hapan-katha     # never run two at once
 
@@ -84,6 +89,8 @@ jobs:
           HAPAN_FOCUS: ${{ vars.HAPAN_FOCUS }}             # empty = the Mahadenamutta series only; off = all formats
           CHARACTER_CARDS: ${{ vars.CHARACTER_CARDS }}     # no = never paint our own characters on picture cards
           FB_DRAFTS: ${{ vars.FB_DRAFTS }}                 # empty = save each reel as a Facebook DRAFT; no = publish
+          MAKE_THINGS: ${{ inputs.make_things }}           # true = only paint the made things and their sheet
+          STORYBOARD: ${{ vars.STORYBOARD }}               # empty = the pictures are checked and repaired before the voices; off = skip
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -104,6 +111,7 @@ jobs:
           git config user.name "hapan-katha-bot"
           git config user.email "hapan-katha-bot@users.noreply.github.com"
           if [ -d backgrounds ]; then git add backgrounds; fi
+          if [ -d made_props ]; then git add made_props; fi   # things painted for the stories (a chair, a hen...)
           if [ -f history.json ]; then git add history.json; fi
           git diff --cached --quiet || (git commit -m "Save backgrounds and story history" && git pull --rebase && git push)
       - name: Keep a copy of the video for 7 days
