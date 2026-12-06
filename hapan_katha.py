@@ -844,6 +844,38 @@ SERIES_JOKES = [
 # the token), the jokes that held viewers longest are shown to the writer as the ones to learn from.
 JOKES_FILE = "jokes.json"
 JOKES_AT_ONCE = 6
+# (owner, 7 Dec 2026: "put a good FULL prompt in the form of the list, then the new ones that come when the list is
+# used up follow it too". These are the two jokes he published, the fire one watched to the end by half of 8,500
+# viewers, written out in every field the writer must fill.)
+MODEL_JOKES = [
+    {"order": "ලිප නිවෙන්න දෙන්න එපා!", "order_en": "keep the fire going -> they burn everything to keep it alive",
+     "setup": "On his veranda Mahadenamutta says it before he goes to the well to bathe",
+     "steps": ["the firewood runs out in five minutes, so they break the broom and burn it",
+               "then the chair and the reed mat go into the hearth",
+               "at last the master's own bed and the house door are burnt"],
+     "discovery": "He comes back from his bath, sees the bare house and thinks of thieves: \"හත්වලාමේ! හොරු ඇවිත් "
+                  "මුළු ගේම සුද්ද කරලද?\"",
+     "proud": "ඔබතුමා කිව්වේ ලිප නිවෙන්න දෙන්න එපා කියලනේ!", "away": True, "place": "old village kitchen",
+     "key_card": "a clay village hearth with a big fire burning a broken wooden stool, a broom and a reed mat "
+                 "stuffed into it, sparks flying up",
+     "result_card": "a heap of grey ash with burnt black chair legs and a charred broom handle in front of a clay "
+                    "village hearth",
+     "deed_words": ["ලිපට", "දැම්මා", "පිච්චුවා", "පුටුව"],
+     "moment": "the disciples burning the furniture to keep the fire going"},
+    {"order": "කට වහගෙන ඉන්න!", "order_en": "be quiet -> they will not open their mouths even to warn him",
+     "setup": "On his veranda Mahadenamutta is tired of their chatter, says it and goes inside to rest",
+     "steps": ["a cow walks into his vegetable garden and they can only point and hum 'mm! mm!'",
+               "the cow eats the cabbages one after another while they hum louder",
+               "the whole garden is eaten down to the stumps"],
+     "discovery": "He comes out to pick a cabbage for lunch and sees the bare garden: \"හත්වලාමේ! මගේ මුළු ගෝවා "
+                  "වත්තම කවුද කෑවේ?\"",
+     "proud": "ඔබතුමා කිව්වේ කට වහගෙන ඉන්න කියලනේ!", "away": True, "place": "Mahadenamutta's veranda",
+     "key_card": "a brown cow with a big green cabbage leaf hanging out of its open chewing mouth, standing in a "
+                 "village vegetable garden among bitten half eaten cabbages",
+     "result_card": "a bare garden bed of trampled brown soil with short bitten green stumps and deep cow hoof "
+                    "prints, a broken stick fence beside it",
+     "deed_words": ["එළදෙන", "ගෝවා", "කෑවා", "හපලා"], "moment": "the cow eating the vegetable garden"},
+]
 _REFILLED = []
 
 
@@ -872,6 +904,43 @@ def bank_joke(theme):
     return next((j for j in joke_bank() if j["saying"] in theme[:80]), None)
 
 
+# Orders the owner threw out (their jokes never come back, in any wording).
+REJECTED = [
+    "ඔළුව පාවිච්චි කරන්න: 'use your head', they bang their heads against the thing",
+    "අමුත්තාට පුටුවක් දෙන්න: 'give the guest a chair', they carry the chair away and give it to him to keep",
+]
+
+
+def earlier_jokes(hist):
+    """Every joke of this page so far, one line each: 'the order: what they did'. Built-in list, the bot's own
+    bank, the ones the owner threw out, and whatever else the history holds (a classic tale, an owner's idea)."""
+    out, seen = [], set()
+
+    def add(order, what):
+        order = str(order or "").strip(" '!?.")
+        if order and order not in seen:
+            seen.add(order)
+            out.append(f"{order}: {re.sub(chr(92) + 's+', ' ', str(what or '')).strip()[:170]}")
+    for t in SERIES_JOKES:
+        add(order_of(t), t.split("): ", 1)[-1].split(" Proud answer")[0].split(" HOW HE FINDS OUT")[0])
+    for j in joke_bank():
+        add(j["saying"], j.get("moment"))
+    for r in REJECTED:
+        add(*r.split(": ", 1))
+    for h in hist[-150:]:
+        o = order_of(str(h.get("theme", "")).replace("classic: ", "", 1))
+        if o and o in seen:
+            continue
+        add(o or h.get("title"), f"{h.get('title', '')} | {h.get('first', '')} ... {h.get('punchline', '')}")
+    return out
+
+
+def _too_close(a, b):
+    """Two orders that share most of their words ('හැම දේම හෝදලා තියන්න' / 'හැම දේම සෝදලා තියන්න')."""
+    x, y = set(_si_words(a)), set(_si_words(b))
+    return bool(x and y) and (a in b or b in a or len(x & y) / len(x | y) >= 0.6)
+
+
 def order_of(text):
     """'ලිප නිවෙන්න දෙන්න එපා' from a joke text that starts 'ලිප නිවෙන්න දෙන්න එපා!' (..."""
     m = re.match(r"\s*'([^']+)'", str(text or ""))
@@ -897,7 +966,7 @@ def joke_from(it, known):
         return None
     if "කිව්වේ" not in proud or len(proud.split()) > 10:
         return None
-    if any(saying in k or k in saying for k in known):
+    if any(_too_close(saying, k) for k in known):
         return None
     key = thing_only(g("key_card")) if len(g("key_card").split()) >= 8 else None
     after = thing_only(g("result_card")) if len(g("result_card").split()) >= 8 else None
@@ -925,9 +994,8 @@ def refill_jokes(hist):
         return 0
     _REFILLED.append(True)
     bank = joke_bank()
-    known = [order_of(t) for t in SERIES_JOKES] + [j["saying"] for j in bank] + \
-        [order_of(str(h.get("theme", "")).replace("classic: ", "", 1)) for h in hist]
-    known = sorted({k for k in known if k})
+    made = earlier_jokes(hist)
+    known = sorted({m.split(": ", 1)[0] for m in made})
     learned = ""
     try:
         results = cb.recent_results()
@@ -942,14 +1010,10 @@ def refill_jokes(hist):
 teacher of the kings' time, and his two eager, foolish disciples Golaya and Golaya2. EVERY joke has this shape:
 1. THE ORDER: Mahadenamutta says an everyday order in 2 to 6 Sinhala words, something people really say at home.
    Its words can ALSO be taken word for word in a second way, and an eager fool would really take them so.
-   Good: 'ලිප නිවෙන්න දෙන්න එපා!' (keep the fire going -> they burn the furniture so it never goes out).
-   Good: 'කට වහගෙන ඉන්න!' (be quiet -> they keep their mouths shut while a cow eats his whole garden).
-   Good: 'හැම දේම හෝදලා තියන්න!' (clean the kitchen -> they wash the sugar pot too and the sugar melts away).
    Bad: an order nobody would misread; a forced pun; an idiom only a book uses.
-2. THREE STEPS, each bigger than the one before (the broom, then the chair and the mat, then the master's own bed
-   and the door). Each step is a THING that one clear picture can show.
+2. THREE STEPS, each bigger than the one before. Each step is a THING that one clear picture can show.
 3. Mahadenamutta is away meanwhile. HE FINDS OUT THE WAY IT WOULD REALLY HAPPEN: he comes back pleased, or needs
-   the thing ("now let us have a cup of tea" -> the sugar pot is empty), and only then sees. He never asks about
+   the thing ("shall we have a cup of tea?" -> the sugar pot is empty), and only then sees. He never asks about
    the spoiled thing out of nowhere. Give his short shocked Sinhala line.
 4. THE PROUD ANSWER, the last line, at most 8 words: 'ඔබතුමා කිව්වේ <the same words as the order> කියලනේ!'
 RULES: only these three people. Nobody else comes, speaks, gives or takes anything (no guest, trader, thief,
@@ -957,9 +1021,19 @@ neighbour): the viewer cannot see them. An animal is fine. No religion, monks, t
 people; nobody is hurt; nothing rude; old village life only (no modern things). Our cartoon people can only
 stand, point, shrug, cheer, tremble, walk, run, sit, fall and hold ONE thing: everything else (washing, burning,
 eating, an animal, a result) is shown as a painted picture, so every step must be easy to paint.
-ALREADY USED, never these orders or anything like them: {'; '.join(known)}.
+
+TWO FINISHED JOKES OF THIS PAGE, written out in full exactly as you must write yours (both are used: they show the
+form, never reuse them):
+{json.dumps(MODEL_JOKES, ensure_ascii=False, indent=1)}
+
+EVERYTHING THIS PAGE HAS MADE SO FAR (the order: what they did):
+{chr(10).join("- " + m for m in made)}
+A NEW JOKE IS A NEW TRICK: another order AND another deed AND another ending than every line above. The same story
+with the things swapped is NOT new and is thrown away: salt instead of sugar, a goat instead of a cow, the well
+instead of the kitchen, "wash" said with another word. If a viewer of an old video would say "I have seen this
+one", do not write it. The jokes you write now must also differ from each other.
 {learned}
-Write {JOKES_AT_ONCE + 4} NEW jokes, each with a different order. Natural spoken Sinhala (how villagers talk).
+Write {JOKES_AT_ONCE + 4} NEW jokes. Natural spoken Sinhala (how villagers talk).
 Return ONLY JSON: {{"jokes": [{{"order": "the exact Sinhala words, ending with !",
  "order_en": "what it normally means -> how they take it (English, max 10 words)",
  "setup": "ONE English sentence: where they are, why he says it and where he goes",
@@ -988,31 +1062,53 @@ Return ONLY JSON: {{"jokes": [{{"order": "the exact Sinhala words, ending with !
     if not new:
         cb.log("New jokes: none of the writer's jokes was usable: a story from a plain topic instead")
         return 0
-    try:  # the strict editor (free): a forced or unnatural joke never reaches the page
-        marks = cb.gemini(f"""You are a strict Sri Lankan comedy editor and a native Sinhala speaker. For each joke below
+    try:  # the strict editor (free): a forced, unnatural or REPEATED joke never reaches the page
+        marks = cb.gemini(f"""You are a strict Sri Lankan comedy editor and a native Sinhala speaker. For each NEW joke below
 (a master's order taken word for word by his foolish disciples), mark honestly:
  "real" 1-10: do Sinhala people really say this order at home in everyday life?
  "misread" 1-10: is the word-for-word reading natural, something a listener gets at once (10), or forced (1)?
  "funny" 1-10: would a Sri Lankan viewer laugh?
  "showable" 1-10: can every step be shown with simple pictures of things?
  "others": true if the story needs any person besides Mahadenamutta and the two disciples.
+ "repeat": the page has made the EARLIER jokes listed at the end. Write the earlier joke's number (E1, E2...) or
+   the other new joke's number (N0, N1...) when this joke is the same trick as it: the same misunderstanding, the
+   same deed or the same ending, even when the things, the animal, the place or the wording are different (salt
+   instead of sugar is the SAME joke). The shape all jokes share (an order taken word for word, the proud answer)
+   is not a repeat. Write "" when it is a really new trick.
 Most jokes deserve 5 or 6; give 8 or more only to a joke you would really post.
-{chr(10).join(f"{k}. {j['text']}" for k, j in enumerate(new))}
-Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "showable": 0, "others": false}}]}}""",
+NEW JOKES:
+{chr(10).join(f"N{k}. {j['text']}" for k, j in enumerate(new))}
+EARLIER JOKES (the order: what they did):
+{chr(10).join(f"E{k + 1}. {m}" for k, m in enumerate(made))}
+Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "showable": 0, "others": false, "repeat": ""}}]}}""",
                           temperature=0.2).get("marks") or []
     except Exception as e:
         cb.log(f"The jokes' editor could not be asked ({e}): the new jokes are not used")
         return 0
-    good = []
+    good, twins = [], []
     for m in marks if isinstance(marks, list) else []:
         try:
             i = int(m.get("i"))
             n = {k: float(m.get(k) or 0) for k in ("real", "misread", "funny", "showable")}
         except (TypeError, ValueError, AttributeError):
             continue
-        if 0 <= i < len(new) and not m.get("others") and min(n["real"], n["misread"], n["showable"]) >= 7 \
-                and n["funny"] >= 6:
-            good.append((sum(n.values()), i))
+        if not 0 <= i < len(new):
+            continue
+        rep = str(m.get("repeat") or "").strip().upper()
+        if re.fullmatch(r"E\d+", rep):  # the same trick as something the page has made
+            twins.append(f"{new[i]['saying']} (like {rep})")
+            continue
+        if not m.get("others") and min(n["real"], n["misread"], n["showable"]) >= 7 and n["funny"] >= 6:
+            good.append((sum(n.values()), i, rep))
+    kept = set()
+    for _, i, rep in sorted(good, reverse=True):  # two new ones with the same trick: only the better one stays
+        if re.fullmatch(r"N\d+", rep) and int(rep[1:]) in kept:
+            twins.append(f"{new[i]['saying']} (like {rep})")
+            continue
+        kept.add(i)
+    good = [(sc, i) for sc, i, _ in good if i in kept]
+    if twins:
+        cb.log("New jokes thrown away as repeats of earlier ones: " + "; ".join(twins))
     keep = [new[i] for _, i in sorted(good, reverse=True)[:JOKES_AT_ONCE]]
     cb.log(f"New jokes: {len(raw)} written, {len(new)} usable, {len(keep)} passed the editor: "
            + "; ".join(j["saying"] for j in keep))
@@ -1562,6 +1658,36 @@ def not_this_joke(hist, theme):
 
 def too_similar(story, hist):
     return _engine["too_similar"](story, not_this_joke(hist, story.get("theme")))
+
+
+def repeat_of(story, hist):
+    """The title of the earlier video this script repeats, or None. (Owner, 7 Dec 2026: "the same story with only
+    the sugar and tea leaves changed for salt must never come; nothing like a published one, by any means.") One
+    free call, before a picture is painted or a voice made. An agreed retelling (same order, a new history key)
+    is not compared with its own first tellings."""
+    old = [h for h in not_this_joke(hist, story.get("theme")) if h.get("title")][-80:]
+    if not old or cb.OFFLINE:
+        return None
+    lines = " / ".join(b.get("text", "") for sc in story.get("scenes") or [] for b in sc.get("beats") or [])
+    try:
+        r = cb.gemini(f"""A Sinhala cartoon page (Mahadenamutta and his two foolish disciples) must never post the same joke twice.
+NEW SCRIPT: {story.get('title', '')}: {lines}
+VIDEOS ALREADY MADE:
+{chr(10).join(f"{k + 1}. {h.get('title', '')}: {str(h.get('words', ''))[:260]}" for k, h in enumerate(old))}
+Is the NEW script the same joke as one of them: the same order or misunderstanding, the same deed or the same
+ending, even when the things, the animal, the place or the wording are different (washing the salt and the sugar
+/ washing the sugar and the tea leaves = the SAME joke)? All videos share one shape (the master gives an order,
+the disciples take it word for word, the proud answer at the end): that shape alone is NOT a repeat.
+Return ONLY JSON: {{"repeat": 0, "sure": 0, "why": ""}}  ("repeat": the number of the video it repeats, 0 for none;
+"sure": 1-10 how sure you are)""", temperature=0.1) or {}
+        k, sure = int(r.get("repeat") or 0), float(r.get("sure") or 0)
+    except Exception as e:
+        cb.log(f"Repeat check could not run ({e}): going on")
+        return None
+    if 1 <= k <= len(old) and sure >= 8:
+        cb.log(f"Repeat check: the same joke as '{old[k - 1].get('title')}' ({r.get('why', '')})")
+        return old[k - 1].get("title") or "an earlier video"
+    return None
 
 
 def write_story():
@@ -5116,6 +5242,11 @@ def get_good_story():
             if dup:
                 cb.log(f"Draft {attempt}: '{story['title']}' rejected, {dup}")
                 best, best_score, note = None, -1, ""
+                continue
+            if not ready_script(story.get("theme")) and repeat_of(story, cb.load_history()):
+                cb.log(f"Draft {attempt}: '{story['title']}' rejected: this joke was made before. The next one is taken")
+                _SET_ASIDE.add(str(story.get("theme", ""))[:69])
+                best, best_score, note, polished = None, -1, "", 0
                 continue
             if ready_script(story.get("theme")):
                 cb.log(f"Draft {attempt}: '{story['title']}' is a ready script: no review, straight to the pictures")
