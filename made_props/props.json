@@ -22,5 +22,11 @@
   "word": "ලුණුයි",
   "carry": "hand",
   "size": "small"
+ },
+ "sugar_pot": {
+  "what": "a round brown clay pot heaped full of white sugar",
+  "word": "සීනි",
+  "carry": "hand",
+  "size": "medium"
  }
 }
