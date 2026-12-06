@@ -1395,6 +1395,9 @@ def _draw(ctx, look, x, feet, s, face, emo, mouth, talking, blink, t, hop, actio
     seated = action in ("sit", "sit_desk")
     loco, gesture = choose(look, action, at, t, talking)
     holding = prop in cb.PROPS and gesture != G["Facepalm"]
+    on_head = bool(look.get("beauty")) and prop in getattr(cb, "HEAD_LOADS", ())  # Sinhala page: a made thing
+    if on_head:                                                                    # balanced on the head, hands free
+        holding = False
     ch.set("emotion", EMOTIONS.index(emo) if emo in EMOTIONS else 0)
     ch.set("talking", bool(talking))
     ch.set("viseme", viseme_for(mouth, t) if talking else 0)
@@ -1515,6 +1518,8 @@ def _draw(ctx, look, x, feet, s, face, emo, mouth, talking, blink, t, hop, actio
                                      ctx.user_to_device(*P("Fwd Hand", 2.0))]}
     if holding and not pulling:  # the prop in the forward hand, fingers wrapped over the grip
         hnd, elbow = P("Fwd Hand", 2.0), P("Fwd Fore")
+        if look.get("beauty"):  # Sinhala page: a made thing lies beside someone who has sat down hard
+            cb.HOLDER_ON_FLOOR = floor
         cb.draw_prop(ctx, prop, hnd, elbow, f, t)
         if HAND_STYLE == "black":  # a black hand closed around the grip: palm, three knuckles, the thumb
             ctx.save()
@@ -1551,7 +1556,11 @@ def _draw(ctx, look, x, feet, s, face, emo, mouth, talking, blink, t, hop, actio
     ctx.translate(0, -min(28, lift * 0.12))  # follow-through: the hat lags behind the head
     if look.get("hat", "none") != "none":
         cb.draw_hat(ctx, look, 0.0, R, face)
+    if on_head and not floor:  # the load sits on the crown and follows every nod
+        cb.draw_head_load(ctx, prop, R, f, False)
     ctx.restore()
+    if on_head and floor:  # sat down hard: the load lies on the ground beside him
+        cb.draw_head_load(ctx, prop, R, f, True)
     if sat and at > 0.42:  # seeing stars: three of them circle over the head
         k = min(1.0, (at - 0.42) / 0.25)
         for j in range(3):

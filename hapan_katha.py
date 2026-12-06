@@ -596,10 +596,22 @@ def kit_text(fmt):
 - WHAT A PERSON CAN DO ("action"): {lines(KIT_ACTIONS)}.
 - WHAT A PERSON CAN HOLD ("prop"): {lines(KIT_PROPS[era])}. (Mahadenamutta always has his walking stick, the king
   his sword of state; they hold nothing else.)
+- A NEW THING TO CARRY ("new_props": at most 2 in a story, only when the joke needs it): a thing that is not in
+  that list (a chair, a hen, a basket of mangoes, a sack, a ladder...) is painted for this story. Add it to the
+  top-level list "new_props" as {{"name": "chair" (one or two English words), "what": "a simple old wooden
+  village chair with four legs and a straight back" (English, 6 to 14 words: the thing ALONE and how it looks),
+  "word": "පුටුව" (its Sinhala name exactly as the lines say it), "carry": "head", "size": "big"}} and put its
+  name in "prop" on the line where the person has it. "carry": "hand" = held in one hand (a mango, a hen, a
+  bottle, a basket); "head" = balanced on top of the head, hands free (a chair, a sack, a basket, a bundle of
+  firewood); "ground" = it stands on the ground beside the person (a ladder, a table, a goat on its rope, a cart
+  wheel). "size": small | medium | big. The person only CARRIES it or stands with it: nobody sits on it, opens
+  it, eats it or hands it over on screen, and it never moves by itself. It is held until that scene ends: in a
+  later scene give it again if he still has it. The lines of that scene must say its Sinhala name. Never for
+  Mahadenamutta. Never a person, a weapon or a religious thing.{made_line()}
 - SMALL ICONS ("event"): {lines(KIT_EVENTS[era])}.
 - PICTURE CARDS ("insert"): a picture of any THING (an object, an animal, a place, food, the sky) that appears
   above the characters while they talk. Never a person.
-- THE CHARACTERS CANNOT: {KIT_CANNOT}.
+- THE CHARACTERS CANNOT: {KIT_CANNOT.replace("carry or lift big things", "lift, throw or put down things (a big thing is carried only as a NEW THING, above)")}.
 - A MOMENT THE KIT CANNOT SHOW is told like this: the NARRATOR says it in one short line, the people in it
   "tremble" (straining), "jump" or stand with a strong face, and a PICTURE CARD shows the thing or the result
   (narrator "they dug all night" + they tremble + a card of a deep hole with a spade beside it; narrator "the
@@ -618,13 +630,19 @@ def kit_check(story):
         rows.append(f"[place: {sc.get('place')}]")
         for b in sc["beats"]:
             pic = f"{b.get('focus')} {b.get('action', 'idle')}"
-            if b.get("prop"):
+            if b.get("prop") in MADE_SPECS:  # a thing made for the story: say what it is and how it is carried
+                pic += f", carrying {MADE_SPECS[b['prop']]['what']} {CARRY_WORDS[MADE_SPECS[b['prop']]['carry']]}"
+            elif b.get("prop"):
                 pic += f", holding {b['prop']}"
             if b.get("event") not in (None, "", "none"):
                 pic += f", icon {b['event']}"
             if b.get("insert"):
                 pic += f", picture card: {b['insert']}"
             rows.append(f"- {b['speaker']}: {b['text']}  ||  PICTURE: {pic}")
+    key = joke_key(story)
+    if key and len(key) > 3:  # the bot itself hands out this joke's thing, after this check
+        rows.append(f"(On the line where it happens the picture also shows {key[3]['who']} carrying "
+                    f"{key[3]['what']} {CARRY_WORDS[key[3]['carry']]}, and a picture card of that moment.)")
     r = cb.gemini(f"""You check the storyboard of a short Sinhala cartoon that is made with a small fixed animation kit.
 {kit_text(story.get("format", "folk"))}
 
@@ -710,6 +728,18 @@ def next_unused(items):
 # it. Used after the classic tales, once each (same history as the classics); CLASSICS = no skips only the tales.
 SERIES_JOKES = [
     # 'use your head' removed (owner, 5 Dec 2026: the head-bang itself was never seen in the video)
+    # the chair joke again (owner, 6 Dec 2026: "make the things a story needs automatically; first the chair story"):
+    # the chair is now a MADE THING on Golaya's head, and the guest is never seen (the owner disliked the stranger)
+    "'අමුත්තෙක් ආවොත් පුටුවක් දෙන්න!' (if a guest comes, give him a chair): Mahadenamutta goes off to bathe and "
+    "tells the disciples: if a guest comes, give him a chair. A guest comes while he is away (the guest is NEVER "
+    "seen or heard and is not in the cast: the narrator only says he came). The disciples GIVE him the chair to "
+    "keep: Golaya carries it on his head along the village road, all the way to the guest's house. Mahadenamutta "
+    "comes back tired and has nowhere to sit ('කෝ මගේ පුටුව?'). Proud answer: 'ඔබතුමා කිව්වේ අමුත්තාට පුටුවක් "
+    "දෙන්න කියලනේ!' SHOW IT WITH: exactly 3 scenes: \"Mahadenamutta's veranda\" (the order and the happy "
+    "repeat), \"old village road\" with only Golaya and Golaya2 (the narrator says the guest came, then ONE "
+    "narrator line: Golaya carried the chair on his head to the guest's house; walk, proud; the bot puts the "
+    "chair on his head, do not give him a prop), \"Mahadenamutta's veranda\" again (he is back: tremble, "
+    "question_marks, then the proud answer with a shrug). No picture card of a chair.",
     "'අත අරින්න එපා!' (don't let go): Mahadenamutta hands Golaya2 the goat's rope for the market and says never let "
     "go. The goat runs off and Golaya2 is towed behind it like a kite, feet flying, through the paddy field and the "
     "market, still holding the rope and waving proudly. Proud answer: 'ඔබතුමා කිව්වේ අත අරින්න එපා කියලනේ!' SHOW IT WITH: pull, run, fall; cards: a "
@@ -718,10 +748,8 @@ SERIES_JOKES = [
     "hearth burning. The firewood runs out, so they burn the broom, the stools, the mat... and his walking-stick "
     "rack. Proud answer: 'ඔබතුමා කිව්වේ ලිප නිවෙන්න දෙන්න එපා කියලනේ!' SHOW IT WITH: point, celebrate, tremble "
     "(Mahadenamutta); cards: a clay hearth burning a broken wooden stool, a bare hut with nothing left in it.",
-    "'අමුත්තාට පුටුවක් දෙන්න!' (give the guest a chair): a village farmer visits; Mahadenamutta says give him a "
-    "chair. The disciples GIVE it to him to take home: Golaya proudly carries the chair on his head all the way to "
-    "the farmer's house, and Mahadenamutta is left standing. Proud answer: 'ඔබතුමා කිව්වේ අමුත්තාට පුටුවක් දෙන්න "
-    "කියලනේ!' SHOW IT WITH: point, shrug, idle; the farmer is the one extra person.",
+    # (the first chair joke was removed on 6 Dec 2026: the disciples carried a DOOR, the kit had no chair, and the
+    # farmer was a stranger nobody knows; its new version is at the top of this list)
     "'හැම දේම හෝදලා තියන්න!' (wash everything): before the festival Mahadenamutta says wash everything in the "
     "kitchen. They wash the pots, the spoons... and the salt and the sugar, which melt away. Proud answer: "
     "'ඔබතුමා කිව්වේ හැම දේම හෝදලා තියන්න කියලනේ!' SHOW IT WITH: celebrate (proud), tremble (Mahadenamutta); "
@@ -733,8 +761,8 @@ SERIES_JOKES = [
     "the last cabbage in a village vegetable garden.",
     "'හිස් අතින් යන්න එපා!' (don't go empty-handed): they are sent to a wedding with the order not to go empty "
     "handed, so they arrive holding whatever was near: a dried fish, a clay pot with no lid and a live hen. Proud "
-    "answer: 'ඔබතුමා කිව්වේ හිස් අතින් යන්න එපා කියලනේ!' SHOW IT WITH: props fish and clay_pot, chicken, "
-    "celebrate; card: a wedding gift table with a dried fish and a hen standing among the gifts.",
+    "answer: 'ඔබතුමා කිව්වේ හිස් අතින් යන්න එපා කියලනේ!' SHOW IT WITH: Golaya2 holds the prop fish; the bot "
+    "gives Golaya the hen (do not give him a prop); celebrate; card: a wedding gift table with a dried fish and a hen standing among the gifts.",
     "'කෙටි පාරෙන් එන්න!' (come by the short way): Mahadenamutta says hurry home by the short way. They come in a "
     "straight line: through the paddy mud, through the thorn bushes and through the tank, arriving soaked, muddy "
     "and covered in thorns, long after him. Proud answer: 'ඔබතුමා කිව්වේ කෙටි පාරෙන් එන්න කියලනේ!' SHOW IT WITH: "
@@ -813,15 +841,21 @@ JOKE_KEYS = {
     "ලිප නිවෙන්න": ("a clay village hearth with a big fire burning a broken wooden stool, a broom and a reed mat "
                     "stuffed into it, sparks flying up",
                     r"පුටු|කොස්ස|පැදුර|ලිපට|දැම්ම|පිච්ච", "the disciples burning the furniture to keep the fire going"),
-    "අමුත්තාට පුටුවක්": ("@Golaya: walking proudly along a village road carrying a wooden chair upside down on top "
-                         "of his head", r"පුටුව|ඔළුව|උස්සගෙන|ගෙදරට", "Golaya carrying the chair away on his head"),
+    "පුටුවක් දෙන්න": ("@Golaya: walking proudly along a village road with a simple wooden chair balanced on top "
+                      "of his head", r"ඔළුව|ඔලුව|උස්සගෙන|උස්සන්|ගෙනිච්ච|ගෙනිහි|ගෙනියන|අරගෙන ගි|අරන් ගි|තියාගෙන|කරේ",
+                      "Golaya carrying the chair away on his head",
+                      {"who": "Golaya", "name": "chair", "what": "a simple old wooden village chair with four "
+                       "legs and a straight back", "word": "පුටුව", "carry": "head", "size": "big",
+                       "line_only": True}),  # only while he carries it away: it is gone when the master is back
     "හැම දේම හෝදලා": ("@Golaya: proudly scrubbing a clay pot full of white salt in a tub of water, the salt "
                       "melting away into the water", r"ලුණු|සීනි|හේද|සෝද", "the disciples washing the salt and sugar away"),
     "කට වහගෙන": ("a brown cow happily eating the last cabbage in a village vegetable garden, half eaten cabbages "
                  "all around it", r"හරක|එළදෙන|ගව|එළවළු|ගෝවා", "the cow eating the vegetable garden"),
     "හිස් අතින් යන්න": ("@Golaya: standing proudly at a wedding gift table holding a live hen under one arm and a "
                         "dried fish in the other", r"කුකුළ|කරවල|මාළු|තෑගි", "the disciples arriving at the "
-                        "wedding with a hen and a dried fish as gifts"),
+                        "wedding with a hen and a dried fish as gifts",
+                        {"who": "Golaya", "name": "hen", "what": "a plump brown village hen standing, seen from "
+                         "the side", "word": "කුකුළා", "carry": "hand", "size": "medium"}),
     "කෙටි පාරෙන් එන්න": ("@Golaya: standing soaked and covered in brown mud from head to toe, thorns and leaves "
                          "stuck all over his clothes, grinning proudly", r"මඩ|කටු|වැව|තෙම|කුඹුර",
                          "the disciples arriving soaked, muddy and full of thorns"),
@@ -838,7 +872,9 @@ JOKE_KEYS = {
                          "wet and sleepy", r"වැස්ස|රෑ|එතනම|පහුවදා|තෙම",
                          "the disciples still waiting on the same spot, wet, the next morning"),
     "පොළෙන් ලාභම අඹ": ("a heap of black rotten mangoes on a banana leaf with flies buzzing over them",
-                       r"අඹ|කුණු|මැස්ස", "the disciples bringing back rotten black mangoes"),
+                       r"අඹ|කුණු|මැස්ස", "the disciples bringing back rotten black mangoes",
+                       {"who": "Golaya", "name": "rotten_mangoes", "what": "a round woven cane basket full of "
+                        "black rotten mangoes", "word": "අඹ", "carry": "hand", "size": "medium"}),
     "එයාට අතක් දීපන්": ("a smashed clay pot with white rice spilled all over a dusty village road",
                         r"බිඳ|වැටුණ|වැටෙනව|හැලුණ", "Golaya only holding out his hand while Golaya2 falls with the pot"),
     "පරිස්සමෙන් පාර": ("@Golaya: sitting in a deep muddy ditch beside a village road, covered in mud, mud splashed "
@@ -866,7 +902,8 @@ def force_key_card(story):
     key = joke_key(story)
     if not key:
         return story
-    card, find, moment = key
+    card, find, moment = key[:3]
+    thing = key[3] if len(key) > 3 else None
     story["key_moment"] = moment
     if not card:
         return story
@@ -890,8 +927,38 @@ def force_key_card(story):
         for b in others[1:]:
             b.pop("insert")
     beats[i]["insert"] = card
+    if i + 1 < len(beats):
+        beats[i + 1]["pause"] = True  # a breath after the key picture: a gag needs time to be understood
     cb.log(f"Key picture of the joke on beat {i}: {card}")
+    if thing:
+        give_joke_thing(story, beats, i, thing)
     return story
+
+
+def give_joke_thing(story, beats, i, thing):
+    """The joke's own made thing (a chair, a hen...) goes to the right disciple on the line of the deed, so the
+    stage shows the same thing as the key picture (6 Dec 2026: the card showed a chair, the stage a door)."""
+    name = thing["name"]
+    if name not in prop_book() and name not in MADE:  # not painted yet: the joke's own description is the one
+        if name in cb.PROPS and name not in MADE_SPECS:  # used (a writer may have asked for his own "chair")
+            return
+        register_thing(name, {k: thing[k] for k in ("what", "word", "carry", "size")})
+    sc = next((sc for sc in story["scenes"] if any(b is beats[i] for b in sc["beats"])), None)
+    on = (sc or {}).get("characters") or []
+    who = thing["who"] if thing["who"] in on else next((n for n in ("Golaya", "Golaya2") if n in on), None)
+    if not who:
+        return
+    for b in beats:  # the bot hands this thing out itself: the writer's or director's own copy is not needed
+        if b.get("prop") == name:
+            b.pop("prop")
+    beats[i].setdefault("give", {})[who] = name
+    k = sc["beats"].index(beats[i])
+    if thing.get("line_only") and k + 1 < len(sc["beats"]):
+        sc["beats"][k + 1].setdefault("give", {})[who] = "none"
+    if not isinstance(story.get("new_props"), dict):
+        story["new_props"] = {}
+    story["new_props"][name] = MADE_SPECS[name]
+    cb.log(f"Thing of the joke: {who} carries '{name}' ({CARRY_WORDS[MADE_SPECS[name]['carry']]}) on beat {i}")
 
 
 _NOW = {"story": None}
@@ -944,6 +1011,15 @@ Return ONLY JSON: {{"story": "...", "clarity": 0, "funny": 0, "problems": ["fram
         _SET_ASIDE.add(str(story.get("theme", ""))[:69])
     elif isinstance(qa, dict):
         cb.log(f"Key moment seen in frame {qa.get('key_frame')}: {moment}")
+        try:
+            clar = int(float(qa.get("clarity", 0)))
+        except (TypeError, ValueError):
+            clar = 0
+        probs = [p for p in (qa.get("problems") or []) if str(p).strip().lower() not in ("", "none")]
+        if probs and clar <= 7:  # owner, 6 Dec 2026: "a door instead of the chair" passed with clarity 7
+            cb.log(f"Picture and words don't match (clarity {clar}): this joke is set aside for this run")
+            qa["clarity"] = 4  # 4: never posted (the engine posts nothing under 5)
+            _SET_ASIDE.add(str(story.get("theme", ""))[:69])
     return qa
 
 
@@ -1176,11 +1252,13 @@ Rules:
   flower-print redda with a frill in a bright colour in "pants"), "teacher" = a teacher (women teachers automatically wear a saree). Give the
   sarong / saree its colour in "pants". Ordinary town people keep "none".
 - Hair: "side_part" (men), "plait" (a long plait, girls and village women), "bun" (teachers, mothers).
-- A beat may also have "prop" to hand the focus character a new item from that moment on.
+- A beat may also have "prop" to hand the focus character a new item from that moment on (a kit thing, or the
+  name of a thing from "new_props").
 
 Return ONLY JSON:
 {{"title": "max 6 Sinhala words", "hook": "2-5 Sinhala words", "hook_options": ["...", "...", "..."],
   "highlights": ["word"], "post_title": "...", "caption": "...", "hashtags": ["{PAGE_TAG}", "..."],
+  "new_props": [],
   "cast": {{"Name": {{"gender": "male", "shirt": "#hex", "pants": "#hex", "jacket": null, "hat": "none",
             "hat_color": "#hex", "hair": "short", "hair_color": "#hex", "mustache": false, "glasses": false,
             "build": "average", "prop": "none", "role": "none"}}}},
@@ -1378,11 +1456,21 @@ Return ONLY JSON: {{"laugh": 0, "binge": 0, "funny_score": 0, "clarity": 0, "sin
 
 
 def revise_story(story, note):
+    out = _revise_story(story, note)
+    if isinstance(out, dict) and story.get("new_props") and not out.get("new_props"):
+        out["new_props"] = story["new_props"]  # the reviser left the list out: the things are still needed
+    return out
+
+
+def _revise_story(story, note):
     return _engine["revise_story"](story, note + " | Keep every spoken line, the hook and the caption in natural "
                                    "SPOKEN Sinhala (Sinhala script, no Latin letters, spoken verb forms), max 8 "
                                    "Sinhala words per beat, Sri Lankan setting, no religion or politics. "
                                    "The video can only show: " + ", ".join(KIT_ACTIONS) + "; things in a hand: "
-                                   + ", ".join(KIT_PROPS[kit_era(story.get("format", "folk"))]) + "; and picture "
+                                   + ", ".join(list(KIT_PROPS[kit_era(story.get("format", "folk"))])
+                                               + [n for n in (story.get("new_props") or {})
+                                                  if isinstance(story.get("new_props"), dict)])
+                                   + " (keep the \"new_props\" list as it is); and picture "
                                    "cards of THINGS (never people). What people cannot do on screen ("
                                    + KIT_CANNOT[:150] + "...) is said by the narrator while a picture card shows "
                                    "the thing or the result.")
@@ -1508,6 +1596,7 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
     extras = [n for n in cast if n not in FOLK_CAST]
     if era == "old" and len(extras) > 1:
         raise ValueError(f"{len(extras)} extra people ({', '.join(extras)}): the kit allows one, writing again")
+    read_new_props(story)
     story = _engine["validate"](story)
     for name, look in story["cast"].items():  # only things from the kit in a hand
         own = {"Mahadenamutta": "walking_stick", "Raja": "kastane"}.get(name)
@@ -1520,7 +1609,8 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
             cb.log(f"Place not in the kit: '{sc.get('place')}' -> old village road")
             sc["place"] = "old village road"
         for b in sc["beats"]:
-            if b.get("prop") and b["prop"] not in KIT_PROPS[era] and b["prop"] not in ROYAL_PROPS:
+            if b.get("prop") and b["prop"] not in KIT_PROPS[era] and b["prop"] not in ROYAL_PROPS \
+                    and b["prop"] not in MADE_SPECS:
                 b.pop("prop")
             if b.get("event") not in KIT_EVENTS[era]:
                 b["event"] = "none"
@@ -2022,6 +2112,8 @@ def draw_prop(ctx, name, hand, elbow, face, t):
         return _draw_door(ctx, hand, face)
     if name == "closed_umbrella":
         return _draw_closed_umbrella(ctx, hand, face)
+    if name in MADE_SPECS:
+        return _draw_made(ctx, name, hand, face)
     if name != "walking_stick":
         return _engine["draw_prop"](ctx, name, hand, elbow, face, t)
     hx, hy = hand
@@ -2892,8 +2984,11 @@ def add_inserts(story):
     them (the funny moment was only talked about), (2) acting: a clear face and body action on every line, and
     how the LISTENERS react (before this everyone but the speaker kept a blank face)."""
     post_text(story)
-    if cb.OFFLINE:
-        return story
+    if cb.OFFLINE:  # tests: no director, but the joke's key picture and its things as in a real run
+        _NOW["story"] = story
+        force_key_card(story)
+        make_things(story)
+        return picture_rules(story)
     beats = [b for sc in story["scenes"] for b in sc["beats"]]
     scene_of = [sc for sc in story["scenes"] for _ in sc["beats"]]
     lines = "\n".join(f"{i}. {b['speaker']}: {b['text']} (on screen: {', '.join(scene_of[i].get('characters', []))})"
@@ -2932,7 +3027,7 @@ def add_inserts(story):
    bees = bees or wasps attacking).
    "prop" (optional): what the speaker HOLDS when the story is about a thing: clay_pot (any pot, jar or
    bowl), money_bag, coin, scroll, lantern, torch, broom, fish, letter, book, door (a whole house door
-   carried by a person), closed_umbrella (rolled up, never opened). Mahadenamutta always
+   carried by a person), closed_umbrella (rolled up, never opened){story_things(story)}. Mahadenamutta always
    holds his walking stick and the king his sword: NEVER give those two a prop (a thing they use is held by
    the person giving it to them, or shown as a picture). Nobody who pulls a rope holds a prop.
 2) {f"PICTURES: a picture card appears above the characters while they talk. Choose up to {want} beat(s) "
@@ -3032,7 +3127,9 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
                 b["event"] = it["icon"]
             fixed_hands = b.get("focus") in ("Mahadenamutta", "Raja") or \
                 story["cast"].get(b.get("focus"), {}).get("role") == "kandyan_king"  # stick and sword stay
-            if it.get("prop") in cb.PROPS and not fixed_hands and b.get("action") != "pull":
+            if it.get("prop") in cb.PROPS and not fixed_hands and b.get("action") != "pull" \
+                    and (it["prop"] not in MADE_SPECS or it["prop"] in (story.get("new_props") or {})
+                         or it["prop"] in prop_book()):
                 b["prop"] = it["prop"]
             acted += 1
         cb.log(f"Director: acting set on {acted} of {len(beats)} lines, {labels} name tags")
@@ -3059,7 +3156,9 @@ Return ONLY JSON: {{"beats": [{{"i": 0, "emotion": "", "action": "", "together":
         _QUALITY["on"] = q
     _NOW["story"] = story
     force_key_card(story)
-    return picture_rules(story)
+    props_fit_words(story)
+    make_things(story)  # paints (or loads) the new things; one that cannot be made is not held
+    return storyboard(picture_rules(story))  # the pictures are proved before any voice is made
 
 
 HEAD_ICONS = {"question_marks", "lightbulb", "zzz", "sparkles"}  # drawn above a head: the picture card would hide them
@@ -3086,6 +3185,473 @@ def body_fits_feeling(b):
             b.pop("together")
 
 
+# ----------------------------------------------------------------- made things: what the kit does not have
+# Owner, 6 Dec 2026: "the chair story went wrong because the thing it needs is not there. Design the things each
+# story needs automatically." A story may now name a thing the kit lacks ("new_props"). The painter paints that
+# thing alone on white, the white is cut away, a viewer AI checks the cut-out, and the rig carries it: in a hand,
+# balanced on the head, or standing on the ground beside the person. Every good thing is kept in made_props/ and
+# offered to all later stories, so the kit grows by itself. A thing that cannot be made well is simply not held.
+PROP_DIR = Path(__file__).resolve().parent / "made_props"
+CARRY = ("hand", "head", "ground")
+CARRY_WORDS = {"hand": "in a hand", "head": "on the head", "ground": "on the ground beside him"}
+PROP_UNITS = {"hand": {"small": 110, "medium": 165, "big": 225},    # the thing's longest side in rig units
+              "head": {"small": 135, "medium": 200, "big": 280},    # (a head is 216 wide, a person about 600 tall)
+              "ground": {"small": 190, "medium": 320, "big": 470}}
+NOT_A_THING = re.compile(r"\b(temple|stupa|pagoda|dagoba|shrine|statue|idol|buddha|gods?|goddess|cross|church|"
+                         r"mosque|kovil|bo tree|bodhi|monk|priest|guns?|pistol|rifle|knife|knives|sword|dagger|"
+                         r"axe|blood|bloody|corpse|skull|cigarettes?|cigar|beer|arrack|liquor|toddy|wine)\b", re.I)
+MADE_SPECS = {}  # name -> {"what", "word", "carry", "size"}: made before, or asked for by this run's story
+MADE = {}        # name -> {"surf", "pw", "ph", "k", "w", "h"}: the cut-out, ready to draw in this run
+_BOOK = {}
+_NO_THING = set()  # could not be made in this run: not tried again
+
+
+def _p_nothing(ctx, t):  # a made thing is drawn by draw_prop() / draw_head_load()
+    pass
+
+
+def prop_slug(name):
+    return "_".join(re.findall(r"[a-z0-9]+", str(name or "").lower()))[:24].strip("_")
+
+
+def word_stem(word):
+    """'පුටුව' -> 'පුටු': the Sinhala word without its last letter, so පුටුවක් and පුටුවේ are found too."""
+    parts = re.findall(r"[඀-෿‍]+", str(word or ""))
+    w = parts[0] if parts else ""
+    base = [i for i, ch in enumerate(w) if "අ" <= ch <= "ෆ"]
+    return w[:base[-1]] if len(base) >= 3 else w
+
+
+def prop_book():
+    """Every thing made so far (made_props/props.json), read once: name -> {"what", "word", "carry", "size"}."""
+    if not _BOOK.get("read"):
+        _BOOK["read"], _BOOK["props"] = True, {}
+        try:
+            data = json.loads((PROP_DIR / "props.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = {}
+        for name, sp in (data.items() if isinstance(data, dict) else []):
+            if isinstance(sp, dict) and sp.get("what") and (PROP_DIR / f"{name}.png").exists():
+                _BOOK["props"][name] = {"what": str(sp["what"]), "word": str(sp.get("word") or ""),
+                                        "carry": sp.get("carry") if sp.get("carry") in CARRY else "hand",
+                                        "size": sp.get("size") if sp.get("size") in PROP_UNITS["hand"] else "medium"}
+    return _BOOK["props"]
+
+
+def register_thing(name, spec):
+    """Makes the name valid for the engine and the rig (the picture itself comes later, in make_things)."""
+    MADE_SPECS[name] = spec
+    cb.PROPS[name] = (_p_nothing, "upright")
+    loads = getattr(cb, "HEAD_LOADS", None)
+    if loads is None:
+        loads = cb.HEAD_LOADS = set()
+    (loads.add if spec["carry"] == "head" else loads.discard)(name)
+
+
+def read_new_props(story):
+    """story["new_props"] as the writer gave it (a list or a dict) -> {name: spec}, only usable things, at most 3
+    new ones. A name the kit already has is left to the kit."""
+    raw = story.get("new_props") or []
+    if isinstance(raw, dict):
+        raw = [dict(v, name=v.get("name") or k) for k, v in raw.items() if isinstance(v, dict)]
+    out, fresh = {}, 0
+    for it in raw if isinstance(raw, list) else []:
+        if not isinstance(it, dict):
+            continue
+        name = prop_slug(it.get("name"))
+        what = re.sub(r"\s+", " ", str(it.get("what") or "")).strip(" .")
+        if not name:
+            continue
+        if name in MADE_SPECS:  # made before, or asked for by an earlier draft of this run
+            out[name] = MADE_SPECS[name]
+            continue
+        if name in cb.PROPS or len(what.split()) < 2:  # the kit draws that one itself
+            continue
+        if PEOPLE_WORDS.search(what) or NOT_A_THING.search(what) or NOT_A_THING.search(name.replace("_", " ")):
+            cb.log(f"New thing refused (a person, a weapon or a religious thing): {name} = {what}")
+            continue
+        if fresh >= 3:
+            break
+        fresh += 1
+        carry = str(it.get("carry") or "").lower()
+        size = str(it.get("size") or "").lower()
+        spec = {"what": what[:140], "word": (re.findall(r"[඀-෿‍]+", str(it.get("word") or "")) or [""])[0],
+                "carry": carry if carry in CARRY else "hand", "size": size if size in PROP_UNITS["hand"] else "medium"}
+        register_thing(name, spec)
+        out[name] = spec
+    story["new_props"] = out
+    return out
+
+
+def thing_named(name, words):
+    """Do these spoken lines talk about the made thing? (no Sinhala word given = cannot tell = yes)"""
+    stem = word_stem(MADE_SPECS.get(name, {}).get("word"))
+    return not stem or stem in words
+
+
+def made_line():
+    book = prop_book()
+    if not book:
+        return ""
+    return (" Things made before, ready to use (put the name in \"prop\", do not list them again): "
+            + "; ".join(f"{n} = {s['what']} ({CARRY_WORDS[s['carry']]})" for n, s in list(book.items())[:24]) + ".")
+
+
+def thing_prompt(what):
+    # ("sticker" is not said: painters then add a white rim and a drop shadow around the thing)
+    return (f"One thing only: {what}. A flat 2D cartoon clip-art drawing in the style of a children's TV cartoon: "
+            f"a thick dark outline all around it, flat bright colours, simple shapes, from an old Sri Lankan "
+            f"village. The whole thing is seen from the side, complete, in the middle, filling about two thirds of "
+            f"the picture, alone on a plain pure white background. No shadow, no white rim, no ground, no floor, no "
+            f"table, no scenery, no people, no hands, no text, no letters, no frame.")
+
+
+def _cf_thing_picture(what):
+    keep = cb.CF_MODELS
+    cb.CF_MODELS = [m for m in keep if any(k in m[0] for k in CARD_MODELS)] or keep
+    try:
+        return cb.cloudflare_background(f"(a thing to carry) {what}", prompt=thing_prompt(what), size=(768, 768))
+    finally:
+        cb.CF_MODELS = keep
+
+
+def _flood(seed, room):
+    """Every pixel of `room` that can be reached from `seed` (4 neighbours). Whole runs of a row, then of a
+    column, are filled at once, so it needs only a few rounds (numpy only: the bot has no scipy)."""
+    import numpy as np
+
+    def runs(reach, free):
+        ids = np.cumsum(~free, axis=1) + np.arange(free.shape[0])[:, None] * (free.shape[1] + 1)
+        hit = np.zeros(int(ids.max()) + 1, bool)
+        hit[ids[reach]] = True
+        return free & hit[ids]
+
+    reach = seed & room
+    for _ in range(400):
+        nxt = runs(reach, room)
+        nxt = runs(nxt.T, room.T).T
+        if nxt.sum() == reach.sum():
+            break
+        reach = nxt
+    return reach
+
+
+def cut_out(img, holes=False):
+    """The painted thing without its white paper: (an RGBA picture cropped to the thing, "") or (None, why not).
+    Only paper that touches the picture's edge is removed, so white INSIDE the outline stays (a white hen).
+    holes=True also removes paper shut in by the thing (between the rungs of a ladder, inside a handle)."""
+    import numpy as np
+    from PIL import ImageFilter
+    img = img.convert("RGB")
+    rgb = np.asarray(img).astype(np.int16)
+    h, w = rgb.shape[:2]
+    rim = np.concatenate([rgb[:6].reshape(-1, 3), rgb[-6:].reshape(-1, 3),
+                          rgb[:, :6].reshape(-1, 3), rgb[:, -6:].reshape(-1, 3)])
+    paper_rgb = np.median(rim, axis=0)
+    if (np.abs(rim - paper_rgb).max(axis=1) < 40).mean() < 0.9:
+        return None, "the thing touches the picture's edge, or the background is not plain"
+    if paper_rgb.min() < 150:
+        return None, "the background is dark, not white"
+    dist = np.abs(rgb - paper_rgb).max(axis=2)
+    grey = (rgb.max(axis=2) - rgb.min(axis=2) < 26) & (rgb.min(axis=2) > 168)  # a soft shadow on the paper
+    paper = (dist < 34) | (grey if paper_rgb.max() - paper_rgb.min() < 30 else False)
+    seed = np.zeros((h, w), bool)
+    seed[0], seed[-1], seed[:, 0], seed[:, -1] = True, True, True, True
+    thing = ~_flood(seed, paper)
+    if holes:  # shut-in paper: only real patches (tiny white highlights, like an eye, stay)
+        inner = Image.fromarray(((dist < 16) & thing).astype(np.uint8) * 255)
+        inner = inner.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(7))
+        thing &= ~((np.asarray(inner) > 0) & (dist < 24))
+    pieces, rest = [], thing.copy()
+    for _ in range(6):  # the thing itself (its biggest pieces); loose specks, drops and stars are left out
+        if rest.sum() < 0.002 * h * w:
+            break
+        ys, xs = np.nonzero(rest)
+        i = int(np.argmin((ys - ys.mean()) ** 2 + (xs - xs.mean()) ** 2))
+        one = np.zeros((h, w), bool)
+        one[ys[i], xs[i]] = True
+        piece = _flood(one, rest)
+        pieces.append(piece)
+        rest &= ~piece
+    if not pieces:
+        return None, "nothing was painted"
+    big = max(int(p.sum()) for p in pieces)
+    keep = np.zeros((h, w), bool)
+    for p in pieces:
+        if p.sum() >= 0.12 * big:
+            keep |= p
+    share = keep.sum() / (h * w)
+    if share < 0.03:
+        return None, "the thing is too small"
+    if share > 0.8:
+        return None, "the picture is full: there is no plain background around the thing"
+    ys, xs = np.nonzero(keep)
+    if ys.min() < 3 or xs.min() < 3 or ys.max() > h - 4 or xs.max() > w - 4:
+        return None, "the thing is cut off at the picture's edge"
+    alpha = Image.fromarray(keep.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3)) \
+        .filter(ImageFilter.GaussianBlur(0.8))
+    out = img.convert("RGBA")
+    out.putalpha(alpha)
+    out = out.crop((max(0, xs.min() - 4), max(0, ys.min() - 4), min(w, xs.max() + 5), min(h, ys.max() + 5)))
+    k = 420 / max(out.size)
+    if k < 1:
+        out = out.resize((max(1, round(out.width * k)), max(1, round(out.height * k))), Image.LANCZOS)
+    return out, ""
+
+
+def thing_check(cut, what):
+    """A viewer AI looks at the cut-out on a plain backdrop. None = the check could not run."""
+    from io import BytesIO
+    back = Image.new("RGB", (512, 512), (70, 150, 170))
+    c = cut.copy()
+    c.thumbnail((430, 430), Image.LANCZOS)
+    back.paste(c, ((512 - c.width) // 2, (512 - c.height) // 2), c)
+    buf = BytesIO()
+    back.save(buf, "JPEG", quality=85)
+    r = cb.gemini_vision(f"""This cut-out sticker was made for a cartoon: a person in the cartoon will carry it. It
+must show exactly this ONE thing: "{what}".
+It is shown here on a plain blue-green backdrop (the backdrop is not part of it).
+"shows": true only if a viewer sees at once that it is that thing, and the thing is complete (nothing cut off).
+"alone": true if nothing else is in it (no second different object, no ground, no table, no scenery, no grey
+shadow blob under it).
+"people": true if any person, face or hand is in it. "text": true if letters or words are in it.
+"religious": true if any temple, stupa, statue or religious symbol is in it.
+"paper": true if white or light patches of the old paper background are still stuck INSIDE or around the thing
+where one should see the blue-green backdrop through it (between legs or rungs, inside a handle, a white rim
+around it).
+"cartoon": true if it is a simple flat cartoon drawing with a dark outline (false for a photo or a 3D render).
+Return ONLY JSON: {{"shows": true, "alone": true, "people": false, "text": false, "religious": false,
+"paper": false, "cartoon": true, "sees": "what it really shows"}}""", [buf.getvalue()])
+    return r if isinstance(r, dict) else None
+
+
+def make_thing(name, spec):
+    """Paints, cuts out and checks one thing: two tries. None = no good picture (the thing is then not held)."""
+    if cb.OFFLINE:
+        return None
+    if not (cb.CF_ACCOUNT_ID and cb.CF_API_TOKEN):
+        cb.log(f"New thing '{name}': no Cloudflare key (CF_ACCOUNT_ID / CF_API_TOKEN), it cannot be painted")
+        return None
+    what = spec["what"]
+    good = lambda r: r.get("shows") and r.get("alone") and not r.get("people") and not r.get("text") \
+        and not r.get("religious") and r.get("cartoon") is not False
+    for attempt in (1, 2):
+        img = _cf_thing_picture(what if attempt == 1 else f"{what} (ONE single object, drawn whole, far from the "
+                                                          f"picture's edges)")
+        if img is None:
+            cb.log(f"New thing '{name}': the painter gave nothing")
+            return None
+        cut, why = cut_out(img)
+        if cut is None:
+            cb.log(f"New thing '{name}' FAILED (try {attempt}): {why}")
+            continue
+        r = thing_check(cut, what)
+        if r is None:
+            cb.log(f"New thing '{name}': the check could not run, the cut-out is used as it is")
+            return cut
+        if good(r) and r.get("paper"):  # paper left between its legs or rungs: cut the shut-in paper too
+            cut2, _ = cut_out(img, holes=True)
+            r2 = thing_check(cut2, what) if cut2 is not None else None
+            if r2 and good(r2):
+                cb.log(f"New thing '{name}' OK (try {attempt}, shut-in paper removed): {r2.get('sees', '')}")
+                return cut2
+        if good(r):
+            cb.log(f"New thing '{name}' OK (try {attempt}): {r.get('sees', '')}")
+            return cut
+        why = ("a person or a hand in it" if r.get("people") else "letters in it" if r.get("text")
+               else "a religious thing in it" if r.get("religious") else "not alone (ground, shadow or a second "
+               "object)" if r.get("shows") and not r.get("alone") else "not a flat cartoon drawing"
+               if r.get("shows") and r.get("cartoon") is False else "it does not show the thing")
+        cb.log(f"New thing '{name}' FAILED (try {attempt}, {why}): the painter drew '{r.get('sees', '')}'")
+    return None
+
+
+def ready_thing(name):
+    """The cut-out of a made thing, loaded for drawing: from made_props/ when it was made before, else made now
+    and kept there (the workflow saves that folder into the repository). False = it cannot be shown."""
+    if name in MADE:
+        return True
+    spec = MADE_SPECS.get(name)
+    if not spec or name in _NO_THING:
+        return False
+    path = PROP_DIR / f"{name}.png"
+    img = None
+    if path.exists():
+        try:
+            img = Image.open(path).convert("RGBA")
+        except OSError:
+            img = None
+    if img is None:
+        try:
+            img = make_thing(name, spec)
+        except Exception as e:  # never lose a video over a thing
+            cb.log(f"New thing '{name}' skipped ({type(e).__name__}: {e})")
+            img = None
+        if img is None:
+            _NO_THING.add(name)
+            return False
+        try:
+            PROP_DIR.mkdir(parents=True, exist_ok=True)
+            img.save(path)
+            book = dict(prop_book())
+            book[name] = spec
+            _BOOK["props"] = book
+            (PROP_DIR / "props.json").write_text(json.dumps(book, ensure_ascii=False, indent=1), encoding="utf-8")
+        except OSError as e:
+            cb.log(f"New thing '{name}' could not be saved ({e}): used in this video only")
+    try:  # a copy beside the video (the 7-day artifact), so the owner can see what was made
+        cb.OUT_DIR.mkdir(parents=True, exist_ok=True)
+        img.save(cb.OUT_DIR / f"thing-{name}.png")
+    except OSError:
+        pass
+    k = PROP_UNITS[spec["carry"]][spec["size"]] / max(img.size)
+    MADE[name] = {"surf": cb.pil_to_surface(img), "pw": img.width, "ph": img.height, "k": k,
+                  "w": img.width * k, "h": img.height * k}
+    return True
+
+
+def make_things(story):
+    """Before the voices are made: every made thing this story uses is painted (or loaded). A thing that cannot
+    be made is taken out of the story's hands; the story plays on without it."""
+    beats = [b for sc in story.get("scenes") or [] for b in sc.get("beats") or []]
+    used = []
+    for b in beats:
+        for n in [b.get("prop")] + list((b.get("give") or {}).values()):
+            if n in MADE_SPECS and n not in used:
+                used.append(n)
+    for name in used:
+        if ready_thing(name):
+            cb.log(f"Thing ready: {name} ({MADE_SPECS[name]['what']}; carried "
+                   f"{CARRY_WORDS[MADE_SPECS[name]['carry']]})")
+            continue
+        cb.log(f"No good picture of '{name}': nobody holds it in this video")
+        for b in beats:
+            if b.get("prop") == name:
+                b.pop("prop")
+            if name in (b.get("give") or {}).values():
+                b["give"] = {k: v for k, v in b["give"].items() if v != name}
+    return story
+
+
+def _paint_thing(ctx, name, x, bottom, rot=0.0):
+    """The cut-out with the middle of its bottom edge at (x, bottom), in the rig's units."""
+    m = MADE.get(name)
+    if not m:
+        return
+    ctx.save()
+    ctx.translate(x, bottom)
+    if rot:
+        ctx.rotate(rot)
+    ctx.scale(m["k"], m["k"])
+    ctx.set_source_surface(m["surf"], -m["pw"] / 2, -m["ph"])
+    ctx.paint()
+    ctx.restore()
+
+
+def _draw_made(ctx, name, hand, face):
+    """A made thing in the forward hand, or standing on the ground beside the person, his hand on it."""
+    m, spec = MADE.get(name), MADE_SPECS.get(name)
+    if not m or not spec or spec["carry"] == "head":  # (a head load is drawn by draw_head_load)
+        return
+    hx, hy = hand
+    f = 1 if face >= 0 else -1
+    if hy > -60 or getattr(cb, "HOLDER_ON_FLOOR", False):  # sat down hard on the ground: the thing lies beside him
+        if spec["carry"] == "ground":  # a tall thing falls over, away from him
+            return _paint_thing(ctx, name, hx + f * 70, -4.0, rot=f * 1.25)
+        return _paint_thing(ctx, name, hx + f * (m["w"] / 2 + 30), -4.0, rot=f * 0.35)
+    if spec["carry"] == "ground":
+        return _paint_thing(ctx, name, hx + f * (m["w"] / 2 - 16), -6.0)
+    _paint_thing(ctx, name, hx + f * 6, hy + m["h"] * 0.6)  # the fist closes over its upper part
+
+
+def draw_head_load(ctx, name, R, f, fallen):
+    """Called by the rig. Standing: the origin is the middle of the head (the thing sits on the crown and nods
+    with it). fallen: the origin is the feet, and the thing lies on the ground behind the person."""
+    m = MADE.get(name)
+    if not m:
+        return
+    if fallen:
+        return _paint_thing(ctx, name, -f * (150 + m["w"] / 2), -4.0, rot=-f * 0.45)
+    _paint_thing(ctx, name, 0.0, -R + min(24.0, m["h"] * 0.12))
+
+
+def story_things(story):
+    """For the director: the made things this story may put in a hand."""
+    mine = story.get("new_props") if isinstance(story.get("new_props"), dict) else {}
+    names = {**{n: sp for n, sp in prop_book().items()}, **mine}
+    if not names:
+        return ""
+    return ", or a thing made for this page: " + ", ".join(
+        f"{n} ({sp['what']}, carried {CARRY_WORDS[sp['carry']]})" for n, sp in list(names.items())[:12])
+
+
+def carry_plan(story):
+    """Who carries a made thing on which line. It is held from the line that gives it until that scene ends (a
+    later scene must give it again), so the chair is gone once it has been delivered. A line whose speaker carries
+    a load on the head or beside him is framed whole: the load must be seen."""
+    held = {}
+    for sc in story.get("scenes") or []:
+        on = sc.get("characters") or []
+        first = True
+        for b in sc.get("beats") or []:
+            b.pop("hands", None)
+            b.pop("load", None)
+            hands = {}
+            if first:  # a new scene: every made thing is put down
+                first = False
+                hands = {n: "none" for n in held}
+                held.clear()
+            for who, name in (b.get("give") or {}).items():  # a thing the joke itself hands out (or takes back)
+                if name == "none":
+                    if who in on and who != "Mahadenamutta":
+                        hands[who] = "none"
+                    held.pop(who, None)
+                elif who in on and name in MADE_SPECS and who != "Mahadenamutta":
+                    hands[who] = held[who] = name
+            p, who = b.get("prop"), b.get("focus")
+            if p in MADE_SPECS and who in on and who != "Mahadenamutta":
+                held[who] = p
+                hands.pop(who, None)  # the engine reads "prop" itself
+            elif p in MADE_SPECS:
+                b.pop("prop")  # nobody on screen to hold it (or the master, who keeps his stick)
+            elif p and who in held:
+                held.pop(who)  # a kit thing takes its place
+                hands.pop(who, None)
+            if hands:
+                b["hands"] = hands
+            mine = held.get(who)
+            if mine:
+                b["load"] = MADE_SPECS[mine]["carry"]
+                if b["load"] in ("head", "ground") and b.get("shot") in (
+                        "closeup", "extreme_closeup", "medium", "over_shoulder", "low_angle", "dutch"):
+                    b["shot"] = "full"
+    return story
+
+
+# What each prop is called in the story. A prop is shown only when its scene talks about it (owner, 6 Dec 2026:
+# "the disciples hold up a DOOR instead of the chair": the kit has no chair, so the director gave them the door).
+PROP_WORDS = {
+    "door": r"දොර", "clay_pot": r"මුට්ටි|වළං|කළය|කළේ|හට්ටි|බඳුන|පෝච්චි|භාජන|වතුර|බත්", "money_bag": r"සල්ලි|මල්ල|කාසි|රන්",
+    "coin": r"කාසි|සල්ලි|රන්", "scroll": r"ලියුම|හසුන|පත්‍ර|ලිය", "lantern": r"පහන|ලාම්පු|එළිය|රෑ", "torch": r"පන්දම|ගින්",
+    "broom": r"ඉදල|කොස්ස|අතුගා|මදින", "fish": r"මාළු|කරවල", "flowers": r"මල්", "map": r"සිතියම",
+    "closed_umbrella": r"කුඩ",
+}
+
+
+def props_fit_words(story):
+    for sc in story.get("scenes") or []:
+        words = " ".join(str(b.get("text", "")) for b in sc.get("beats") or [])
+        for b in sc.get("beats") or []:
+            p = b.get("prop")
+            if b.get("prop_ok"):  # put there by the storyboard repair, which saw the picture
+                continue
+            if p in PROP_WORDS and not re.search(PROP_WORDS[p], words):
+                b.pop("prop")
+            elif p in MADE_SPECS and not thing_named(p, words):
+                b.pop("prop")
+    return story
+
+
 def series_moods(story):
     """The series' faces (owner's reels, 5 Dec 2026: Mahadenamutta red with anger while only GIVING the order, a
     disciple red with anger when he proudly refuses to let go). The disciples are never angry: they are proud,
@@ -3093,6 +3659,7 @@ def series_moods(story):
     his anger comes only when he finds out what they did."""
     if not focus_on() or story.get("format") != "folk":
         return story
+    props_fit_words(story)
     scenes = story.get("scenes") or []
     for si, sc in enumerate(scenes):
         for bi, b in enumerate(sc.get("beats") or []):
@@ -3138,7 +3705,7 @@ def picture_rules(story):
             if b.get("action") == "run" and b.get("shot") in ("over_shoulder", "closeup", "extreme_closeup"):
                 b["shot"] = "wide"  # the runners leave the picture: an over-the-shoulder shot then showed only a
                                     # big blurred head in front of an empty road for 4 seconds
-    return story
+    return carry_plan(story)
 
 
 # The painted sets put the far end of the floor where the engine stands people (63 % down), so in wide shots
@@ -3280,7 +3847,7 @@ def stage_shot(beat, xs, feet, s, fall=0.0, ext=0.0):
         cx = sum(xs.values()) / max(1, len(xs))
         cy = feet - 0.34 * cb.H / z  # feet at 84 %, heads (crowns too) below the card
         rot = 0.0
-    if beat.get("prop") == "door" and not beat.get("insert"):  # the whole door must be in the picture: it
+    if (beat.get("prop") == "door" or beat.get("load") == "ground") and not beat.get("insert"):  # the whole door (or a made thing standing beside him) must be in the picture: it
         x = xs.get(beat.get("focus"), cx)                       # stands beside him, on the side he faces
         f = 1 if len(xs) == 1 or x < cb.W / 2 else -1
         z = 2.3 if len(xs) == 1 else 1.9
@@ -3451,6 +4018,13 @@ def insert_image(desc):
     A text with people in it is never painted (the painters cannot draw our characters)."""
     if cb.OFFLINE:
         return None
+    if desc in _CARDS:  # already painted (or already found impossible) for the storyboard
+        return _CARDS[desc]
+    _CARDS[desc] = img = _insert_image(desc)
+    return img
+
+
+def _insert_image(desc):
     if not thing_only(desc):
         cb.log(f"Picture skipped (it has people in it, our characters act that on stage): {desc}")
         return None
@@ -3485,11 +4059,310 @@ def insert_image(desc):
     return None
 
 
+# ----------------------------------------------------------------- the storyboard: prove the pictures first
+# Owner, 6 Dec 2026: "can we not use the way lemo-opuscar works, for videos that are more right than ours?" Its
+# strongest idea is the ORDER of the work: draw the key pictures with the real drawing code, look at them, fix
+# them once, and only then build the film. Our bot found a wrong picture only when everything was finished (voices
+# paid, four minutes of rendering) and could only throw the video away. Now, before any voice is made: one still
+# for every line is drawn by the real renderer (six frames a second, silent, with made-up timings), a viewer AI
+# says which lines do not show what their words say, the picture director repairs those lines once (a face, an
+# action, a thing in a hand, a new thing, a picture card), the stills are drawn and checked again, and a joke whose
+# key moment still cannot be seen is set aside before a cent is spent on its voices.
+BOARD_FPS = 6
+BOARD_AT = {"run": 0.3, "walk": 0.5, "fall": 0.75, "arrive": 0.85}  # where in a line its still is taken
+_BOARD_QUIET = ("Painted set", "Camera:", "Caption font", "Characters:", "Using the simple")
+_CARDS = {}  # card text -> its picture (or None): the storyboard and the film show the very same cards
+
+
+def board_on():
+    return (os.getenv("STORYBOARD") or "yes").strip().lower() not in ("no", "off", "0", "false")
+
+
+def board_timeline(story):
+    """Every line with a made-up length (about as long as it takes to say), and silence to go with it."""
+    import numpy as np
+    lead, between, scene_gap = (cb.BEAT_GAPS or (0.25, 0.14, 0.3, 0.45, 0.9))[:3]
+    beats, t = [], lead
+    for si, sc in enumerate(story["scenes"]):
+        for bi, b in enumerate(sc["beats"]):
+            dur = max(1.6, len(b["text"].split()) / 2.1 + 0.4)
+            beats.append({**b, "scene": si, "start": t, "end": t + dur,
+                          "words": [(t + a, t + z, w) for a, z, w in cb.estimate_words(b["text"], dur)]})
+            t += dur + (scene_gap if bi == len(sc["beats"]) - 1 else between)
+    voice = np.zeros(int(cb.SR * (t + 0.3)), np.float32)
+    for b in beats:  # a soft hum while a line is spoken, so the mouths move as they will in the film (with pure
+        a, z = int(b["start"] * cb.SR), int(b["end"] * cb.SR)  # silence every mouth stayed shut: happy faces looked sour)
+        tt = np.arange(z - a) / cb.SR
+        voice[a:z] = 0.25 * np.sin(2 * np.pi * 180 * tt) * (0.55 + 0.45 * np.sin(2 * np.pi * 3.1 * tt))
+    return voice, beats
+
+
+def draw_board(story):
+    """One small still for every line, drawn by the real renderer: (JPEG bytes or None for each line, the beats)."""
+    import subprocess
+    import tempfile
+    voice, beats = board_timeline(story)
+    fps, say = cb.FPS, cb.log
+    cb.FPS = BOARD_FPS
+    cb.log = lambda m: None if str(m).startswith(_BOARD_QUIET) else say(m)  # (these lines come again with the film)
+    frames = []
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "board.mp4"
+            cb.render(story, voice, voice, beats, out, tmp)
+            for b in beats:
+                at = b["start"] + (b["end"] - b["start"]) * BOARD_AT.get(b.get("action"), 0.6)
+                p = Path(tmp) / f"line{len(frames)}.jpg"
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.2f}", "-i", str(out), "-frames:v", "1",
+                                "-vf", "scale=432:-1", "-q:v", "4", str(p)], check=False)
+                frames.append(p.read_bytes() if p.exists() else None)
+    finally:
+        cb.FPS, cb.log = fps, say
+    return frames, beats
+
+
+def board_sheet(frames, path):
+    """All the stills on one sheet beside the video (the 7-day artifact), for the owner to look at."""
+    from io import BytesIO
+    pics = [Image.open(BytesIO(f)).convert("RGB") for f in frames if f]
+    if not pics:
+        return
+    cols = min(6, len(pics))
+    w, h = pics[0].size
+    sheet = Image.new("RGB", (cols * w, ((len(pics) + cols - 1) // cols) * h), (20, 20, 24))
+    for j, p in enumerate(pics):
+        sheet.paste(p.resize((w, h)), ((j % cols) * w, (j // cols) * h))
+    try:
+        cb.OUT_DIR.mkdir(parents=True, exist_ok=True)
+        sheet.save(path, quality=80)
+    except OSError:
+        pass
+
+
+def board_check(story, frames, beats):
+    """A viewer AI reads the storyboard: which lines do not show what their words say? None = it could not run.
+    Returns {"bad": {line number: {"sees", "problem"}}, "key_shown": True / False / None}."""
+    shots, rows, line_of = [], [], {}
+    for i, (f, b) in enumerate(zip(frames, beats)):
+        if f is None:
+            continue
+        shots.append(f)
+        line_of[len(shots)] = i
+        who = "Narrator" if b.get("speaker") == "narrator" else b.get("speaker")
+        rows.append(f'Frame {len(shots)}: {who} says "{b.get("text", "")}"')
+    if not shots:
+        return None
+    moment = story.get("key_moment")
+    key_q = (f"""
+THE KEY MOMENT of this story is: "{moment}". Look only at the pictures: is it really SHOWN in at least one frame
+(you see it happening, or its clear result with the person in it, on the stage or on a picture card)?
+"key_shown": true or false, "key_frame": that frame's number (0 if none).""" if moment else "")
+    r = cb.gemini_vision(f"""These {len(shots)} pictures are the STORYBOARD of one short Sinhala cartoon: one still for each spoken
+line, in order (the first words of the line are also written on the picture). The cartoon is not built yet. Find
+the lines whose PICTURE does not show what the WORDS say, so they can be repaired first.
+What is said at each frame:
+{chr(10).join(rows)}
+
+The people: Mahadenamutta = the old teacher with a long white beard, round glasses and a walking stick; Golaya = the
+bald disciple; Golaya2 = the disciple with black hair. A framed picture in the upper part of a frame is a "picture
+card": it shows a thing or a moment the words talk about, and it counts as shown.
+For every frame decide "ok":
+- A still cannot show movement. Walking, running, trembling, jumping or pulling may look like standing. That is
+  fine: NEVER mark a frame wrong because movement is missing.
+- Pure talk (an order, a happy "yes", a question, a proud answer) is ok when the person talking is in the picture.
+- ok = false ONLY when: the words name a thing, an animal or a result that matters for the story and it is nowhere
+  in the picture (not in a hand, not on a head, not on the ground, not on the picture card); OR the picture shows a
+  DIFFERENT thing than the words say (a door when they say a chair); OR the person the line is about is not in the
+  picture; OR a face clearly says the opposite of the words (red with anger while happily obeying or giving a calm
+  order).
+"sees": 6 to 14 English words, what the picture really shows. "problem": one short English sentence saying what
+is missing or wrong ("" when ok).{key_q}
+Return ONLY JSON: {{"frames": [{{"frame": 1, "ok": true, "sees": "", "problem": ""}}], "key_shown": true, "key_frame": 0}}""",
+                         shots)
+    if not isinstance(r, dict) or not isinstance(r.get("frames"), list):
+        return None
+    bad = {}
+    for it in r["frames"]:
+        try:
+            i = line_of[int(it.get("frame"))]
+        except (TypeError, ValueError, KeyError, AttributeError):
+            continue
+        if it.get("ok") is False and str(it.get("problem") or "").strip():
+            bad[i] = {"sees": str(it.get("sees") or "")[:160], "problem": str(it.get("problem"))[:200]}
+    key = r.get("key_shown") if moment and isinstance(r.get("key_shown"), bool) else None
+    return {"bad": bad, "key_shown": key, "key_frame": r.get("key_frame")}
+
+
+def board_fixes(story, bad, key_missing):
+    """The picture director repairs the lines the viewer could not follow. Words are never changed."""
+    beats = [b for sc in story["scenes"] for b in sc["beats"]]
+    scene_of = [sc for sc in story["scenes"] for _ in sc["beats"]]
+    era = kit_era(story.get("format", "folk"))
+    rows = []
+    for i, p in sorted(bad.items()):
+        b = beats[i]
+        now = f"camera on {b.get('focus')}, action {b.get('action', 'idle')}, face {b.get('emotion', 'neutral')}"
+        if b.get("prop"):
+            now += f", holding {b['prop']}"
+        if b.get("give"):
+            now += ", " + ", ".join(f"{w} carries {n}" for w, n in b["give"].items() if n != "none")
+        now += f", picture card: {b['insert']}" if b.get("insert") else ", no picture card"
+        rows.append(f'- line {i}: {b.get("speaker")} says "{b.get("text", "")}" (on screen: '
+                    f'{", ".join(scene_of[i].get("characters", []))}). Now: {now}. The viewer saw: {p["sees"]}. '
+                    f'PROBLEM: {p["problem"]}')
+    cards = [i for i, b in enumerate(beats) if b.get("insert")]
+    all_lines = "\n".join(f"{i}. {b.get('speaker')}: {b.get('text', '')}" for i, b in enumerate(beats))
+    made = "; ".join(f"{n} = {sp['what']} ({CARRY_WORDS[sp['carry']]})" for n, sp in
+                     {**prop_book(), **(story.get("new_props") if isinstance(story.get("new_props"), dict) else {})}.items())
+    q, _QUALITY["on"] = _QUALITY["on"], False
+    try:
+        r = cb.gemini(f"""You are the picture director of a short Sinhala folk cartoon (Mahadenamutta and his two disciples). The
+storyboard was checked by a viewer. On some lines the picture does not show what the words say. Repair the PICTURES
+of those lines. The words are never changed.
+THE WHOLE STORY:
+{all_lines}
+{f'THE KEY MOMENT "{story.get("key_moment")}" is not seen anywhere yet: make sure one line shows it.' if key_missing else ''}
+THE LINES TO REPAIR:
+{chr(10).join(rows) or '(none listed: repair the key moment)'}
+
+What you may set on a line (leave out what should stay):
+- "who": the person on screen the camera looks at and who holds the thing (only on a narrator's line).
+- "emotion": one of {cb.EMOTIONS}. "action": one of {ACT_OK}.
+- "prop": a thing for that person: {", ".join(KIT_PROPS[era])}{("; made things: " + made) if made else ""};
+  or "none" to empty the hands (a wrong thing is worse than no thing).
+- "new_thing": when the words name a thing none of those is (a chair, a hen, a sack...): {{"name": "chair", "what":
+  "a simple old wooden village chair with four legs" (English, the thing alone), "word": "පුටුව" (its Sinhala
+  name in the line), "carry": "hand" | "head" | "ground", "size": "small" | "medium" | "big"}}. It is painted and the
+  person carries it.
+- "card": ONE English sentence (14 to 28 words) for a picture card above the characters that shows the thing or
+  the result the words talk about: only things, animals, places, never people; OR a card of one of our own
+  characters doing it, written as "@Golaya: ...", "@Golaya2: ..." or "@Mahadenamutta: ..." (he alone). "" takes a
+  wrong card away. Lines that have a card now: {cards}; never give two lines in a row a card.
+Mahadenamutta holds only his walking stick. Choose the smallest change that lets a viewer SEE what the words say.
+A line you cannot repair with these: leave it out.
+Return ONLY JSON: {{"fixes": [{{"i": 0, "who": "", "emotion": "", "action": "", "prop": "", "new_thing": null, "card": null}}]}}""",
+                      temperature=0.3) or {}
+    finally:
+        _QUALITY["on"] = q
+    fixes = r.get("fixes") if isinstance(r, dict) else None
+    return [f for f in fixes if isinstance(f, dict)] if isinstance(fixes, list) else []
+
+
+def apply_fixes(story, fixes, allowed):
+    """Puts the director's repairs into the story (only on the lines that were asked about). Returns what changed."""
+    beats = [b for sc in story["scenes"] for b in sc["beats"]]
+    scene_of = [sc for sc in story["scenes"] for _ in sc["beats"]]
+    era = kit_era(story.get("format", "folk"))
+    key = joke_key(story)
+    key_card = key[0] if key else None
+    done = []
+    for fx in fixes:
+        try:
+            i = int(fx.get("i"))
+        except (TypeError, ValueError):
+            continue
+        if i not in allowed or not 0 <= i < len(beats):
+            continue
+        b, on, what = beats[i], scene_of[i].get("characters") or [], []
+        if fx.get("who") in on and b.get("speaker") == "narrator" and fx["who"] != b.get("focus"):
+            b["focus"] = fx["who"]
+            what.append(f"camera on {fx['who']}")
+        who = b.get("focus")
+        if fx.get("emotion") in cb.EMOTIONS and fx["emotion"] != b.get("emotion"):
+            b["emotion"] = fx["emotion"]
+            what.append(f"face {fx['emotion']}")
+        if fx.get("action") in ACT_OK and fx["action"] != b.get("action"):
+            b["action"] = fx["action"]
+            what.append(f"action {fx['action']}")
+        thing = fx.get("new_thing")
+        prop = str(fx.get("prop") or "").strip()
+        if isinstance(thing, dict) and who in on and who != "Mahadenamutta":
+            got = read_new_props({"new_props": [thing]})
+            for name, spec in got.items():
+                if not isinstance(story.get("new_props"), dict):
+                    story["new_props"] = {}
+                story["new_props"][name] = spec
+                b["prop"], b["prop_ok"] = name, True
+                b.setdefault("give", {}).pop(who, None)
+                what.append(f"new thing {name} ({CARRY_WORDS[spec['carry']]})")
+        elif prop == "none" and who in on and who != "Mahadenamutta":
+            b.pop("prop", None)
+            b.setdefault("give", {})[who] = "none"
+            what.append("hands empty")
+        elif (prop in KIT_PROPS[era] or prop in MADE_SPECS) and who in on and who != "Mahadenamutta" \
+                and b.get("action") != "pull":
+            b["prop"], b["prop_ok"] = prop, True
+            b.setdefault("give", {}).pop(who, None)
+            what.append(f"holds {prop}")
+        card = fx.get("card")
+        if isinstance(card, str) and not (key_card and b.get("insert") == key_card):
+            card = thing_only(card.strip()) if card.strip() else ""
+            near = any(0 <= j < len(beats) and beats[j].get("insert") for j in (i - 1, i + 1))
+            ours = sum(str(x.get("insert", "")).startswith("@") for x in beats if x is not b)
+            if card == "" and b.get("insert"):
+                b.pop("insert")
+                what.append("card taken away")
+            elif card and not near and not (card.startswith("@") and ours >= 2) and card != b.get("insert"):
+                b["insert"] = card
+                what.append(f"card: {card}")
+        if what:
+            done.append(f"line {i}: " + ", ".join(what))
+    return done
+
+
+def storyboard(story):
+    """Draw, check, repair once, check again (see the note above). Sets story["board_failed"] when the joke's key
+    moment cannot be shown; anything that goes wrong in here only skips the step."""
+    if cb.OFFLINE or not board_on():
+        return story
+    try:
+        stamp = time.strftime("%H%M%S")
+        res = None
+        for rnd in (1, 2):
+            frames, beats = draw_board(story)
+            board_sheet(frames, cb.OUT_DIR / f"storyboard-{stamp}-{rnd}.jpg")
+            res = board_check(story, frames, beats)
+            if res is None:
+                cb.log("Storyboard check could not run (the viewer AI is busy): going on without it")
+                return story
+            bad, key = res["bad"], res["key_shown"]
+            n = sum(f is not None for f in frames)
+            tail = "" if key is None else (f" | key moment seen in frame {res.get('key_frame')}" if key
+                                           else " | KEY MOMENT NOT SEEN")
+            if not bad and key is not False:
+                cb.log(f"Storyboard {'after the repair' if rnd == 2 else 'check'}: all {n} lines show what they say{tail}")
+                story["storyboard"] = {"rounds": rnd, "problems": []}
+                return story
+            cb.log(f"Storyboard {'after the repair' if rnd == 2 else 'check'}: {len(bad)} of {n} lines do not show "
+                   f"their words{tail}" + (": " + "; ".join(f"line {i} ({p['problem']})" for i, p in sorted(bad.items()))
+                                           if bad else ""))
+            if rnd == 2:
+                break
+            fixes = board_fixes(story, bad, key is False)
+            allowed = set(bad) if bad else set(range(len(beats)))
+            done = apply_fixes(story, fixes, allowed if key is not False else set(range(len(beats))))
+            if not done:
+                cb.log("Storyboard: the director found nothing to repair")
+                break
+            cb.log("Storyboard repair: " + "; ".join(done))
+            make_things(story)
+            picture_rules(story)
+        story["storyboard"] = {"rounds": 2, "problems": [p["problem"] for p in (res or {}).get("bad", {}).values()]}
+        if res and res["key_shown"] is False:
+            story["board_failed"] = True
+            _SET_ASIDE.add(str(story.get("theme", ""))[:69])
+            cb.log("Storyboard: the key moment still cannot be shown. This joke is set aside now, before any voice "
+                   "is made: a new story is written")
+    except Exception as e:  # a storyboard problem never costs a video
+        cb.log(f"Storyboard skipped ({type(e).__name__}: {e})")
+    return story
+
+
 def get_good_story():
     """The engine's loop, but one idea is polished at most twice: if it is still not funny, a fresh story is
     written (the log showed one weak idea polished 5 times with the viewer stuck at laugh 6)."""
     if cb.OFFLINE:
-        return validate(json.loads(json.dumps(SAMPLE_STORY)))
+        return add_inserts(validate(json.loads(json.dumps(SAMPLE_STORY))))
     if not cb.GEMINI_KEY:
         raise RuntimeError("GEMINI_API_KEY is missing")
     best, best_score, note, polished, overall, overall_score = None, -1, "", 0, None, -1
@@ -3522,7 +4395,11 @@ def get_good_story():
             if score >= cb.MIN_SCORE or (known and score >= cb.MIN_SCORE - 1):
                 # a classic tale or the owner's own joke is already proven: one point short is good enough
                 # (the log: 5 more drafts all stuck at 7, ~10 minutes and 5 paid writing calls for nothing)
-                return add_inserts(story)
+                done = add_inserts(story)
+                if not done.get("board_failed"):
+                    return done
+                best, best_score, note, polished = None, -1, "", 0  # its key moment cannot be shown: a new story
+                continue
             if score > best_score:
                 best, best_score = story, score
             if score > overall_score:
@@ -3533,7 +4410,9 @@ def get_good_story():
         time.sleep(15)
     if overall is not None and overall_score >= cb.MIN_SCORE - 2:  # 6+: better a decent video than a missed slot
         cb.log(f"Using the best draft '{overall['title']}' (score {overall_score}) so today's slot is not missed")
-        return add_inserts(overall)
+        done = add_inserts(overall)
+        if not done.get("board_failed"):
+            return done
     raise RuntimeError("Could not get a good enough story after 6 tries")
 
 
@@ -3832,6 +4711,11 @@ def install(module):
     if "bees" not in cb.EVENTS:
         cb.EVENTS["bees"] = (_ev_bees, "front", True)
     cb.draw_prop = draw_prop
+    cb.HEAD_LOADS = set()                # made things carried on the head (the rig asks before it draws a hand)
+    cb.draw_head_load = draw_head_load
+    for name_, spec_ in prop_book().items():  # everything made in earlier runs is in the kit from the start
+        if name_ not in cb.PROPS:
+            register_thing(name_, spec_)
     cb.draw_hat = draw_hat
     cb.synth_story = synth_story
     cb.get_good_story = get_good_story
@@ -3889,8 +4773,61 @@ def install(module):
     cb.log(f"Page: {PAGE_NAME} (Sinhala) | Sri Lanka time {time.strftime('%H:%M', sl_now())} | format {pick_format()}")
 
 
+def things_sheet(names, path):
+    """One picture of Golaya carrying each made thing (and each thing alone), for the owner to look at."""
+    look = dict(FOLK_CAST["Golaya"])
+    cb.apply_role(look)
+    beautify("Golaya", look)
+    look["prop"] = "none"
+    cols = min(4, max(1, len(names)))
+    rows = (len(names) + cols - 1) // cols
+    tw, th = 420, 640
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, cols * tw, rows * th)
+    ctx = cairo.Context(surf)
+    ctx.set_source_rgb(0.93, 0.88, 0.78)
+    ctx.paint()
+    for j, name in enumerate(names):
+        x0, y0 = (j % cols) * tw, (j // cols) * th
+        ctx.save()
+        ctx.rectangle(x0 + 6, y0 + 6, tw - 12, th - 12)
+        ctx.set_source_rgb(0.98, 0.96, 0.9)
+        ctx.fill()
+        ctx.rectangle(x0 + 6, y0 + 6, tw - 12, th - 12)
+        ctx.clip()
+        side = 0.36 if MADE_SPECS[name]["carry"] == "ground" else 0.5
+        cb.draw_character(ctx, look, x0 + tw * side, y0 + th - 70, 0.6, 1, "happy", 0.0, False, False, 2.0, prop=name)
+        ctx.restore()
+        cb._text(ctx, f"{name} ({MADE_SPECS[name]['carry']}, {MADE_SPECS[name]['size']})", x0 + tw / 2, y0 + th - 34,
+                 26, (1, 1, 1))
+    surf.write_to_png(str(path))
+
+
+def things_test():
+    """"Run workflow" with make_things = true: paints every thing the series' jokes need (Cloudflare's free
+    allowance and the free vision model), keeps the good ones in made_props/ and draws one sheet of Golaya
+    carrying each of them. No story, no voices, no video; nothing is posted and nothing is paid."""
+    names = []
+    for key in JOKE_KEYS.values():
+        if len(key) > 3:
+            t = key[3]
+            if t["name"] not in MADE_SPECS and t["name"] not in cb.PROPS:
+                register_thing(t["name"], {k: t[k] for k in ("what", "word", "carry", "size")})
+            if t["name"] in MADE_SPECS:
+                names.append(t["name"])
+    names += [n for n in prop_book() if n not in names and n in MADE_SPECS]
+    ok = [n for n in names if ready_thing(n)]
+    cb.log(f"Things ready: {len(ok)} of {len(names)} ({', '.join(ok) or 'none'})")
+    if ok:
+        cb.OUT_DIR.mkdir(parents=True, exist_ok=True)
+        things_sheet(ok, cb.OUT_DIR / "things-sheet.png")
+        cb.log(f"Sheet saved: {cb.OUT_DIR / 'things-sheet.png'} (download the 'reel' artifact to see it)")
+
+
 if __name__ == "__main__":
     install(cb)
+    if (os.getenv("MAKE_THINGS") or "").strip().lower() in ("true", "yes", "1"):
+        things_test()
+        sys.exit(0)
     if "--voice-test" in sys.argv:
         asyncio.run(voice_test())
         sys.exit(0)

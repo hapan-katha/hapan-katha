@@ -859,6 +859,9 @@ def storyboard(story):
             n += 1
             if b.get("prop") and b.get("focus"):
                 held[b["focus"]] = b["prop"]
+            for name_h, prop_h in (b.get("hands") or {}).items():  # anybody's hands (only if a page sets them)
+                if name_h in held:
+                    held[name_h] = prop_h
             who = ", ".join(c + (f" holding a {held[c]}" if held.get(c) not in (None, "", "none") else "")
                             for c in sc.get("characters") or [])
             if b.get("insert"):
@@ -4177,6 +4180,9 @@ def render(story, voice, audio, beats, out_path, tmp):
                 act[name] = ("idle", b["start"])
         if b.get("prop"):
             held[b["focus"]] = b["prop"]
+        for name_h, prop_h in (b.get("hands") or {}).items():  # anybody's hands (only if a page sets them)
+            if name_h in held:
+                held[name_h] = prop_h
         emo_at.append(dict(emo))
         act_at.append(dict(act))
         prop_at.append(dict(held))
