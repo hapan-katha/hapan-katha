@@ -16,5 +16,11 @@
   "word": "අඹ",
   "carry": "hand",
   "size": "medium"
+ },
+ "salt_and_sugar_jar": {
+  "what": "a clay pot filled with salt and sugar",
+  "word": "ලුණුයි",
+  "carry": "hand",
+  "size": "small"
  }
 }
