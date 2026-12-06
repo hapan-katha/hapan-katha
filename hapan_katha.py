@@ -3466,6 +3466,47 @@ def make_thing(name, spec):
     return None
 
 
+def set_down(img):
+    """A head load is set down on its TWO lowest feet (the painter drew the first chair in perspective, so on the
+    head it stood on one leg): the picture is turned a little until those two feet are level, and the middle
+    between them goes over the middle of the head. (the turned picture, sideways shift in pixels). A thing with
+    one flat bottom (a basket, a sack) is left as it is."""
+    import numpy as np
+
+    def feet(im):
+        a = np.asarray(im)[..., 3] > 128
+        h, w = a.shape
+        low = np.where(a.any(axis=0), h - 1 - np.argmax(a[::-1], axis=0), -1)  # every column's lowest solid pixel
+        near = low > h * 0.72
+        out, x = [], 0
+        while x < w:
+            if near[x]:
+                x0 = x
+                while x < w and near[x]:
+                    x += 1
+                out.append((int(low[x0:x].max()), x0 + int(np.argmax(low[x0:x])), x - x0))
+            else:
+                x += 1
+        return sorted(out, reverse=True), w
+
+    ft, w = feet(img)
+    if len(ft) < 2 or ft[0][2] > 0.45 * w:  # one broad bottom: it sits as it is
+        return img, 0.0
+    (y1, x1, _), (y2, x2, _) = ft[0], ft[1]
+    if abs(x2 - x1) < 0.15 * w:
+        return img, 0.0
+    turn = max(-16.0, min(16.0, math.degrees(math.atan2(y1 - y2, abs(x2 - x1)))))
+    if turn > 1.5:
+        img = img.rotate(-turn if x2 > x1 else turn, resample=Image.BICUBIC, expand=True)  # the higher foot comes down
+        box = img.getbbox()
+        img = img.crop(box) if box else img
+        ft, w = feet(img)
+        if len(ft) < 2:
+            return img, 0.0
+        (y1, x1, _), (y2, x2, _) = ft[0], ft[1]
+    return img, (x1 + x2) / 2 - w / 2
+
+
 def ready_thing(name):
     """The cut-out of a made thing, loaded for drawing: from made_props/ when it was made before, else made now
     and kept there (the workflow saves that folder into the repository). False = it cannot be shown."""
@@ -3505,8 +3546,14 @@ def ready_thing(name):
     except OSError:
         pass
     k = PROP_UNITS[spec["carry"]][spec["size"]] / max(img.size)
+    off = 0.0
+    if spec["carry"] == "head":  # (the kept picture stays as painted: only the drawing is set down)
+        try:
+            img, off = set_down(img)
+        except Exception:
+            off = 0.0
     MADE[name] = {"surf": cb.pil_to_surface(img), "pw": img.width, "ph": img.height, "k": k,
-                  "w": img.width * k, "h": img.height * k}
+                  "w": img.width * k, "h": img.height * k, "dx": -off * k}
     return True
 
 
@@ -3572,7 +3619,7 @@ def draw_head_load(ctx, name, R, f, fallen):
         return
     if fallen:
         return _paint_thing(ctx, name, -f * (150 + m["w"] / 2), -4.0, rot=-f * 0.45)
-    _paint_thing(ctx, name, 0.0, -R + min(24.0, m["h"] * 0.12))
+    _paint_thing(ctx, name, m.get("dx", 0.0), -R + min(24.0, m["h"] * 0.12))
 
 
 def story_things(story):
