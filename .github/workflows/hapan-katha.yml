@@ -91,6 +91,7 @@ jobs:
           FB_DRAFTS: ${{ vars.FB_DRAFTS }}                 # empty = save each reel as a Facebook DRAFT; no = publish
           MAKE_THINGS: ${{ inputs.make_things }}           # true = only paint the made things and their sheet
           STORYBOARD: ${{ vars.STORYBOARD }}               # empty = the pictures are checked and repaired before the voices; off = skip
+          PICTURE_JUDGE: ${{ vars.PICTURE_JUDGE }}         # empty = the strongest model judges the pictures (paid key); lite = the free one
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
