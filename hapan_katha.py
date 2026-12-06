@@ -109,11 +109,14 @@ FOCUS_TOPICS = [
     "Mahadenamutta tells them to chase the crows away", "Mahadenamutta tells them to keep the fire going",
     "Mahadenamutta tells them to bring water from the well", "Mahadenamutta tells them to sell a pot at the market",
     "Mahadenamutta tells them to save time", "Mahadenamutta tells them to fix a hole in the roof"]
-FOCUS_IDEA = """Each idea: Mahadenamutta gives his two disciples (Golaya and Golaya2) an ordinary order, they obey it WORD
-FOR WORD, miss its meaning, and are proud of it; the result is a funny disaster that a 10-year-old gets at once,
-and Mahadenamutta ends with a pompous line (claiming it was his plan, or blaming the wrong thing). Only these three
-characters, plus at most one ordinary village person. Old kings' times village life.
- "question": the order and what they did (max 12 words), "answer": what happens,
+FOCUS_IDEA = """Each idea: Mahadenamutta gives his two disciples (Golaya and Golaya2) an everyday order in a few Sinhala
+words that can ALSO be taken word for word in a second way. They obey it WORD FOR WORD in three steps, each
+bigger than the one before, missing its meaning and proud of it; the result is a funny disaster that a
+10-year-old gets at once. Mahadenamutta finds out the way it would really happen (he comes back pleased, or needs
+the thing; he never asks about it out of nowhere), and the last line is the disciple's proud answer quoting the
+order with the same words. Only these three characters: nobody else comes, speaks, gives or takes anything.
+Old kings' times village life.
+ "question": the order and what they did (max 12 words), "answer": the three steps and how he finds out,
  "twist": the proud last line,"""
 
 
@@ -738,20 +741,24 @@ SERIES_JOKES = [
     # The chair joke is gone for good (owner, 6 Dec 2026, its third try: "the guest is said to come but is never
     # seen, so nobody knows if he came; no humour, it does not fit, it feels made up"). Lesson: a story never leans
     # on a person nobody sees, and "give him a chair" = "give it away" is not a mistake a Sinhala listener makes.
-    # WASH EVERYTHING, told again (owner, 6 Dec 2026, about its first video: "he should not ask 'where are the salt and
-    # the sugar?' straight away: nobody notices at once that two things are gone. First he praises the two, as in
-    # the video; then 'shall we have a cup of tea?'; and only then he learns there is no sugar and no tea: that is
-    # how it would really happen"). So: sugar and tea leaves (both are needed for the tea), and the tea finds them
-    # out. The words "(wash everything, tea)" make it a new entry in the history, so it is made again; it stands
-    # first so the owner's next run shows it.
-    "'හැම දේම හෝදලා තියන්න!' (wash everything, tea): before the festival Mahadenamutta says wash everything in "
-    "the kitchen and goes out. They wash the pots, the spoons... and then the sugar and the tea leaves too ('දැන් "
-    "සීනියි තේ කොළයි හෝදමු!'): the sugar melts away and the tea leaves float off with the water. HOW HE FINDS OUT, in "
-    "this order: he comes back and does NOT ask where anything is. 1) He looks around, delighted, and praises them: "
-    "'ෂා! කුස්සිය දිලිසෙනවා! හපන් ළමයි!' 2) Pleased, he says: 'එහෙනම් දැන් තේ එකක් බොමු!' 3) Only when he opens the "
-    "two pots to make the tea: 'හත්වලාමේ! සීනිත් නෑ! තේ කොළත් නෑ!' Proud answer: 'ඔබතුමා කිව්වේ හැම දේම හෝදලා තියන්න "
-    "කියලනේ!' No salt in this story. SHOW IT WITH: celebrate (proud), tremble (Mahadenamutta); place 'old village "
-    "kitchen'; card: shining clean clay pots and wooden spoons on a kitchen shelf.",
+    # WASH EVERYTHING, third telling (owner, 6 Dec 2026). First video: "he should not ask 'where are the salt and
+    # the sugar?' straight away; first he praises the two, then 'shall we have a cup of tea?', and only then he
+    # learns there is no sugar and no tea: that is how it would really happen". Second video: "not 'let us wash the
+    # sugar and the tea leaves' but 'let us wash the sugar POT and the tea-leaf POT'; him opening the pots and
+    # looking is not shown; why does he JUMP saying 'let us have tea'? nothing natural in it". Its lines and its
+    # acting now stand word for word in READY below and are not written by the AI again; this text is what the
+    # AI writer would get if READY_SCRIPTS = off. The words "(wash everything, tea pots)" make it a new entry in
+    # the history, so it is made again; it stands first so the owner's next run shows it.
+    "'හැම දේම හෝදලා තියන්න!' (wash everything, tea pots): before the festival Mahadenamutta says wash everything "
+    "in the kitchen and goes out. They wash the pots, the spoons... and then the sugar POT and the tea-leaf POT "
+    "too, with the sugar and the tea leaves still in them ('දැන් සීනි මුට්ටියයි තේ කොළ මුට්ටියයි හෝදමු!'): the sugar "
+    "melts away and the tea leaves float off with the water. HOW HE FINDS OUT, in this order: he comes back and "
+    "does NOT ask where anything is. 1) He looks around, pleased, and praises them: 'ෂා! කුස්සිය දිලිසෙනවා! හපන් "
+    "ළමයි!' 2) Calmly, standing still: 'එහෙනම් අපි තේ එකක් බොමුද?' 3) narrator: he opens the sugar pot and the "
+    "tea-leaf pot and looks in. 4) 'හත්වලාමේ! සීනිත් නෑ! තේ කොළත් නෑ!' Proud answer: 'ඔබතුමා කිව්වේ හැම දේම හෝදලා "
+    "තියන්න කියලනේ!' No salt in this story. SHOW IT WITH: celebrate (the proud disciples only), tremble "
+    "(Mahadenamutta, shocked); place 'old village kitchen'; card: shining clean clay pots and wooden spoons on a "
+    "kitchen shelf.",
     "'අත අරින්න එපා!' (don't let go): Mahadenamutta hands Golaya2 the goat's rope for the market and says never let "
     "go. The goat runs off and Golaya2 is towed behind it like a kite, feet flying, through the paddy field and the "
     "market, still holding the rope and waving proudly. Proud answer: 'ඔබතුමා කිව්වේ අත අරින්න එපා කියලනේ!' SHOW IT WITH: pull, run, fall; cards: a "
@@ -827,12 +834,205 @@ SERIES_JOKES = [
 ]
 
 
+# THE BOT WRITES ITS OWN JOKES (owner, 7 Dec 2026: "I cannot keep asking for jokes. It must go on being made and
+# published by itself, without me and without you"). The list above is used once each; when it is used up the
+# bot writes six new jokes of the same recipe (an everyday order with a second, word-for-word meaning; three
+# steps, each bigger; he finds out the way it would really happen; the proud answer with the same words), a strict
+# editor throws the forced ones out, and the rest are kept in made_props/jokes.json (the workflow already saves
+# that folder). Each carries its own key picture, result picture and the words that find the deed, so it runs
+# through the same pipeline as the hand-written ones. When the page's own numbers can be read (read_insights on
+# the token), the jokes that held viewers longest are shown to the writer as the ones to learn from.
+JOKES_FILE = "jokes.json"
+JOKES_AT_ONCE = 6
+_REFILLED = []
+
+
+def auto_jokes_on():
+    return (os.getenv("AUTO_JOKES") or "yes").strip().lower() not in ("no", "off", "0", "false")
+
+
+def joke_bank():
+    try:
+        data = json.loads((PROP_DIR / JOKES_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return [j for j in data if isinstance(j, dict) and j.get("text") and j.get("saying")
+            and str(j["saying"]) in str(j["text"])[:60]] if isinstance(data, list) else []
+
+
+def all_jokes():
+    return SERIES_JOKES + ([j["text"] for j in joke_bank()] if focus_on() else [])
+
+
+def bank_joke(theme):
+    """The bot's own joke this theme belongs to (its pictures and words), or None."""
+    theme = str(theme or "")
+    if not theme.startswith("classic: "):
+        return None
+    return next((j for j in joke_bank() if j["saying"] in theme[:80]), None)
+
+
+def order_of(text):
+    """'ලිප නිවෙන්න දෙන්න එපා' from a joke text that starts 'ලිප නිවෙන්න දෙන්න එපා!' (..."""
+    m = re.match(r"\s*'([^']+)'", str(text or ""))
+    return m.group(1).strip(" !?.") if m else ""
+
+
+def _si_words(text):
+    return re.findall(r"[\u0d80-\u0dff\u200d]+", str(text or ""))
+
+
+def joke_from(it, known):
+    """One joke as the writer gave it -> a bank entry, or None when a part is missing or unusable."""
+    if not isinstance(it, dict):
+        return None
+    g = lambda k: re.sub(r"\s+", " ", str(it.get(k) or "")).strip()
+    order = g("order").strip("'\"‘’“” ")
+    saying = order.strip(" !?.")
+    proud = g("proud").strip("'\"‘’“” ")
+    steps = [re.sub(r"\s+", " ", str(x)).strip(" .") for x in (it.get("steps") or []) if str(x).strip()][:3]
+    if FOREIGN.search(order) or FOREIGN.search(proud) or "'" in order or "'" in proud:
+        return None
+    if not 2 <= len(_si_words(saying)) <= 7 or not 8 <= len(saying) <= 40 or len(steps) < 2:
+        return None
+    if "කිව්වේ" not in proud or len(proud.split()) > 10:
+        return None
+    if any(saying in k or k in saying for k in known):
+        return None
+    key = thing_only(g("key_card")) if len(g("key_card").split()) >= 8 else None
+    after = thing_only(g("result_card")) if len(g("result_card").split()) >= 8 else None
+    if after and after.startswith("@"):
+        after = None
+    stems = [w for x in (it.get("deed_words") or []) for w in _si_words(x) if 2 <= len(w) <= 12][:6]
+    if not key or not stems or not g("setup") or not g("discovery"):
+        return None
+    place = g("place") if g("place") in FOCUS_PLACES else ""
+    chain = "First " + steps[0] + (", then " + steps[1] if len(steps) > 1 else "") + \
+        (", and at last " + steps[2] if len(steps) > 2 else "") + "."
+    text = (f"'{order if order.endswith('!') else saying + '!'}' ({g('order_en')[:70].replace('(', '').replace(')', '')}): "
+            f"{g('setup').rstrip('.')}. THREE STEPS, each bigger, one short line each: {chain} "
+            f"HOW HE FINDS OUT (the way it would really happen; he never asks about it out of nowhere): "
+            f"{g('discovery').rstrip('.')}. Proud answer: '{proud}' SHOW IT WITH: celebrate (the proud disciples), "
+            f"tremble (Mahadenamutta, shocked){('; place ' + repr(place)) if place else ''}.")
+    return {"text": text, "saying": saying, "key": key, "find": "|".join(re.escape(w) for w in stems),
+            "moment": g("moment")[:120] or steps[-1][:120], "after": after or "", "away": bool(it.get("away", True)),
+            "made": time.strftime("%Y-%m-%d")}
+
+
+def refill_jokes(hist):
+    """Six new jokes for the bank (one paid writing call and one free editor's call); at most once a run."""
+    if _REFILLED or not auto_jokes_on() or not focus_on() or cb.OFFLINE:
+        return 0
+    _REFILLED.append(True)
+    bank = joke_bank()
+    known = [order_of(t) for t in SERIES_JOKES] + [j["saying"] for j in bank] + \
+        [order_of(str(h.get("theme", "")).replace("classic: ", "", 1)) for h in hist]
+    known = sorted({k for k in known if k})
+    learned = ""
+    try:
+        results = cb.recent_results()
+    except Exception:
+        results = []
+    if len(results) >= 4:
+        ranked = sorted(results, key=lambda o: -o["seconds"])
+        learned = ("\nWHAT OUR VIEWERS REALLY WATCHED (average seconds watched): "
+                   + "; ".join(f"{o['title']} = {o['seconds']}s" for o in ranked[:8])
+                   + ". Write jokes of the kind at the front of this list.\n")
+    ask = f"""You write the jokes of a Sinhala cartoon series loved in Sri Lanka: Mahadenamutta, a pompous old village
+teacher of the kings' time, and his two eager, foolish disciples Golaya and Golaya2. EVERY joke has this shape:
+1. THE ORDER: Mahadenamutta says an everyday order in 2 to 6 Sinhala words, something people really say at home.
+   Its words can ALSO be taken word for word in a second way, and an eager fool would really take them so.
+   Good: 'ලිප නිවෙන්න දෙන්න එපා!' (keep the fire going -> they burn the furniture so it never goes out).
+   Good: 'කට වහගෙන ඉන්න!' (be quiet -> they keep their mouths shut while a cow eats his whole garden).
+   Good: 'හැම දේම හෝදලා තියන්න!' (clean the kitchen -> they wash the sugar pot too and the sugar melts away).
+   Bad: an order nobody would misread; a forced pun; an idiom only a book uses.
+2. THREE STEPS, each bigger than the one before (the broom, then the chair and the mat, then the master's own bed
+   and the door). Each step is a THING that one clear picture can show.
+3. Mahadenamutta is away meanwhile. HE FINDS OUT THE WAY IT WOULD REALLY HAPPEN: he comes back pleased, or needs
+   the thing ("now let us have a cup of tea" -> the sugar pot is empty), and only then sees. He never asks about
+   the spoiled thing out of nowhere. Give his short shocked Sinhala line.
+4. THE PROUD ANSWER, the last line, at most 8 words: 'ඔබතුමා කිව්වේ <the same words as the order> කියලනේ!'
+RULES: only these three people. Nobody else comes, speaks, gives or takes anything (no guest, trader, thief,
+neighbour): the viewer cannot see them. An animal is fine. No religion, monks, temples, politics, caste or real
+people; nobody is hurt; nothing rude; old village life only (no modern things). Our cartoon people can only
+stand, point, shrug, cheer, tremble, walk, run, sit, fall and hold ONE thing: everything else (washing, burning,
+eating, an animal, a result) is shown as a painted picture, so every step must be easy to paint.
+ALREADY USED, never these orders or anything like them: {'; '.join(known)}.
+{learned}
+Write {JOKES_AT_ONCE + 4} NEW jokes, each with a different order. Natural spoken Sinhala (how villagers talk).
+Return ONLY JSON: {{"jokes": [{{"order": "the exact Sinhala words, ending with !",
+ "order_en": "what it normally means -> how they take it (English, max 10 words)",
+ "setup": "ONE English sentence: where they are, why he says it and where he goes",
+ "steps": ["step 1, small (English)", "step 2, bigger", "step 3, the worst"],
+ "discovery": "English: how he finds out, with his Sinhala shocked line in double quotes",
+ "proud": "the Sinhala proud answer", "away": true,
+ "place": "one of {FOCUS_PLACES}",
+ "key_card": "ONE English sentence of 14 to 26 words: the picture of the worst step. Only things or animals, or ONE of our own men alone, then start with '@Golaya: ' or '@Golaya2: '",
+ "result_card": "ONE English sentence of 14 to 26 words: what Mahadenamutta finds. Only things. Say what IS in the picture, never what is missing",
+ "deed_words": ["3 to 6 Sinhala words the line that tells the worst step will contain"],
+ "moment": "English, max 12 words: the deed"}}]}}"""
+    q, _QUALITY["on"] = _QUALITY["on"], True
+    try:
+        raw = (cb.gemini(ask, temperature=1.0) or {}).get("jokes") or []
+    except Exception as e:
+        cb.log(f"New jokes could not be written this time ({e}): a story from a plain topic instead")
+        return 0
+    finally:
+        _QUALITY["on"] = q
+    new, seen = [], list(known)
+    for it in raw if isinstance(raw, list) else []:
+        j = joke_from(it, seen)
+        if j:
+            new.append(j)
+            seen.append(j["saying"])
+    if not new:
+        cb.log("New jokes: none of the writer's jokes was usable: a story from a plain topic instead")
+        return 0
+    try:  # the strict editor (free): a forced or unnatural joke never reaches the page
+        marks = cb.gemini(f"""You are a strict Sri Lankan comedy editor and a native Sinhala speaker. For each joke below
+(a master's order taken word for word by his foolish disciples), mark honestly:
+ "real" 1-10: do Sinhala people really say this order at home in everyday life?
+ "misread" 1-10: is the word-for-word reading natural, something a listener gets at once (10), or forced (1)?
+ "funny" 1-10: would a Sri Lankan viewer laugh?
+ "showable" 1-10: can every step be shown with simple pictures of things?
+ "others": true if the story needs any person besides Mahadenamutta and the two disciples.
+Most jokes deserve 5 or 6; give 8 or more only to a joke you would really post.
+{chr(10).join(f"{k}. {j['text']}" for k, j in enumerate(new))}
+Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "showable": 0, "others": false}}]}}""",
+                          temperature=0.2).get("marks") or []
+    except Exception as e:
+        cb.log(f"The jokes' editor could not be asked ({e}): the new jokes are not used")
+        return 0
+    good = []
+    for m in marks if isinstance(marks, list) else []:
+        try:
+            i = int(m.get("i"))
+            n = {k: float(m.get(k) or 0) for k in ("real", "misread", "funny", "showable")}
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if 0 <= i < len(new) and not m.get("others") and min(n["real"], n["misread"], n["showable"]) >= 7 \
+                and n["funny"] >= 6:
+            good.append((sum(n.values()), i))
+    keep = [new[i] for _, i in sorted(good, reverse=True)[:JOKES_AT_ONCE]]
+    cb.log(f"New jokes: {len(raw)} written, {len(new)} usable, {len(keep)} passed the editor: "
+           + "; ".join(j["saying"] for j in keep))
+    if not keep:
+        return 0
+    try:
+        PROP_DIR.mkdir(parents=True, exist_ok=True)
+        (PROP_DIR / JOKES_FILE).write_text(json.dumps(bank + keep, ensure_ascii=False, indent=1), encoding="utf-8")
+    except OSError as e:
+        cb.log(f"The new jokes could not be saved ({e})")
+        return 0
+    return len(keep)
+
+
 def classic_tale(hist):
     used = {h.get("theme", "") for h in hist}
     tales = [] if (os.getenv("CLASSICS") or "yes").lower() == "no" else \
         [t for t in CLASSIC_TALES if not focus_on() or ("Mahadenamutta" in t and "Andare" not in t)]
     if focus_on():
-        tales = tales + SERIES_JOKES
+        tales = tales + all_jokes()
     return next_unused([t for t in tales if f"classic: {t[:60]}" not in used
                         and f"classic: {t[:60]}"[:69] not in _SET_ASIDE])
 
@@ -843,6 +1043,18 @@ def classic_tale(hist):
 # deed happens, whatever the director chose, and the viewer check is asked whether that moment is really SEEN.
 # A video where it is not seen is never posted: the bot moves on to the next joke.
 #   saying: (card on the deed line or None when the stage acts it, words that find that line, the moment in English)
+WASH_KEY = ("@Golaya: proudly tipping a clay pot of white sugar into a big wooden tub of water, the sugar pouring out "
+            "and melting, black tea leaves floating on the water")
+# (owner, 6 Dec 2026: "him opening the pots and looking is not shown". The first result card, two pots on a table
+# with "a few wet tea leaves and a tea cup", was refused by the judge: leaves on the table while he says there are
+# none. A pot turned upside down with one drop falling is the one picture of EMPTY a painter can paint.)
+WASH_FOUND = ("@Mahadenamutta: holding a brown clay pot upside down above his head and peering up into it, his face "
+              "shocked, one single drop of water falling out of the pot")
+# When a character card cannot be painted (it must look like our own man), the same moment as a picture of things.
+CARD_FALLBACK = {
+    WASH_FOUND: "a brown clay pot hanging upside down in the air above a wooden kitchen table, its round open mouth "
+                "facing down, one single drop of water falling from it",
+}
 JOKE_KEYS = {
     "අත අරින්න එපා": ("@Golaya2: being dragged along a village road behind a running white goat, gripping "
                       "the goat's long rope, his feet flying off the ground, grinning proudly",
@@ -850,9 +1062,8 @@ JOKE_KEYS = {
     "ලිප නිවෙන්න": ("a clay village hearth with a big fire burning a broken wooden stool, a broom and a reed mat "
                     "stuffed into it, sparks flying up",
                     r"පුටු|කොස්ස|පැදුර|ලිපට|දැම්ම|පිච්ච", "the disciples burning the furniture to keep the fire going"),
-    "හැම දේම හෝදලා": ("@Golaya: proudly tipping a clay pot of white sugar into a big wooden tub of water, the sugar "
-                      "pouring out and melting, black tea leaves floating on the water",
-                      r"සීනි|තේ කොළ|හේද|සෝද|දියව|දිය වු|පාවෙ", "the disciples washing the sugar and the tea leaves away"),
+    "හැම දේම හෝදලා": (WASH_KEY, r"සීනි|තේ කොළ|හේද|සෝද|දියව|දිය වු|පාවෙ",
+                      "the disciples washing the sugar and the tea leaves away"),
     "කට වහගෙන": ("a brown cow with a big green cabbage leaf hanging out of its open chewing mouth, standing in a "
                  "village vegetable garden among bitten half eaten cabbages", r"හරක|එළදෙන|ගව|එළවළු|ගෝවා", "the cow eating the vegetable garden"),
     "හිස් අතින් යන්න": ("@Golaya: standing proudly at a wedding gift table holding a plump brown hen under one arm and a "
@@ -906,8 +1117,7 @@ JOKE_AFTER = {
                      "the distance",
     "ලිප නිවෙන්න": "a heap of grey ash with burnt black chair legs and a charred broom handle in front of a clay "
                    "village hearth",
-    "හැම දේම හෝදලා": "two open clay pots lying on their sides on a wet kitchen table, dark and hollow inside, a "
-                     "puddle of brown water and a few wet tea leaves around them, a tea cup beside them",
+    "හැම දේම හෝදලා": WASH_FOUND,
     "කට වහගෙන": "a bare garden bed of trampled brown soil with short bitten green stumps and deep cow hoof "
                 "prints, a broken stick fence beside it",
     "හිස් අතින් යන්න": "a wedding gift table covered with a white cloth and wrapped presents, a brown hen standing "
@@ -927,7 +1137,8 @@ def after_card(story, beats, i):
     his first shocked line; a happy line before it ("the kitchen shines! now let us have tea!", 6 Dec 2026) is not
     the discovery, and the empty pots shown there would give it away too early."""
     theme = str(story.get("theme") or "")
-    text = next((t for saying, t in JOKE_AFTER.items() if saying in theme[:80]), None)
+    text = next((t for saying, t in JOKE_AFTER.items() if saying in theme[:80]), None) or \
+        (bank_joke(theme) or {}).get("after")
     if not text or any(b.get("insert") == text for b in beats):
         return
     his = [k for k in range(i + 1, len(beats)) if beats[k].get("speaker") == "Mahadenamutta"
@@ -937,10 +1148,15 @@ def after_card(story, beats, i):
     j = next((k for k in shock or his if k != i + 1), None)  # (never two cards in a row: the key picture was a
     if j is None:                                             # moment ago)
         return
-    if j + 1 < len(beats) and beats[j + 1].get("insert"):
-        beats[j + 1].pop("insert")
-    if beats[j - 1].get("insert") and j - 1 != i:
-        beats[j - 1].pop("insert")
+    if shock and j - 1 > i + 1 and beats[j - 1].get("speaker") == "narrator":
+        j -= 1  # the narrator tells what he finds ("he opened the pots and looked in"): the picture of it goes there
+    for k in (j - 1, j + 1):
+        if i < k < len(beats) and k != i and beats[k].get("insert"):
+            beats[k].pop("insert")
+    if text.startswith("@"):  # at most two character cards: the key picture and this one
+        for b in beats:
+            if str(b.get("insert", "")).startswith("@") and b is not beats[i] and b is not beats[j]:
+                b.pop("insert")
     beats[j]["insert"] = text
     cb.log(f"Result picture on beat {j} (the master finds out): {text}")
 
@@ -952,6 +1168,9 @@ def joke_key(story):
     for saying, key in JOKE_KEYS.items():
         if saying in theme[:80]:
             return key
+    j = bank_joke(theme)
+    if j:
+        return (j.get("key") or None, j.get("find") or "", j.get("moment") or "")
     return None
 
 
@@ -973,7 +1192,8 @@ def force_key_card(story):
     end = proud[-1] if proud else len(beats)
     doer = lambda k: beats[k].get("speaker") != "Mahadenamutta"  # the master finds out; he never does the deed
     pool = [i for i in range(first_scene, end) if doer(i) and find and re.search(find, beats[i].get("text", ""))]
-    if any(saying in str(story.get("theme") or "")[:80] for saying in DEED_WHILE_AWAY):
+    if any(saying in str(story.get("theme") or "")[:80] for saying in DEED_WHILE_AWAY) or \
+            (bank_joke(story.get("theme")) or {}).get("away"):
         # the master is away while they do it: a line after he is back ("he opened the sugar pot") tells the
         # discovery, not the deed, even when it names the same thing
         back = next((k for k in range(first_scene, end) if not doer(k)), end)
@@ -1227,6 +1447,104 @@ def check_facebook_token():
                  f"(it must be the Hapan Katha PAGE token). No video made, nothing spent.")
 
 
+# READY SCRIPTS (owner, 6 Dec 2026, after three tellings of the washing joke; his first question on this page was
+# "why can these not be made exactly that way?"). A joke whose lines the owner has shaped himself is not written
+# by the AI again: its lines, acting and pictures stand here word for word and the bot only paints, voices and
+# draws it. No writing call, no review, no director call: cheaper, and the video says what was agreed in the chat.
+# The storyboard is still judged (a painter can fail). READY_SCRIPTS = off sends these jokes to the AI writer again.
+def _line(speaker, text, shot, focus, emotion, action, **more):
+    return {"speaker": speaker, "text": text, "shot": shot, "focus": focus, "emotion": emotion, "action": action,
+            "event": "none", "pause": False, **more}
+
+
+READY = {
+    "හැම දේම හෝදලා": {
+        "title": "හැම දේම හෝදලා තියන්න!",
+        "hook": "සීනි මුට්ටියත් හේදුවා!",
+        "hook_options": [],
+        "highlights": ["හෝදලා", "සීනි", "දියවුණා", "තේ", "හත්වලාමේ"],
+        "post_title": "කුස්සියේ හැම දේම හෝදන්න කිව්වාම ගෝලයෝ කරපු වැඩේ! 😂🍵",
+        "caption": "ගුරුතුමාට තේ එකක් බොන්න හිතුණාම තමයි වැඩේ දැනගත්තේ. ඔයාගේ ගෙදරත් කියපු දේ අකුරටම කරන "
+                   "කෙනෙක් ඉන්නවද? 😂",
+        "new_props": [{"name": "sugar_pot", "what": "a round brown clay pot heaped full of white sugar",
+                       "word": "සීනි", "carry": "hand", "size": "medium"}],
+        "cast": {"Mahadenamutta": {}, "Golaya": {}, "Golaya2": {}},
+        "scenes": [
+            {"place": "old village kitchen", "light": "day", "characters": ["Mahadenamutta", "Golaya", "Golaya2"],
+             "beats": [
+                 _line("Mahadenamutta", "ගෝලයෝ, උත්සවේට කලින් කුස්සියේ හැම දේම හෝදලා තියන්න!", "medium",
+                       "Mahadenamutta", "smug", "point", reactions={"Golaya": "happy", "Golaya2": "happy"}),
+                 _line("Golaya", "හරි ගුරුතුමනි! අපි හැම දේම හෝදලා තියන්නම්!", "full", "Golaya", "happy",
+                       "celebrate", together=["Golaya2"], reactions={"Mahadenamutta": "smug", "Golaya2": "happy"}),
+             ]},
+            {"place": "old village kitchen", "light": "day", "characters": ["Golaya2", "Golaya"],
+             "beats": [
+                 _line("narrator", "ගුරුතුමා එළියට ගියාම දෙන්නා වළං, හැඳි ඔක්කොම හේදුවා.", "full", "Golaya",
+                       "happy", "idle", reactions={"Golaya2": "happy"},
+                       insert="shining clean clay pots and wooden spoons on a kitchen shelf"),
+                 _line("Golaya2", "දැන් සීනි මුට්ටියයි තේ කොළ මුට්ටියයි හෝදමු!", "medium", "Golaya2", "smug",
+                       "idle", event="lightbulb", prop="sugar_pot", reactions={"Golaya": "happy"}),
+                 _line("narrator", "මුට්ටි හෝදද්දී සීනි දියවුණා, තේ කොළ වතුරේ පාවෙලා ගියා!", "full", "Golaya",
+                       "happy", "idle", insert=WASH_KEY, give={"Golaya": "none", "Golaya2": "none"},
+                       reactions={"Golaya2": "smug"}),
+             ]},
+            {"place": "old village kitchen", "light": "golden",
+             "characters": ["Mahadenamutta", "Golaya", "Golaya2"],
+             "beats": [
+                 _line("Mahadenamutta", "ෂා! කුස්සිය දිලිසෙනවා! හපන් ළමයි!", "full", "Mahadenamutta", "happy",
+                       "point", event="sparkles", pause=True, label="හවස",
+                       reactions={"Golaya": "happy", "Golaya2": "happy"}),
+                 _line("Mahadenamutta", "එහෙනම් අපි තේ එකක් බොමුද?", "medium", "Mahadenamutta", "happy", "idle",
+                       reactions={"Golaya": "happy", "Golaya2": "happy"}),
+                 _line("narrator", "ගුරුතුමා සීනි මුට්ටියයි තේ කොළ මුට්ටියයි ඇරලා බැලුවා.", "full",
+                       "Mahadenamutta", "neutral", "idle", insert=WASH_FOUND,
+                       reactions={"Golaya": "smug", "Golaya2": "smug"}),
+                 _line("Mahadenamutta", "හත්වලාමේ! සීනිත් නෑ! තේ කොළත් නෑ!", "medium", "Mahadenamutta",
+                       "shocked", "tremble", pause=True, reactions={"Golaya": "smug", "Golaya2": "smug"}),
+                 _line("Golaya", "ඔබතුමා කිව්වේ හැම දේම හෝදලා තියන්න කියලනේ!", "closeup", "Golaya", "smug",
+                       "shrug", pause=True, reactions={"Mahadenamutta": "shocked", "Golaya2": "smug"}),
+             ]},
+        ],
+    },
+}
+READY_KEEP = ("shot", "focus", "emotion", "action", "event", "pause", "reactions", "together", "label", "prop",
+              "give", "insert")
+
+
+def ready_script(theme):
+    """The agreed script of this series joke (a fresh copy), or None."""
+    theme = str(theme or "")
+    if not theme.startswith("classic: ") or (os.getenv("READY_SCRIPTS") or "yes").strip().lower() in (
+            "no", "off", "0", "false"):
+        return None
+    for saying, script in READY.items():
+        if saying in theme[:80]:
+            story = json.loads(json.dumps(script))
+            story["hashtags"] = [PAGE_TAG, "#Mahadenamutta", "#SinhalaCartoon"]
+            return story
+    return None
+
+
+def ready_acting(story):
+    """The script's own acting and pictures, put back on its lines after the checks (the engine's check may change
+    a shot or drop a field it does not know). Lines are matched by their words."""
+    script = ready_script(story.get("theme"))
+    if not script:
+        return False
+    mine = {b["text"]: b for sc in script["scenes"] for b in sc["beats"]}
+    for sc in story.get("scenes") or []:
+        for b in sc.get("beats") or []:
+            src = mine.get(b.get("text"))
+            if not src:
+                continue
+            for k in READY_KEEP:
+                if k in src:
+                    b[k] = json.loads(json.dumps(src[k]))
+                elif k in ("reactions", "together", "label", "prop", "give", "insert"):
+                    b.pop(k, None)
+    return True
+
+
 def saying_of(theme):
     """'හැම දේම හෝදලා තියන්න!' out of "classic: 'හැම දේම හෝදලා තියන්න!' (wash everything...": the order a series joke
     is built on (None for anything else)."""
@@ -1262,9 +1580,17 @@ def write_story():
         theme = f"owner idea: {mine}"
     elif fmt == "folk":
         mine = classic_tale(hist)
+        if not mine and refill_jokes(hist):  # the list is used up: the bot writes itself six new ones
+            mine = classic_tale(hist)
         if mine:
             theme = f"classic: {mine[:60]}"
     cb.log(f"Format: {fmt} | topic: {theme}")
+    ready = ready_script(theme) if mine else None
+    if ready:
+        cb.log("Ready script: the lines and the acting of this joke are fixed (agreed with the owner). "
+               "No writing call.")
+        ready["theme"], ready["format"] = theme, fmt
+        return ready
     made = "\n".join(f"- {h['title']}: {h['first']} ... {h['punchline']}"
                      for h in not_this_joke(hist[-40:], theme)) or "- (none yet)"
     try:
@@ -1620,7 +1946,7 @@ def proud_answer(story):
     editor's polish once dropped it for a new ending (owner's reel, 5 Dec 2026: "wash everything" ended on "we threw
     the water in the yard"): if no line says it, it is added as the last line, by a disciple."""
     theme = str(story.get("theme") or "")
-    joke = next((j for j in SERIES_JOKES if theme.startswith("classic: ") and j[:60] in theme), None)
+    joke = next((j for j in all_jokes() if theme.startswith("classic: ") and j[:60] in theme), None)
     if not joke:
         return story
     m = re.search(r"Proud answer[^']*'([^']+)'", joke)
@@ -2963,6 +3289,8 @@ SAMPLE_STORY = {
 # So: Lite first for everything (ideas, reviews, checks); Flash first only for writing the Sinhala script, with
 # Lite as its backup. When every model says "busy" (429), wait 65 s and try again (twice), then stop politely.
 _QUALITY = {"on": False}
+_PAID = {"writing": 0}  # paid writing calls in this run (a run with nobody watching has a limit: WRITE_CAP)
+WRITE_CAP = int(os.getenv("WRITE_CAP") or "5")
 GEMINI_WAIT, GEMINI_ROUNDS = 65, 3
 
 
@@ -3024,6 +3352,8 @@ def gemini(prompt, temperature=1.0):
                 cb.log(f"Model {model} gave an unreadable answer ({e}), trying another")
                 continue
             cb.log(f"Gemini: {model}{' (writing)' if _QUALITY['on'] else ''}{' [paid key]' if paid else ''}")
+            if paid:
+                _PAID["writing"] += 1
             return out
         if rnd < GEMINI_ROUNDS - 1:
             cb.log(f"All Gemini models busy: waiting {GEMINI_WAIT} s before trying again")
@@ -3115,9 +3445,17 @@ def add_inserts(story):
     post_text(story)
     if cb.OFFLINE:  # tests: no director, but the joke's key picture and its things as in a real run
         _NOW["story"] = story
+        ready_acting(story)
         force_key_card(story)
         make_things(story)
         return picture_rules(story)
+    if ready_acting(story):  # an agreed script: its acting and its pictures are in it, no director
+        cb.log("Director: not needed, the script has its own acting and pictures")
+        _NOW["story"] = story
+        force_key_card(story)
+        props_fit_words(story)
+        make_things(story)
+        return storyboard(picture_rules(story))
     beats = [b for sc in story["scenes"] for b in sc["beats"]]
     scene_of = [sc for sc in story["scenes"] for _ in sc["beats"]]
     lines = "\n".join(f"{i}. {b['speaker']}: {b['text']} (on screen: {', '.join(scene_of[i].get('characters', []))})"
@@ -3138,6 +3476,9 @@ def add_inserts(story):
    "action" of that person: one of {ACT_OK},
    The BODY must say the same as the FACE: jump and celebrate are ONLY for joy (a happy "yes master!", a
    proud victory); shock, disgust or fear = tremble; anger = point; sadness = idle. Never jump in shock.
+   NATURAL: choose what a real person would do while saying THAT line. A calm sentence ("now let us have a cup
+   of tea") is said standing still (idle). Mahadenamutta is an old, pompous teacher: he NEVER jumps or
+   celebrates; pleased = idle or point, shocked = tremble. The bouncing and cheering belong to the disciples.
    "together": the OTHER characters on screen who do that SAME action at the same moment, e.g. both disciples
    run off together, all three pull the rope together, all three fall down together, everyone celebrates:
    ["Golaya2"] (else leave it out). "pull" = heaving on a rope: use it on the line where they pull.
@@ -3855,6 +4196,9 @@ def props_fit_words(story):
     return story
 
 
+MASTER_CALM = {"jump": "idle", "celebrate": "point"}  # what Mahadenamutta does instead (the bouncing is the disciples')
+
+
 _HUM = re.compile(r"[\sම්\u200dහංඃ!?.,…~\-]+")
 _SHUT = []  # (start, end) of the lines hummed through a shut mouth, in the film being drawn right now
 
@@ -3898,6 +4242,12 @@ def series_moods(story):
                 b["emotion"] = "smug"
             if hum_line(b.get("text")) and b.get("emotion") in ("happy", "shocked", "crying"):
                 b["emotion"] = "nervous"  # those three faces have an OPEN mouth; this one is pressed shut
+            if who == "Mahadenamutta" and b.get("action") in MASTER_CALM:
+                # an old, pompous teacher does not hop or bounce (owner, 6 Dec 2026: "why does he jump up saying
+                # 'let us have a cup of tea'? nothing natural in it"): pleased, he stands and talks or points
+                b["action"] = MASTER_CALM[b["action"]]
+            if "Mahadenamutta" in (b.get("together") or []) and b.get("action") in MASTER_CALM:
+                b["together"] = [n for n in b["together"] if n != "Mahadenamutta"]
             reac = b.get("reactions") or {}
             for n in ("Golaya", "Golaya2"):
                 if reac.get(n) == "angry":
@@ -4293,10 +4643,14 @@ def _insert_image(desc):
     m = CARD_WHO.match(thing_only(desc))
     if m:
         try:
-            return character_card(m.group(1), m.group(2))
+            img = character_card(m.group(1), m.group(2))
         except Exception as e:  # never lose a video over a card
             cb.log(f"Character card skipped ({type(e).__name__}: {e})")
-            return None
+            img = None
+        if img is None and desc in CARD_FALLBACK:
+            cb.log("The character card could not be made: the same moment is painted as a picture of things")
+            return _insert_image(CARD_FALLBACK[desc])
+        return img
     key = os.getenv("FAL_KEY", "").strip()
     use_fal = bool(key) and (os.getenv("INSERT_PAINTER") or "cloudflare").lower() == "fal"
     paint = lambda d: (_fal_picture(d, key) if use_fal else None) or _cf_picture(d)
@@ -4738,6 +5092,11 @@ def get_good_story():
     board_fails = 0
     for attempt in range(1, 7):
         try:
+            if _PAID["writing"] >= WRITE_CAP and attempt > 1:
+                # nobody watches these runs (owner, 7 Dec 2026: fully automatic): the paid writing of one run has
+                # a limit. The best draft so far is used if it is good enough; else this slot is left out.
+                cb.log(f"This run's writing limit is reached ({_PAID['writing']} paid calls, WRITE_CAP {WRITE_CAP})")
+                break
             if board_fails >= 2:
                 # Owner's run, 6 Dec 2026: three jokes, eight paid writing calls and two voiced videos, nothing
                 # posted. A run now stops after two stories whose pictures cannot be shown.
@@ -4757,6 +5116,14 @@ def get_good_story():
             if dup:
                 cb.log(f"Draft {attempt}: '{story['title']}' rejected, {dup}")
                 best, best_score, note = None, -1, ""
+                continue
+            if ready_script(story.get("theme")):
+                cb.log(f"Draft {attempt}: '{story['title']}' is a ready script: no review, straight to the pictures")
+                done = add_inserts(story)
+                if not done.get("board_failed"):
+                    return done
+                board_fails += 1
+                best, best_score, note, polished = None, -1, "", 0
                 continue
             review = cb.review_story(story)
             score = int(review.get("funny_score", 0) or 0)
