@@ -839,11 +839,11 @@ JOKE_KEYS = {
                       "melting away into the water", r"ලුණු|සීනි|හේද|සෝද", "the disciples washing the salt and sugar away"),
     "කට වහගෙන": ("a brown cow happily eating the last cabbage in a village vegetable garden, half eaten cabbages "
                  "all around it", r"හරක|එළදෙන|ගව|එළවළු|ගෝවා", "the cow eating the vegetable garden"),
-    "හිස් අතින් යන්න": ("@Golaya: standing proudly at a wedding gift table holding a live hen under one arm and a "
+    "හිස් අතින් යන්න": ("@Golaya: standing proudly at a wedding gift table holding a plump brown hen under one arm and a "
                         "dried fish in the other", r"කුකුළ|කරවල|මාළු|තෑගි", "the disciples arriving at the "
                         "wedding with a hen and a dried fish as gifts",
                         {"who": "Golaya", "name": "hen", "what": "a plump brown village hen standing, seen from "
-                         "the side", "word": "කුකුළා", "carry": "hand", "size": "medium"}),
+                         "the side", "word": "කුකුළා|කිකිළි", "carry": "hand", "size": "medium"}),
     "කෙටි පාරෙන් එන්න": ("@Golaya: standing soaked and covered in brown mud from head to toe, thorns and leaves "
                          "stuck all over his clothes, grinning proudly", r"මඩ|කටු|වැව|තෙම|කුඹුර",
                          "the disciples arriving soaked, muddy and full of thorns"),
@@ -945,6 +945,12 @@ def give_joke_thing(story, beats, i, thing):
     who = thing["who"] if thing["who"] in on else next((n for n in ("Golaya", "Golaya2") if n in on), None)
     if not who:
         return
+    said = " ".join(str(x.get("text", "")) for x in (sc or {}).get("beats") or [])
+    if not thing_named(name, said):
+        # the story as written does not talk about this thing (6 Dec 2026: the writer had turned the hen into a
+        # front door; Golaya got the hen anyway and stood there with it while everybody spoke about the door)
+        cb.log(f"Thing of the joke not given: the lines of that scene never say '{MADE_SPECS[name].get('word')}'")
+        return
     for b in beats:  # the bot hands this thing out itself: the writer's or director's own copy is not needed
         if b.get("prop") == name:
             b.pop("prop")
@@ -961,13 +967,41 @@ def give_joke_thing(story, beats, i, thing):
 _NOW = {"story": None}
 
 
+def _advice(qa, moment):
+    # ADVICE ONLY. The voices and four minutes of rendering are already paid for when this check runs, and the
+    # storyboard has judged the same pictures before a cent was spent. On 6 Dec 2026 this check threw away two
+    # finished videos in one run and a third was started. Now the video always goes to the owner as a DRAFT (he
+    # publishes or deletes it); what this viewer says is written into the log and the video's .json file.
+    if isinstance(qa, dict):
+        try:
+            clar = int(float(qa.get("clarity", 0)))
+        except (TypeError, ValueError):
+            clar = 0
+        probs = [p for p in (qa.get("problems") or []) if str(p).strip().lower() not in ("", "none")]
+        if not drafts_on():  # FB_DRAFTS = no: nobody looks before it is public, so a confusing video is not posted
+            if moment and qa.get("key_shown") is False:
+                probs.append(f"the key moment is not seen: {moment}")
+                clar = min(clar, 4)
+            qa["problems"], qa["clarity"] = probs, clar
+            return qa
+        if moment and qa.get("key_shown") is False:
+            probs.append(f"the key moment is not seen: {moment}")
+            cb.log(f"Viewer's advice: the KEY MOMENT is not seen ({moment}). Look at this draft before publishing")
+        elif moment:
+            cb.log(f"Key moment seen in frame {qa.get('key_frame')}: {moment}")
+        if clar < 6:
+            cb.log(f"Viewer's advice: clarity {clar}/10. The draft is kept for the owner to judge (no second video)")
+        qa["problems"], qa["viewer_clarity"], qa["clarity"] = probs, clar, max(6, clar)
+    return qa
+
+
 def key_viewer_check(video, beats):
     """The engine's viewer check, plus one question: is the joke's key moment really SEEN in a picture?"""
     import tempfile, subprocess
     story = _NOW.get("story") or {}
     moment = story.get("key_moment")
     if not moment:
-        return _ENGINE["viewer_check"](video, beats)
+        return _advice(_ENGINE["viewer_check"](video, beats), None)
     frames, lines = [], []
     with tempfile.TemporaryDirectory() as tmp:
         for b in beats:
@@ -998,26 +1032,7 @@ cartoon video, in order (one per line). What you hear during each frame:
    "key_shown": true or false, and "key_frame": the frame number that shows it (0 if none).
 Return ONLY JSON: {{"story": "...", "clarity": 0, "funny": 0, "problems": ["frame N: ..."], "key_shown": false,
 "key_frame": 0}}""", frames, "Viewer judge")
-    if isinstance(qa, dict) and qa.get("key_shown") is False:
-        cb.log(f"KEY MOMENT NOT SEEN in the video ({moment}): this joke is set aside for this run")
-        qa["problems"] = list(qa.get("problems") or []) + [f"the key moment is never seen: {moment}"]
-        try:
-            qa["clarity"] = min(4, int(float(qa.get("clarity", 0))))
-        except (TypeError, ValueError):
-            qa["clarity"] = 0
-        _SET_ASIDE.add(str(story.get("theme", ""))[:69])
-    elif isinstance(qa, dict):
-        cb.log(f"Key moment seen in frame {qa.get('key_frame')}: {moment}")
-        try:
-            clar = int(float(qa.get("clarity", 0)))
-        except (TypeError, ValueError):
-            clar = 0
-        probs = [p for p in (qa.get("problems") or []) if str(p).strip().lower() not in ("", "none")]
-        if probs and clar <= 7:  # owner, 6 Dec 2026: "a door instead of the chair" passed with clarity 7
-            cb.log(f"Picture and words don't match (clarity {clar}): this joke is set aside for this run")
-            qa["clarity"] = 4  # 4: never posted (the engine posts nothing under 5)
-            _SET_ASIDE.add(str(story.get("theme", ""))[:69])
-    return qa
+    return _advice(qa, moment)
 
 
 _SET_ASIDE = set()
@@ -3299,8 +3314,9 @@ def read_new_props(story):
 
 def thing_named(name, words):
     """Do these spoken lines talk about the made thing? (no Sinhala word given = cannot tell = yes)"""
-    stem = word_stem(MADE_SPECS.get(name, {}).get("word"))
-    return not stem or stem in words
+    stems = [word_stem(w) for w in str(MADE_SPECS.get(name, {}).get("word") or "").split("|")]
+    stems = [x for x in stems if x]
+    return not stems or any(x in words for x in stems)  # ("කුකුළා|කිකිළි": either name will do)
 
 
 def made_line():
@@ -3650,9 +3666,10 @@ def carry_plan(story):
     """Who carries a made thing on which line. It is held from the line that gives it until that scene ends (a
     later scene must give it again), so the chair is gone once it has been delivered. A line whose speaker carries
     a load on the head or beside him is framed whole: the load must be seen."""
-    held = {}
+    held, kit = {}, {}
     for sc in story.get("scenes") or []:
         on = sc.get("characters") or []
+        words = " ".join(str(x.get("text", "")) for x in sc.get("beats") or [])
         first = True
         for b in sc.get("beats") or []:
             b.pop("hands", None)
@@ -3662,6 +3679,13 @@ def carry_plan(story):
                 first = False
                 hands = {n: "none" for n in held}
                 held.clear()
+                # ... and a kit thing too, unless this scene still talks about it (the door carried to the
+                # market stays; the clay pot from the washing scene does not: in the next scene it poked into
+                # close-ups from the frame's edge, "a pot floating", 6 Dec 2026)
+                for n, p in list(kit.items()):
+                    if not re.search(PROP_WORDS[p], words):
+                        hands[n] = "none"
+                        kit.pop(n)
             for who, name in (b.get("give") or {}).items():  # a thing the joke itself hands out (or takes back)
                 if name == "none":
                     if who in on and who != "Mahadenamutta":
@@ -3670,14 +3694,21 @@ def carry_plan(story):
                 elif who in on and name in MADE_SPECS and who != "Mahadenamutta":
                     hands[who] = held[who] = name
             p, who = b.get("prop"), b.get("focus")
+            for w2, n2 in (b.get("give") or {}).items():
+                if n2 == "none":
+                    kit.pop(w2, None)
             if p in MADE_SPECS and who in on and who != "Mahadenamutta":
                 held[who] = p
+                kit.pop(who, None)
                 hands.pop(who, None)  # the engine reads "prop" itself
             elif p in MADE_SPECS:
                 b.pop("prop")  # nobody on screen to hold it (or the master, who keeps his stick)
-            elif p and who in held:
-                held.pop(who)  # a kit thing takes its place
+            elif p:
+                if who in held:
+                    held.pop(who)  # a kit thing takes its place
                 hands.pop(who, None)
+                if p in PROP_WORDS and who in on and who != "Mahadenamutta":
+                    kit[who] = p
             if hands:
                 b["hands"] = hands
             mine = held.get(who)
@@ -3686,6 +3717,8 @@ def carry_plan(story):
                 if b["load"] in ("head", "ground") and b.get("shot") in (
                         "closeup", "extreme_closeup", "medium", "over_shoulder", "low_angle", "dutch"):
                     b["shot"] = "full"
+                elif b["load"] == "hand" and b.get("shot") in ("closeup", "extreme_closeup", "over_shoulder"):
+                    b["shot"] = "full"  # in a close-up the hen swung up beside his face from the frame's edge
     return story
 
 
@@ -3915,8 +3948,33 @@ def stage_shot(beat, xs, feet, s, fall=0.0, ext=0.0):
         cx = x + f * 0.07 * cb.W
         cy = feet - 0.3 * cb.H / z
         rot = 0.0
+    if beat.get("action") not in ("run", "pull") and not fall:
+        cx = clean_edges(z, cx, xs, beat.get("focus"))
     # the painted place slides up, so the feet stand in the middle of its floor, never on its far edge
     return z, cx, cy, rot, bg_dy - 0.07 * cb.H
+
+
+def clean_edges(z, cx, xs, focus):
+    """Nobody half in the picture. In a two-shot of three people a strip of the third one's sarong stood at the
+    frame's edge; the viewer AI called it "an extra limb" (6 Dec 2026). When a small slide of the camera puts that
+    person fully outside (or fully inside) and cuts nobody else, the camera slides."""
+    half = cb.W / (2 * z)
+    body = 0.14 * cb.W * cb.STAGE_SCALE / 0.38 * 0.34  # half a person's width with the arms, in stage pixels
+    cut = lambda c, x: half - body < abs(x - c) < half + body
+    if not any(cut(cx, x) for x in xs.values()):
+        return cx
+    room = 0.11 * cb.W / z  # at most a ninth of the picture's width
+    tries = []
+    for x in xs.values():
+        if cut(cx, x):
+            side = 1 if x > cx else -1
+            tries.append(cx - side * (half + body + 4 - abs(x - cx)))  # away from him: he is out
+            tries.append(cx + side * (abs(x - cx) + body + 4 - half))  # toward him: he is in
+    fx = xs.get(focus, cx)
+    for c in sorted(tries, key=lambda c: abs(c - cx)):
+        if abs(c - cx) <= room and abs(fx - c) + body <= half and not any(cut(c, x) for x in xs.values()):
+            return c
+    return cx
 
 
 FAL_INSERT = "fal-ai/flux/schnell"  # only when the variable INSERT_PAINTER = fal (about $0.003 a picture)
@@ -4247,9 +4305,10 @@ def board_check(story, frames, beats):
         return None
     moment = story.get("key_moment")
     key_q = (f"""
-THE KEY MOMENT of this story is: "{moment}". Look only at the pictures: is it really SHOWN in at least one frame
-(you see it happening, or its clear result with the person in it, on the stage or on a picture card)?
-"key_shown": true or false, "key_frame": that frame's number (0 if none).""" if moment else "")
+THE KEY MOMENT of this story is: "{moment}". Look only at the pictures: is it shown in at least one frame WELL
+ENOUGH that a viewer understands it happened (you see it happening, or its clear result, on the stage or on a
+picture card; it need not match every word)? "key_shown": true or false, "key_frame": that frame's number (0 if
+none).""" if moment else "")
     r = sharp_vision(f"""These {len(shots)} pictures are the STORYBOARD of one short Sinhala cartoon: one still for each spoken
 line, in order (the first words of the line are also written on the picture). The cartoon is not built yet. Find
 the lines whose PICTURE does not show what the WORDS say, so they can be repaired first.
@@ -4264,22 +4323,29 @@ For every frame decide "ok":
   fine: NEVER mark a frame wrong because movement is missing.
 - Pure talk (an order, a happy "yes", a question, a proud answer) is ok when the person talking is in the picture.
 - First write "sees" for the frame (6 to 14 English words: who is in it, what each one holds or has on the head,
-  what the picture card shows, what a name tag at the top says). Then judge. ok = false when ANY of these is true:
-  a) the words say someone carries, takes, brings, holds or runs off with a thing, and nobody in the picture has
-     that thing and no picture card shows it;
-  b) the words name a thing, an animal or a result that matters for the story and it is nowhere in the picture;
-  c) the picture shows a DIFFERENT thing than the words say (a door when they say a chair);
-  d) the picture shows a thing the words say is GONE, lost or given away (someone asks "where is my chair?" while a
-     chair is standing or carried right there);
-  e) the words say a person or an animal comes, arrives, leaves, speaks or is given something, and that person or
-     animal is not in the picture;
-  f) the person the line is about is not in the picture;
-  g) a face clearly says the opposite of the words (red with anger while happily obeying or giving a calm order);
-  h) a name tag at the top says a time or a place the words contradict.
-"problem": one short English sentence saying what is missing or wrong, with the letter of the test ("" when ok).
-Be strict: a viewer with the sound off must be able to follow the story from these pictures alone.{key_q}
-Return ONLY JSON: {{"frames": [{{"frame": 1, "ok": true, "sees": "", "problem": ""}}], "key_shown": true, "key_frame": 0}}""",
-                     shots, "Storyboard judge")
+  what the picture card shows, what a name tag at the top says). Then decide "ok", and when it is not ok its "kind":
+  "contradiction" = the picture shows something that CONFLICTS with the words:
+     c) a DIFFERENT thing than the words say (a door when they say a chair, a hen when they say a door);
+     d) a thing the words say is GONE, lost, used up or given away (someone asks "where is my chair?" while a chair
+        is standing or carried right there; "the salt melted away" while they hold pots full of salt);
+     g) a face that clearly says the opposite of the words (red with anger while happily obeying);
+     h) a name tag at the top with a time or a place the words contradict.
+  "missing" = the NARRATOR, or a person showing a thing ("look, here is ..."), says that something is happening or
+  is there RIGHT NOW, and it is nowhere in the picture (not in a hand, on a head, on the ground or on the card):
+     a) someone carries, takes, brings or runs off with a thing and nobody has it;
+     b) a thing, an animal or a result the narrator describes;
+     e) a person or an animal the narrator says comes, arrives or speaks;
+     f) the person the line is about is not in the picture.
+- NOT a problem (ok = true):
+  * a person only TALKING about a thing: an order, a promise, a question, a complaint, a memory, a proud answer
+    ("wash the pots!", "where is the salt?", "we washed the spoons too!"). Talk needs no picture of the thing; the
+    speaker being in the picture is enough;
+  * small differences of amount or detail: "the cow ate ALL the cabbages" is shown well enough by a cow eating
+    among half-eaten cabbages; "shining pots" by clean pots.
+  Judge like a kind viewer who wants to follow the story with the sound off, not like a proofreader.
+"problem": one short English sentence saying what is missing or wrong, with the letter of the test ("" when ok).{key_q}
+Return ONLY JSON: {{"frames": [{{"frame": 1, "ok": true, "kind": "", "sees": "", "problem": ""}}], "key_shown": true,
+"key_frame": 0}}""", shots, "Storyboard judge")
     if not isinstance(r, dict) or not isinstance(r.get("frames"), list):
         return None
     bad = {}
@@ -4289,7 +4355,8 @@ Return ONLY JSON: {{"frames": [{{"frame": 1, "ok": true, "sees": "", "problem": 
         except (TypeError, ValueError, KeyError, AttributeError):
             continue
         if it.get("ok") is False and str(it.get("problem") or "").strip():
-            bad[i] = {"sees": str(it.get("sees") or "")[:160], "problem": str(it.get("problem"))[:200]}
+            kind = "contradiction" if "contra" in str(it.get("kind") or "").lower() else "missing"
+            bad[i] = {"sees": str(it.get("sees") or "")[:160], "problem": str(it.get("problem"))[:200], "kind": kind}
     key = r.get("key_shown") if moment and isinstance(r.get("key_shown"), bool) else None
     return {"bad": bad, "key_shown": key, "key_frame": r.get("key_frame")}
 
@@ -4308,14 +4375,14 @@ def board_fixes(story, bad, key_missing):
         if b.get("give"):
             now += ", " + ", ".join(f"{w} carries {n}" for w, n in b["give"].items() if n != "none")
         now += f", picture card: {b['insert']}" if b.get("insert") else ", no picture card"
-        rows.append(f'- line {i}: {b.get("speaker")} says "{b.get("text", "")}" (on screen: '
+        rows.append(f'- line {i} [{p.get("kind", "missing")}]: {b.get("speaker")} says "{b.get("text", "")}" (on screen: '
                     f'{", ".join(scene_of[i].get("characters", []))}). Now: {now}. The viewer saw: {p["sees"]}. '
                     f'PROBLEM: {p["problem"]}')
     cards = [i for i, b in enumerate(beats) if b.get("insert")]
     all_lines = "\n".join(f"{i}. {b.get('speaker')}: {b.get('text', '')}" for i, b in enumerate(beats))
     made = "; ".join(f"{n} = {sp['what']} ({CARRY_WORDS[sp['carry']]})" for n, sp in
                      {**prop_book(), **(story.get("new_props") if isinstance(story.get("new_props"), dict) else {})}.items())
-    q, _QUALITY["on"] = _QUALITY["on"], False
+    q, _QUALITY["on"] = _QUALITY["on"], True  # the strong model: the lite one "found nothing to repair" (6 Dec 2026)
     try:
         r = cb.gemini(f"""You are the picture director of a short Sinhala folk cartoon (Mahadenamutta and his two disciples). The
 storyboard was checked by a viewer. On some lines the picture does not show what the words say. Repair the PICTURES
@@ -4340,6 +4407,8 @@ What you may set on a line (leave out what should stay):
   characters doing it, written as "@Golaya: ...", "@Golaya2: ..." or "@Mahadenamutta: ..." (he alone). "" takes a
   wrong card away. Lines that have a card now: {cards}; never give two lines in a row a card.
 Mahadenamutta holds only his walking stick. Choose the smallest change that lets a viewer SEE what the words say.
+A thing you put in a hand is held on THAT line only. For a [contradiction] the usual repair is to take the wrong
+thing away ("prop": "none", or "card": ""). For a narrator's line about a result, a picture card is usually best.
 A line you cannot repair with these: leave it out.
 Return ONLY JSON: {{"fixes": [{{"i": 0, "who": "", "emotion": "", "action": "", "prop": "", "new_thing": null, "card": null}}]}}""",
                       temperature=0.3) or {}
@@ -4347,6 +4416,15 @@ Return ONLY JSON: {{"fixes": [{{"i": 0, "who": "", "emotion": "", "action": "", 
         _QUALITY["on"] = q
     fixes = r.get("fixes") if isinstance(r, dict) else None
     return [f for f in fixes if isinstance(f, dict)] if isinstance(fixes, list) else []
+
+
+def _this_line_only(scene, beat, who):
+    """A thing the storyboard repair puts in a hand is held on that line only. (6 Dec 2026: a repair gave Golaya
+    a pot of salt for one line; he still held it, full, after the salt had been washed away.)"""
+    rows = scene.get("beats") or []
+    k = next((j for j, x in enumerate(rows) if x is beat), None)
+    if k is not None and k + 1 < len(rows) and not (rows[k + 1].get("prop") and rows[k + 1].get("focus") == who):
+        rows[k + 1].setdefault("give", {})[who] = "none"
 
 
 def apply_fixes(story, fixes, allowed):
@@ -4385,6 +4463,7 @@ def apply_fixes(story, fixes, allowed):
                 story["new_props"][name] = spec
                 b["prop"], b["prop_ok"] = name, True
                 b.setdefault("give", {}).pop(who, None)
+                _this_line_only(scene_of[i], b, who)
                 what.append(f"new thing {name} ({CARRY_WORDS[spec['carry']]})")
         elif prop == "none" and who in on and who != "Mahadenamutta":
             b.pop("prop", None)
@@ -4394,6 +4473,7 @@ def apply_fixes(story, fixes, allowed):
                 and b.get("action") != "pull":
             b["prop"], b["prop_ok"] = prop, True
             b.setdefault("give", {}).pop(who, None)
+            _this_line_only(scene_of[i], b, who)
             what.append(f"holds {prop}")
         card = fx.get("card")
         if isinstance(card, str) and not (key_card and b.get("insert") == key_card):
@@ -4435,8 +4515,8 @@ def storyboard(story):
                 story["storyboard"] = {"rounds": rnd, "problems": []}
                 return story
             cb.log(f"Storyboard {'after the repair' if rnd == 2 else 'check'}: {len(bad)} of {n} lines do not show "
-                   f"their words{tail}" + (": " + "; ".join(f"line {i} ({p['problem']})" for i, p in sorted(bad.items()))
-                                           if bad else ""))
+                   f"their words{tail}" + (": " + "; ".join(f"line {i} [{p.get('kind', 'missing')}] ({p['problem']})"
+                                                            for i, p in sorted(bad.items())) if bad else ""))
             if rnd == 2:
                 break
             fixes = board_fixes(story, bad, key is False)
@@ -4449,15 +4529,17 @@ def storyboard(story):
             make_things(story)
             picture_rules(story)
         left = (res or {}).get("bad", {})
+        clash = [i for i, p in left.items() if p.get("kind") == "contradiction"]
         story["storyboard"] = {"rounds": 2, "problems": [p["problem"] for p in left.values()]}
-        if res and (res["key_shown"] is False or len(left) >= 3):
+        if res and (res["key_shown"] is False or clash or len(left) >= 3):
             story["board_failed"] = True
             _SET_ASIDE.add(str(story.get("theme", ""))[:69])
             cb.log(("Storyboard: the key moment still cannot be shown." if res["key_shown"] is False else
+                    f"Storyboard: the picture still contradicts the words on line {clash[0]}." if clash else
                     f"Storyboard: {len(left)} lines still do not show their words.")
-                   + " This story is set aside now, before any voice is made: a new story is written")
+                   + " This story is set aside now, before any voice is made")
         elif left:
-            cb.log(f"Storyboard: going on with {len(left)} line(s) that could not be repaired (look at the draft)")
+            cb.log(f"Storyboard: going on with {len(left)} small gap(s) that could not be repaired")
     except Exception as e:  # a storyboard problem never costs a video
         cb.log(f"Storyboard skipped ({type(e).__name__}: {e})")
     return story
@@ -4471,8 +4553,15 @@ def get_good_story():
     if not cb.GEMINI_KEY:
         raise RuntimeError("GEMINI_API_KEY is missing")
     best, best_score, note, polished, overall, overall_score = None, -1, "", 0, None, -1
+    board_fails = 0
     for attempt in range(1, 7):
         try:
+            if board_fails >= 2:
+                # Owner's run, 6 Dec 2026: three jokes, eight paid writing calls and two voiced videos, nothing
+                # posted. A run now stops after two stories whose pictures cannot be shown.
+                cb.notify("❌ Skipped this slot: two stories in a row could not be shown in pictures. "
+                          "No voices were made, so very little was spent.")
+                sys.exit(1)
             if best is not None and best_score >= 5 and note and polished < 2:
                 polished += 1
                 cb.log(f"Draft {attempt}: polishing '{best['title']}' with the editor's note")
@@ -4497,13 +4586,16 @@ def get_good_story():
                     best, best_score = None, -1
                 continue
             known = str(story.get("theme", "")).startswith(("classic:", "owner idea:"))
-            if score >= cb.MIN_SCORE or (known and score >= cb.MIN_SCORE - 1):
-                # a classic tale or the owner's own joke is already proven: one point short is good enough
-                # (the log: 5 more drafts all stuck at 7, ~10 minutes and 5 paid writing calls for nothing)
+            if score >= cb.MIN_SCORE or (known and score >= 5):
+                # A classic tale, a ready-made series joke or the owner's own idea is taken as it was written the
+                # FIRST time. The "polish" changed such jokes into other jokes (a hen became a front door, a new
+                # ending was glued on: 6 Dec 2026) while the key picture stayed the old one, and cost up to five
+                # paid writing calls a story. The AI's "funny" number is no reason to rewrite a joke the owner chose.
                 done = add_inserts(story)
                 if not done.get("board_failed"):
                     return done
-                best, best_score, note, polished = None, -1, "", 0  # its key moment cannot be shown: a new story
+                board_fails += 1
+                best, best_score, note, polished = None, -1, "", 0  # it cannot be shown: a new story
                 continue
             if score > best_score:
                 best, best_score = story, score
@@ -4513,7 +4605,8 @@ def get_good_story():
         except Exception as e:
             cb.log(f"Draft {attempt} failed: {e}")
         time.sleep(15)
-    if overall is not None and overall_score >= cb.MIN_SCORE - 2:  # 6+: better a decent video than a missed slot
+    if overall is not None and overall_score >= cb.MIN_SCORE - 2 and board_fails < 2 \
+            and str(overall.get("theme", ""))[:69] not in _SET_ASIDE:  # (never a joke the storyboard refused)
         cb.log(f"Using the best draft '{overall['title']}' (score {overall_score}) so today's slot is not missed")
         done = add_inserts(overall)
         if not done.get("board_failed"):
