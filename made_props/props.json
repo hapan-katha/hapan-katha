@@ -1,0 +1,20 @@
+{
+ "chair": {
+  "what": "a simple old wooden village chair with four legs and a straight back",
+  "word": "පුටුව",
+  "carry": "head",
+  "size": "big"
+ },
+ "hen": {
+  "what": "a plump brown village hen standing, seen from the side",
+  "word": "කුකුළා",
+  "carry": "hand",
+  "size": "medium"
+ },
+ "rotten_mangoes": {
+  "what": "a round woven cane basket full of black rotten mangoes",
+  "word": "අඹ",
+  "carry": "hand",
+  "size": "medium"
+ }
+}
