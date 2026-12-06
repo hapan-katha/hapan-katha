@@ -389,7 +389,11 @@ SERIES_FORMULA = """THE FORMULA OF THIS SERIES (Mahadenamutta and his disciples;
 2. "YES MASTER" (1 beat): a disciple repeats the order proudly, with the SAME words.
 3. WHAT THEY DID (2-4 beats): we SEE them do it word for word, missing its meaning. It gets bigger or sillier
    once or twice. The narrator tells what the kit cannot show, a picture card shows it.
-4. THE DISCOVERY (1-2 beats): Mahadenamutta sees the result and is shocked or angry ("මොකක්ද මේ?").
+4. THE DISCOVERY (1-3 beats): Mahadenamutta sees the result and is shocked or angry ("මොකක්ද මේ?").
+   HE FINDS OUT THE WAY IT WOULD REALLY HAPPEN: he never asks about the spoiled thing out of nowhere ("where is the
+   sugar?" the moment he walks in: how would he know?). When the result is something MISSING (melted, eaten, burnt,
+   gone), he first NEEDS it: he is hungry and opens the parcel; pleased with them, he says "now let us have a cup
+   of tea" and finds the sugar pot empty. A word of praise first makes the shock funnier.
 5. THE PROUD ANSWER (1 beat): the disciple, proud, quotes the order back WITH EXACTLY THE SAME WORDS as beat 1
    ("ඔබතුමා කිව්වේ ... කියලනේ!"). This is the punchline: the viewer hears the same words and laughs.
 6. (optional, the last beat) Mahadenamutta's short pompous reply that makes it worse.
@@ -734,6 +738,20 @@ SERIES_JOKES = [
     # The chair joke is gone for good (owner, 6 Dec 2026, its third try: "the guest is said to come but is never
     # seen, so nobody knows if he came; no humour, it does not fit, it feels made up"). Lesson: a story never leans
     # on a person nobody sees, and "give him a chair" = "give it away" is not a mistake a Sinhala listener makes.
+    # WASH EVERYTHING, told again (owner, 6 Dec 2026, about its first video: "he should not ask 'where are the salt and
+    # the sugar?' straight away: nobody notices at once that two things are gone. First he praises the two, as in
+    # the video; then 'shall we have a cup of tea?'; and only then he learns there is no sugar and no tea: that is
+    # how it would really happen"). So: sugar and tea leaves (both are needed for the tea), and the tea finds them
+    # out. The words "(wash everything, tea)" make it a new entry in the history, so it is made again; it stands
+    # first so the owner's next run shows it.
+    "'හැම දේම හෝදලා තියන්න!' (wash everything, tea): before the festival Mahadenamutta says wash everything in "
+    "the kitchen and goes out. They wash the pots, the spoons... and then the sugar and the tea leaves too ('දැන් "
+    "සීනියි තේ කොළයි හෝදමු!'): the sugar melts away and the tea leaves float off with the water. HOW HE FINDS OUT, in "
+    "this order: he comes back and does NOT ask where anything is. 1) He looks around, delighted, and praises them: "
+    "'ෂා! කුස්සිය දිලිසෙනවා! හපන් ළමයි!' 2) Pleased, he says: 'එහෙනම් දැන් තේ එකක් බොමු!' 3) Only when he opens the "
+    "two pots to make the tea: 'හත්වලාමේ! සීනිත් නෑ! තේ කොළත් නෑ!' Proud answer: 'ඔබතුමා කිව්වේ හැම දේම හෝදලා තියන්න "
+    "කියලනේ!' No salt in this story. SHOW IT WITH: celebrate (proud), tremble (Mahadenamutta); place 'old village "
+    "kitchen'; card: shining clean clay pots and wooden spoons on a kitchen shelf.",
     "'අත අරින්න එපා!' (don't let go): Mahadenamutta hands Golaya2 the goat's rope for the market and says never let "
     "go. The goat runs off and Golaya2 is towed behind it like a kite, feet flying, through the paddy field and the "
     "market, still holding the rope and waving proudly. Proud answer: 'ඔබතුමා කිව්වේ අත අරින්න එපා කියලනේ!' SHOW IT WITH: pull, run, fall; cards: a "
@@ -744,10 +762,7 @@ SERIES_JOKES = [
     "(Mahadenamutta); cards: a clay hearth burning a broken wooden stool, a bare hut with nothing left in it.",
     # (the first chair joke was removed on 6 Dec 2026: the disciples carried a DOOR, the kit had no chair, and the
     # farmer was a stranger nobody knows; its new version is at the top of this list)
-    "'හැම දේම හෝදලා තියන්න!' (wash everything): before the festival Mahadenamutta says wash everything in the "
-    "kitchen. They wash the pots, the spoons... and the salt and the sugar, which melt away. Proud answer: "
-    "'ඔබතුමා කිව්වේ හැම දේම හෝදලා තියන්න කියලනේ!' SHOW IT WITH: celebrate (proud), tremble (Mahadenamutta); "
-    "place 'old village kitchen'; cards: a clay salt pot standing empty in a puddle of water, shining clean pots.",
+    # (the washing joke moved to the top of this list on 6 Dec 2026, told in a new way)
     "'කට වහගෙන ඉන්න!' (keep your mouth shut): Mahadenamutta is tired of their chatter and says keep your mouths "
     "shut. Then the neighbour's cow walks into his vegetable garden; the disciples see it and can only point and "
     "hum 'mm! mm!' while the cow eats everything. Proud answer (only now opening the mouth): 'ඔබතුමා කිව්වේ කට "
@@ -835,8 +850,9 @@ JOKE_KEYS = {
     "ලිප නිවෙන්න": ("a clay village hearth with a big fire burning a broken wooden stool, a broom and a reed mat "
                     "stuffed into it, sparks flying up",
                     r"පුටු|කොස්ස|පැදුර|ලිපට|දැම්ම|පිච්ච", "the disciples burning the furniture to keep the fire going"),
-    "හැම දේම හෝදලා": ("@Golaya: proudly scrubbing a clay pot full of white salt in a tub of water, the salt "
-                      "melting away into the water", r"ලුණු|සීනි|හේද|සෝද", "the disciples washing the salt and sugar away"),
+    "හැම දේම හෝදලා": ("@Golaya: proudly tipping a clay pot of white sugar into a big wooden tub of water, the sugar "
+                      "pouring out and melting, black tea leaves floating on the water",
+                      r"සීනි|තේ කොළ|හේද|සෝද|දියව|දිය වු|පාවෙ", "the disciples washing the sugar and the tea leaves away"),
     "කට වහගෙන": ("a brown cow with a big green cabbage leaf hanging out of its open chewing mouth, standing in a "
                  "village vegetable garden among bitten half eaten cabbages", r"හරක|එළදෙන|ගව|එළවළු|ගෝවා", "the cow eating the vegetable garden"),
     "හිස් අතින් යන්න": ("@Golaya: standing proudly at a wedding gift table holding a plump brown hen under one arm and a "
@@ -875,6 +891,12 @@ JOKE_KEYS = {
 }
 
 
+# Jokes in which Mahadenamutta is AWAY while the deed is done (he bathes, goes out, goes inside).
+DEED_WHILE_AWAY = ("ලිප නිවෙන්න", "හැම දේම හෝදලා", "කට වහගෙන")
+# Jokes whose deed makes the thing vanish (the sugar melts): on the key line every disciple's hands are empty.
+GONE_ON_KEY = ("හැම දේම හෝදලා",)
+
+
 # THE RESULT, WHEN THE MASTER FINDS OUT (owner, 6 Dec 2026, about the published cow video: "it was as expected; with
 # these it would be superb": the master asked who had eaten his garden and no eaten garden was to be seen). A second
 # picture card for his first line after the deed. Each text says what IS in the picture, never what is missing:
@@ -884,8 +906,8 @@ JOKE_AFTER = {
                      "the distance",
     "ලිප නිවෙන්න": "a heap of grey ash with burnt black chair legs and a charred broom handle in front of a clay "
                    "village hearth",
-    "හැම දේම හෝදලා": "two clay pots lying on their sides on a wet kitchen floor in a big puddle of milky white "
-                     "water",
+    "හැම දේම හෝදලා": "two open clay pots lying on their sides on a wet kitchen table, dark and hollow inside, a "
+                     "puddle of brown water and a few wet tea leaves around them, a tea cup beside them",
     "කට වහගෙන": "a bare garden bed of trampled brown soil with short bitten green stumps and deep cow hoof "
                 "prints, a broken stick fence beside it",
     "හිස් අතින් යන්න": "a wedding gift table covered with a white cloth and wrapped presents, a brown hen standing "
@@ -897,19 +919,28 @@ JOKE_AFTER = {
 }
 
 
+FINDS_OUT = re.compile(r"හත්වලාමේ|අපොයි|අයියෝ|අම්මෝ|මොකක්ද")
+
+
 def after_card(story, beats, i):
-    """The result card on the master's first line after the deed (line i), when it has room."""
+    """The result card on the line where the master FINDS OUT, after the deed (line i), when it has room. That is
+    his first shocked line; a happy line before it ("the kitchen shines! now let us have tea!", 6 Dec 2026) is not
+    the discovery, and the empty pots shown there would give it away too early."""
     theme = str(story.get("theme") or "")
     text = next((t for saying, t in JOKE_AFTER.items() if saying in theme[:80]), None)
     if not text or any(b.get("insert") == text for b in beats):
         return
-    j = next((k for k in range(i + 1, len(beats)) if beats[k].get("speaker") == "Mahadenamutta"), None)
-    if j is None or j == i + 1:  # (never two cards in a row: the key picture was a moment ago)
-        j = next((k for k in range(i + 2, len(beats)) if beats[k].get("speaker") == "Mahadenamutta"), None)
-    if j is None or "කිව්වේ" in beats[j].get("text", ""):
+    his = [k for k in range(i + 1, len(beats)) if beats[k].get("speaker") == "Mahadenamutta"
+           and "කිව්වේ" not in beats[k].get("text", "")]
+    shock = [k for k in his if beats[k].get("emotion") in ("shocked", "angry", "crying", "sad")
+             or FINDS_OUT.search(beats[k].get("text", ""))]
+    j = next((k for k in shock or his if k != i + 1), None)  # (never two cards in a row: the key picture was a
+    if j is None:                                             # moment ago)
         return
     if j + 1 < len(beats) and beats[j + 1].get("insert"):
         beats[j + 1].pop("insert")
+    if beats[j - 1].get("insert") and j - 1 != i:
+        beats[j - 1].pop("insert")
     beats[j]["insert"] = text
     cb.log(f"Result picture on beat {j} (the master finds out): {text}")
 
@@ -942,6 +973,11 @@ def force_key_card(story):
     end = proud[-1] if proud else len(beats)
     doer = lambda k: beats[k].get("speaker") != "Mahadenamutta"  # the master finds out; he never does the deed
     pool = [i for i in range(first_scene, end) if doer(i) and find and re.search(find, beats[i].get("text", ""))]
+    if any(saying in str(story.get("theme") or "")[:80] for saying in DEED_WHILE_AWAY):
+        # the master is away while they do it: a line after he is back ("he opened the sugar pot") tells the
+        # discovery, not the deed, even when it names the same thing
+        back = next((k for k in range(first_scene, end) if not doer(k)), end)
+        pool = [i for i in pool if i < back] or pool
     pool.sort(key=lambda i: (beats[i].get("speaker") != "narrator", -i))  # the narrator tells the deed; the
     # last such line, as the first one is often the set-up ("he gave Golaya2 the goat's rope", 5 Dec 2026)
     if not pool:
@@ -963,6 +999,14 @@ def force_key_card(story):
         for b in others[1:]:
             b.pop("insert")
     beats[i]["insert"] = card
+    if any(saying in str(story.get("theme") or "")[:80] for saying in GONE_ON_KEY):
+        # the line says the thing is gone, the card shows it going: nobody stands there with a pot full of it (the
+        # storyboard judge refused this twice, and each time the repair cost one more paid call)
+        sc = next((sc for sc in story["scenes"] if any(b is beats[i] for b in sc["beats"])), None)
+        beats[i].pop("prop", None)
+        for n in (sc or {}).get("characters") or []:
+            if n != "Mahadenamutta":
+                beats[i].setdefault("give", {})[n] = "none"
     if i + 1 < len(beats):
         beats[i + 1]["pause"] = True  # a breath after the key picture: a gag needs time to be understood
     cb.log(f"Key picture of the joke on beat {i}: {card}")
@@ -1183,6 +1227,25 @@ def check_facebook_token():
                  f"(it must be the Hapan Katha PAGE token). No video made, nothing spent.")
 
 
+def saying_of(theme):
+    """'හැම දේම හෝදලා තියන්න!' out of "classic: 'හැම දේම හෝදලා තියන්න!' (wash everything...": the order a series joke
+    is built on (None for anything else)."""
+    m = re.match(r"classic: '([^']{6,})'", str(theme or ""))
+    return m.group(1) if m else None
+
+
+def not_this_joke(hist, theme):
+    """The history without earlier tellings of this same joke. A joke is told again only when the owner asked for
+    it to be told better (the washing joke, 6 Dec 2026): its first telling is then no "repeat" to be avoided, and
+    a same title is no reason to throw the new one away (each rejected draft costs a paid writing call)."""
+    s = saying_of(theme)
+    return [h for h in hist if not s or s not in str(h.get("theme", ""))]
+
+
+def too_similar(story, hist):
+    return _engine["too_similar"](story, not_this_joke(hist, story.get("theme")))
+
+
 def write_story():
     check_facebook_token()
     hist = cb.load_history()
@@ -1202,7 +1265,8 @@ def write_story():
         if mine:
             theme = f"classic: {mine[:60]}"
     cb.log(f"Format: {fmt} | topic: {theme}")
-    made = "\n".join(f"- {h['title']}: {h['first']} ... {h['punchline']}" for h in hist[-40:]) or "- (none yet)"
+    made = "\n".join(f"- {h['title']}: {h['first']} ... {h['punchline']}"
+                     for h in not_this_joke(hist[-40:], theme)) or "- (none yet)"
     try:
         _QUALITY["on"] = False  # brainstorming uses the big Lite quota
         idea = None if mine else cb.find_idea(fmt, theme, made)
@@ -3759,6 +3823,11 @@ def carry_plan(story):
                     b["shot"] = "full"
                 elif b["load"] == "hand" and b.get("shot") in ("closeup", "extreme_closeup", "over_shoulder"):
                     b["shot"] = "full"  # in a close-up the hen swung up beside his face from the frame's edge
+                elif b["load"] == "hand" and b.get("action") == "point" and b.get("shot") in (
+                        "medium", "low_angle", "dutch"):
+                    # a pointing arm holds the thing out past the frame's edge (6 Dec 2026: "now let us wash this
+                    # pot too!" and the pot was cut off); standing still he holds it up in front of him
+                    b["action"] = "idle"
     return story
 
 
@@ -4209,6 +4278,7 @@ def insert_image(desc):
     card (a wrong picture confuses more than none). fal is used only when the variable INSERT_PAINTER = fal.
     A text with people in it is never painted (the painters cannot draw our characters)."""
     if cb.OFFLINE:
+        _CARDS[desc] = None  # no painter: the line is framed like any other (a preview without holes)
         return None
     if desc in _CARDS:  # already painted (or already found impossible) for the storyboard
         return _CARDS[desc]
@@ -5004,6 +5074,8 @@ def install(module):
                  "draw_hat", "synth_story", "stage_shot", "insert_image", "char_shift"):
         _engine.setdefault(name, getattr(cb, name))
     cb.load_background = load_background
+    _engine.setdefault("too_similar", cb.too_similar)
+    cb.too_similar = too_similar         # a joke told again is not a repeat of its own first telling
     _engine.setdefault("render", cb.render)
     _engine.setdefault("mouth_levels", cb.mouth_levels)
     cb.render = shut_render              # a hummed line ("ම්ම්!") keeps the lips shut
