@@ -1163,12 +1163,12 @@ JOKE_KEYS = {
     "කට වහගෙන": ("a brown cow with a big green cabbage leaf hanging out of its open chewing mouth, standing in a "
                  "village vegetable garden among bitten half eaten cabbages", r"හරක|එළදෙන|ගව|එළවළු|ගෝවා", "the cow eating the vegetable garden"),
     "හිස් අතින් යන්න": ("@Golaya: standing proudly at a wedding gift table holding a plump brown hen under one arm and a "
-                        "dried fish in the other", r"කුකුළ|කරවල|මාළු|තෑගි", "the disciples arriving at the "
+                        "dried fish in the other", r"කුකුළ|කිකිළ|කරවල|මාළු|තෑගි", "the disciples arriving at the "
                         "wedding with a hen and a dried fish as gifts",
                         {"who": "Golaya", "name": "hen", "what": "a plump brown village hen standing, seen from "
                          "the side", "word": "කුකුළා|කිකිළි", "carry": "hand", "size": "medium"}),
     "කෙටි පාරෙන් එන්න": ("@Golaya: standing soaked and covered in brown mud from head to toe, thorns and leaves "
-                         "stuck all over his clothes, grinning proudly", r"මඩ|කටු|වැව|තෙම|කුඹුර",
+                         "stuck all over his clothes, grinning proudly", r"ආවා|ආවේ|ආවෝ|පැමිණ|ළඟට ආ",  # the ARRIVAL, not the way
                          "the disciples arriving soaked, muddy and full of thorns"),
     "කුඩේ අරගෙන යන්න": ("@Golaya: walking in heavy rain, soaked to the skin, a closed black umbrella tucked under "
                         "his arm, smiling proudly", r"කුඩ|තෙම|වැස්ස|වහින",
@@ -1196,6 +1196,11 @@ JOKE_KEYS = {
                      "head, his nose pointing proudly up at the sky", r"කෙසෙල්|ගෙඩි|කඩේ|ඔළුව උඩ",
                      "the disciples crashing into the fruit stall and sitting with bananas on their heads"),
 }
+
+
+# The four jokes of the list without a ready script (the AI writer tells them) go to the end of the list.
+SERIES_JOKES.sort(key=lambda t: any(k in t[:80] for k in ("කාවවත් ගෙදරට", "අතක් දීපන්", "පරිස්සමෙන් පාර",
+                                                         "ඔළුව උස්සගෙන")))
 
 
 # Jokes in which Mahadenamutta is AWAY while the deed is done (he bathes, goes out, goes inside).
@@ -1242,9 +1247,12 @@ def after_card(story, beats, i):
     shock = [k for k in his if beats[k].get("emotion") in ("shocked", "angry", "crying", "sad")
              or FINDS_OUT.search(beats[k].get("text", ""))]
     j = next((k for k in shock or his if k != i + 1), None)  # (never two cards in a row: the key picture was a
-    if j is None:                                             # moment ago)
+    mark = marked_line(story, beats, "found")                 # moment ago)
+    if mark is not None and mark > i + 1 and "කිව්වේ" not in beats[mark].get("text", ""):
+        j = mark  # the writer's own mark
+    if j is None:
         return
-    if shock and j - 1 > i + 1 and beats[j - 1].get("speaker") == "narrator":
+    if shock and mark is None and j - 1 > i + 1 and beats[j - 1].get("speaker") == "narrator":
         j -= 1  # the narrator tells what he finds ("he opened the pots and looked in"): the picture of it goes there
     for k in (j - 1, j + 1):
         if i < k < len(beats) and k != i and beats[k].get("insert"):
@@ -1278,8 +1286,8 @@ def force_key_card(story):
     card, find, moment = key[:3]
     thing = key[3] if len(key) > 3 else None
     story["key_moment"] = moment
-    if not card:
-        return story
+    if not card or ready_script(story.get("theme")):
+        return story  # (a ready script has its own pictures on its own lines)
     beats = [b for sc in story["scenes"] for b in sc["beats"]]
     if any(b.get("insert") == card for b in beats):
         return story
@@ -1296,6 +1304,10 @@ def force_key_card(story):
         pool = [i for i in pool if i < back] or pool
     pool.sort(key=lambda i: (beats[i].get("speaker") != "narrator", -i))  # the narrator tells the deed; the
     # last such line, as the first one is often the set-up ("he gave Golaya2 the goat's rope", 5 Dec 2026)
+    mark = marked_line(story, beats, "key")
+    if mark is not None and first_scene <= mark < end and doer(mark):
+        pool = [mark]  # the writer's own mark beats every guess by words
+        cb.log(f"Key line: the writer marked beat {mark}")
     if not pool:
         # No line names the deed with the words we know. The old guess ("the line before the proud answer") put
         # the chair on Golaya's head while the master asked "where is my chair?" (6 Dec 2026). The deed is told
@@ -1340,6 +1352,10 @@ def give_joke_thing(story, beats, i, thing):
         if name in cb.PROPS and name not in MADE_SPECS:  # used (a writer may have asked for his own "chair")
             return
         register_thing(name, {k: thing[k] for k in ("what", "word", "carry", "size")})
+    if name in MADE_SPECS and thing.get("word") and MADE_SPECS[name].get("word") != thing["word"]:
+        # (7 Dec 2026: the book of made things still had the hen's first word, "කුකුළා"; the writer said "කිකිළි",
+        # so nobody was given the hen and the storyboard was refused)
+        MADE_SPECS[name] = {**MADE_SPECS[name], "word": thing["word"]}
     sc = next((sc for sc in story["scenes"] if any(b is beats[i] for b in sc["beats"])), None)
     on = (sc or {}).get("characters") or []
     who = thing["who"] if thing["who"] in on else next((n for n in ("Golaya", "Golaya2") if n in on), None)
@@ -1431,7 +1447,7 @@ cartoon video, in order (one per line). What you hear during each frame:
    A picture of only the object, or people just standing while the narrator tells it, is NOT shown.
    "key_shown": true or false, and "key_frame": the frame number that shows it (0 if none).
 Return ONLY JSON: {{"story": "...", "clarity": 0, "funny": 0, "problems": ["frame N: ..."], "key_shown": false,
-"key_frame": 0}}""", frames, "Viewer judge")
+"key_frame": 0}}""", frames, "Viewer judge", free=drafts_on())
     return _advice(qa, moment)
 
 
@@ -1508,6 +1524,30 @@ def star_of(theme):
 
 
 _FB_CHECKED = [False]
+
+
+def cap_reached(r):
+    """True when Google refuses a PAID call because the month's spend cap is used up."""
+    try:
+        return r.status_code == 429 and "spend" in r.text.lower() and "cap" in r.text.lower()
+    except Exception:
+        return False
+
+
+def _cap_stop():
+    """Google's monthly spend cap is used up (owner's screen, 7 Dec 2026: $8.11 of $10 on the 7th). On 5 Dec the
+    bot went on with the free models and Microsoft voices and made a weak video; with nobody watching that would
+    be posted. Now the run ends: nothing is made, the failed run sends the owner GitHub's e-mail. CAP_REACHED =
+    free brings the old behaviour back."""
+    if (os.getenv("CAP_REACHED") or "stop").strip().lower() in ("free", "go", "continue"):
+        return
+    msg = ("Google's monthly spend cap is reached: no video is made (the free models make weak ones). Raise the "
+           "cap in Google AI Studio (Spend), or wait for the 1st of the month.")
+    cb.log(msg)
+    try:
+        cb.notify(f"❌ {msg}")
+    finally:
+        sys.exit(1)
 
 
 def _fb_stop(msg):
@@ -1603,8 +1643,243 @@ READY = {
         ],
     },
 }
+# (7 Dec 2026, after the hen story was refused by the storyboard and the short-way video showed its key picture
+# on the wrong line: the six jokes of the list that our stage can really act out are written out too. Their
+# pictures sit on fixed lines, their things are in the right hands, and a run costs one paid call instead of
+# three to five. The four other jokes of the list are still told by the AI writer, after these.)
+_M, _G, _G2 = "Mahadenamutta", "Golaya", "Golaya2"
+_ALL = [_M, _G, _G2]
+NO_SLEEP = ("@Mahadenamutta: slumped in a wooden armchair on a veranda, wide awake with tired red eyes and messy "
+            "hair, unable to sleep")
+_PROUD = dict(shot="closeup", focus=_G, emotion="smug", action="shrug", pause=True,
+              reactions={_M: "shocked", _G2: "smug"})
+READY.update({
+    "හිස් අතින් යන්න": {
+        "title": "හිස් අතින් යන්න එපා!",
+        "hook": "මඟුල් ගෙදරට කුකුළෙක්!",
+        "hook_options": [],
+        "highlights": ["හිස්", "කරවල", "කුකුළා", "තෑගි", "හත්වලාමේ"],
+        "post_title": "මඟුල් ගෙදරට හිස් අතින් යන්න එපා කිව්වාම ගෝලයෝ ගෙනාපු තෑගි! 😂🐔",
+        "caption": "ගුරුතුමා කිව්වේ හිස් අතින් යන්න එපා කියලා විතරයි. ඔයා මඟුල් ගෙදරකදී දැකපු අමුතුම තෑග්ග "
+                   "මොකක්ද? 😂",
+        "new_props": [{"name": "hen", "what": "a plump brown village hen standing, seen from the side",
+                       "word": "කුකුළා", "carry": "hand", "size": "medium"}],
+        "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [
+            {"place": "Mahadenamutta's veranda", "light": "day", "characters": _ALL, "beats": [
+                _line(_M, "ගෝලයෝ, මඟුල් ගෙදරට හිස් අතින් යන්න එපා!", "medium", _M, "smug", "point",
+                      reactions={_G: "happy", _G2: "happy"}),
+                _line(_G, "හරි ගුරුතුමනි! හිස් අතින් යන්නෙම නෑ!", "full", _G, "happy", "celebrate",
+                      together=[_G2], reactions={_M: "smug", _G2: "happy"}),
+            ]},
+            {"place": "old village kitchen", "light": "day", "characters": [_G2, _G], "beats": [
+                _line("narrator", "ගුරුතුමා ගියාට පස්සේ දෙන්නා අතට ගන්න දෙයක් හෙව්වා.", "full", _G2, "neutral",
+                      "idle", reactions={_G: "neutral"}),
+                _line(_G2, "මට කුස්සියෙන් කරවල කෑල්ලක් හම්බුණා!", "medium", _G2, "smug", "idle",
+                      event="lightbulb", prop="fish", reactions={_G: "happy"}),
+                _line(_G, "මම මිදුලේ හිටපු කුකුළා අල්ලගත්තා!", "medium", _G, "happy", "idle", prop="hen",
+                      reactions={_G2: "happy"}),
+            ]},
+            {"place": "rich man's manor yard (walauwa)", "light": "day", "characters": _ALL, "beats": [
+                _line("narrator", "දෙන්නා කරවලයි කුකුළයි අරන් මඟුල් ගෙදරට ආවා.", "full", _G, "happy", "idle",
+                      prop="hen", insert=JOKE_KEYS["හිස් අතින් යන්න"][0],
+                      reactions={_G2: "happy", _M: "happy"}),  # (a made thing is put down at every new scene:
+                # he is given the hen again here; the kit's fish stays in Golaya2's hand, the scene names it)
+                _line(_M, "ෂා! මගේ ගෝලයෝ වෙලාවටම ඇවිත්!", "medium", _M, "happy", "point", pause=True,
+                      reactions={_G: "happy", _G2: "happy"}),
+                _line("narrator", "දෙන්නා ඒ දෙකම තෑගි මේසේ උඩින් තිබ්බා.", "full", _G, "happy", "idle",
+                      insert=JOKE_AFTER["හිස් අතින් යන්න"], give={_G: "none", _G2: "none"},
+                      reactions={_G2: "happy", _M: "shocked"}),
+                _line(_M, "හත්වලාමේ! මඟුල් තෑග්ගට කරවලයි කුකුළයිද?", "medium", _M, "shocked", "tremble",
+                      event="question_marks", pause=True, reactions={_G: "smug", _G2: "smug"}),
+                _line(_G, "ඔබතුමා කිව්වේ හිස් අතින් යන්න එපා කියලනේ!", **_PROUD),
+            ]},
+        ],
+    },
+    "කුඩේ අරගෙන යන්න": {
+        "title": "කුඩේ අරගෙන යන්න!",
+        "hook": "කුඩේ තිබිලත් තෙමුණා!",
+        "hook_options": [],
+        "highlights": ["කුඩේ", "වැස්සක්", "තෙමි", "වේලිලා", "හත්වලාමේ"],
+        "post_title": "වහින්න වගේ, කුඩේ අරගෙන යන්න කිව්වාම ගෝලයා කරපු වැඩේ! 😂☔",
+        "caption": "කුඩේ නම් බිංදුවක්වත් තෙමුණේ නෑ! ඔයාගේ ගෙදරත් කියපු දේ විතරක්ම කරන කෙනෙක් ඉන්නවද? 😂",
+        "new_props": [],
+        "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [
+            {"place": "Mahadenamutta's veranda", "light": "day", "characters": [_M, _G], "beats": [
+                _line(_M, "ගෝලයා, වහින්න වගේ. කඩේට යද්දී කුඩේ අරගෙන යන්න!", "medium", _M, "smug", "point",
+                      reactions={_G: "happy"}),
+                _line(_G, "හරි ගුරුතුමනි! කුඩේ අරගෙනම යන්නම්!", "full", _G, "happy", "idle",
+                      prop="closed_umbrella", reactions={_M: "smug"}),
+            ]},
+            {"place": "old village road", "light": "day", "characters": [_G], "beats": [
+                _line("narrator", "ටිකක් දුර යද්දී ලොකු වැස්සක් කඩාගෙන ආවා.", "full", _G, "shocked", "tremble",
+                      event="rain"),  # (the kit's umbrella stays in his hand: every scene names it)
+                _line(_G, "අම්මෝ වැස්ස! ගුරුතුමාගේ කුඩේ තෙමෙන්න දෙන්න බෑ!", "medium", _G, "nervous", "tremble",
+                      event="rain"),
+                _line("narrator", "ගෝලයා කුඩේ කිහිල්ලේ ගහගෙන තෙමි තෙමීම ආවා.", "full", _G, "smug", "walk",
+                      event="rain", insert=JOKE_KEYS["කුඩේ අරගෙන යන්න"][0]),
+            ]},
+            {"place": "Mahadenamutta's veranda", "light": "golden", "characters": [_M, _G], "beats": [
+                _line(_M, "ආ, ගෝලයා ආවද? කුඩේ තිබුණ නිසා තෙමුණේ නෑ නේද?", "medium", _M, "happy", "point",
+                      pause=True, label="හවස", reactions={_G: "smug"}),
+                _line("narrator", "ගෝලයා හොඳටම තෙමිලා. කුඩේ විතරක් වේලිලා!", "full", _G, "smug", "tremble",
+                      insert=JOKE_AFTER["කුඩේ අරගෙන යන්න"], give={_G: "none"}, reactions={_M: "shocked"}),
+                # (the picture shows the dry umbrella lying on the floor: from here his hands are empty)
+                _line(_M, "හත්වලාමේ! කුඩේ අතේ තියාගෙන තෙමුණේ ඇයි?", "medium", _M, "shocked", "tremble",
+                      event="question_marks", pause=True, reactions={_G: "smug"}),
+                _line(_G, "ඔබතුමා කිව්වේ කුඩේ අරගෙන යන්න කියල විතරයිනේ!", shot="closeup", focus=_G,
+                      emotion="smug", action="shrug", pause=True, reactions={_M: "shocked"}),
+            ]},
+        ],
+    },
+    "මම එනකම් මෙතනින්": {
+        "title": "මම එනකම් මෙතනින් යන්න එපා!",
+        "hook": "පහුවදා උදෙත් එතනමයි!",
+        "hook_options": [],
+        "highlights": ["එනකම්", "හෙල්ලෙන්නේ", "රෑ", "වැස්සත්", "හත්වලාමේ"],
+        "post_title": "මම එනකම් මෙතනින් යන්න එපා කියලා ගුරුතුමාට අමතක වුණාම! 😂🌧️",
+        "caption": "ගුරුතුමා ආවේ පහුවදා උදේ! ඔයාව කවුරුහරි මෙහෙම බලන් ඉන්න තියලා අමතක කරලා තියෙනවද? 😂",
+        "new_props": [],
+        "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [
+            {"place": "village market", "light": "day", "characters": _ALL, "beats": [
+                _line(_M, "ගෝලයෝ, මම එනකම් මෙතනින් යන්න එපා!", "medium", _M, "smug", "point",
+                      reactions={_G: "happy", _G2: "happy"}),
+                _line(_G, "හරි ගුරුතුමනි! අඩියක්වත් හෙල්ලෙන්නේ නෑ!", "full", _G, "happy", "celebrate",
+                      together=[_G2], reactions={_M: "smug", _G2: "happy"}),
+            ]},
+            {"place": "village market", "light": "golden", "characters": [_G, _G2], "beats": [
+                _line("narrator", "හවස් වුණා. පොළ වැහුවා. ගුරුතුමාට දෙන්නව අමතක වුණා.", "full", _G, "neutral",
+                      "idle", label="හවස", reactions={_G2: "neutral"},
+                      insert="an empty village market at sunset, every stall closed and covered with cloth"),
+                _line(_G2, "ගුරුතුමා තාම නෑ. ඒත් අපි හෙල්ලෙන්නේ නෑ!", "medium", _G2, "smug", "idle",
+                      reactions={_G: "smug"}),
+                # (a story has at most three scenes: the night is these two lines' own light)
+                _line("narrator", "රෑ වුණා. වැස්සත් ආවා. දෙන්නා එතනම හිටියා.", "full", _G, "nervous", "tremble",
+                      light="night", label="රෑ", together=[_G2], insert=JOKE_KEYS["මම එනකම් මෙතනින්"][0],
+                      reactions={_G2: "nervous"}),
+                _line(_G, "සීතලයි! ඒත් ගුරුතුමා එනකම් යන්න බෑ!", "medium", _G, "nervous", "tremble",
+                      light="night", event="rain", pause=True, reactions={_G2: "nervous"}),
+            ]},
+            {"place": "village market", "light": "day", "characters": _ALL, "beats": [
+                _line("narrator", "පහුවදා උදේ ගුරුතුමා එළවළු ගන්න පොළට ආවා.", "full", _M, "happy", "arrive",
+                      label="පහුවදා උදේ", reactions={_G: "nervous", _G2: "nervous"}),
+                _line(_M, "හත්වලාමේ! ඔයාලා තාම මෙතනද?", "medium", _M, "shocked", "tremble",
+                      event="question_marks", pause=True, reactions={_G: "smug", _G2: "smug"}),
+                _line(_G, "ඔබතුමා කිව්වේ එනකම් මෙතනින් යන්න එපා කියලනේ!", **_PROUD),
+            ]},
+        ],
+    },
+    "ලාභම අඹ": {
+        "title": "ලාභම අඹ ටික ගේන්න!",
+        "hook": "ලාභම අඹ ගෙනාවා!",
+        "hook_options": [],
+        "highlights": ["ලාභම", "අඹ", "කුණු", "නොමිලේ", "හත්වලාමේ"],
+        "post_title": "පොළෙන් ලාභම අඹ ටික ගේන්න කිව්වාම ගෝලයෝ ගෙනාපු අඹ! 😂🥭",
+        "caption": "ලාභම ඒවා කිව්වාම ඉතින් මේවා තමයි! ඔයා ලාභෙට අරන් පස්සේ පසුතැවුණු දෙයක් තියෙනවද? 😂",
+        "new_props": [{"name": "rotten_mangoes", "what": "a round woven cane basket full of black rotten mangoes",
+                       "word": "අඹ", "carry": "hand", "size": "medium"}],
+        "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [
+            {"place": "Mahadenamutta's veranda", "light": "day", "characters": _ALL, "beats": [
+                _line(_M, "ගෝලයෝ, පොළෙන් ලාභම අඹ ටික ගේන්න!", "medium", _M, "smug", "point",
+                      reactions={_G: "happy", _G2: "happy"}),
+                _line(_G, "හරි ගුරුතුමනි! ලාභම ඒවාම ගේන්නම්!", "full", _G, "happy", "celebrate",
+                      together=[_G2], reactions={_M: "smug", _G2: "happy"}),
+            ]},
+            {"place": "village market", "light": "day", "characters": [_G2, _G], "beats": [
+                _line(_G2, "මේ රන්වන් අඹ ලස්සනයි. ඒත් ගණන් වැඩියි!", "medium", _G2, "sad", "idle",
+                      reactions={_G: "sad"},
+                      insert="a village market stall with a neat pile of fresh golden ripe mangoes"),
+                _line(_G, "මේ තැලුණු අඹ ටිකක් ලාභයි. ඒත් තව හොයමු!", "medium", _G, "smug", "point",
+                      reactions={_G2: "happy"}),
+                _line("narrator", "අන්තිමට පොළ කෙළවරේ විසි කරපු කුණු අඹ ගොඩක් හම්බුණා.", "full", _G, "happy",
+                      "celebrate", together=[_G2], insert=JOKE_KEYS["පොළෙන් ලාභම අඹ"][0], reactions={_G2: "happy"}),
+                _line(_G, "මේවා නොමිලේ! ලාභම අඹ මේවා තමයි!", "medium", _G, "happy", "idle", pause=True,
+                      prop="rotten_mangoes", reactions={_G2: "happy"}),
+            ]},
+            {"place": "Mahadenamutta's veranda", "light": "golden", "characters": _ALL, "beats": [
+                _line(_M, "ෂා! අඹ ගෙනාවද? දැන්ම එකක් කමු!", "medium", _M, "happy", "point", label="හවස",
+                      give={_G: "rotten_mangoes"}, reactions={_G: "happy", _G2: "happy"}),
+                _line("narrator", "ගුරුතුමා කූඩෙට අත දැම්මා. මැස්සෝ රංචුවක් එළියට ආවා!", "full", _M, "shocked",
+                      "tremble", event="bees", reactions={_G: "happy", _G2: "happy"}),
+                _line(_M, "හත්වලාමේ! මේ අඹ ඔක්කොම කුණු වෙලානේ!", "medium", _M, "shocked", "tremble",
+                      pause=True, reactions={_G: "smug", _G2: "smug"}),
+                _line(_G, "ඔබතුමා කිව්වේ ලාභම අඹ ගේන්න කියලනේ!", **_PROUD),
+            ]},
+        ],
+    },
+    "මම කරන දේම": {
+        "title": "මම කරන දේම කරපන්!",
+        "hook": "ගුරුතුමා වැටුණා, ගෝලයොත් වැටුණා!",
+        "hook_options": [],
+        "highlights": ["කරන", "දේම", "වැටුණා", "මෝඩයෝ", "හත්වලාමේ"],
+        "post_title": "මම කරන දේම කරපන් කිව්වාම ගුරුතුමාට වෙච්ච දේ! 😂",
+        "caption": "ගුරුතුමා වැටුණත් ගෝලයෝ කිව්ව දේ අකුරටම කළා! ඔයාව හැම දේකදීම කොපි කරන කෙනෙක් ඉන්නවද? 😂",
+        "new_props": [],
+        "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [
+            {"place": "rich man's manor yard (walauwa)", "light": "day", "characters": _ALL, "beats": [
+                _line(_M, "ගෝලයෝ, මේ ලොකු ගෙදරදී මම කරන දේම කරපන්!", "medium", _M, "smug", "point",
+                      reactions={_G: "happy", _G2: "happy"}),
+                _line(_G, "හරි ගුරුතුමනි! ඔබතුමා කරන දේම කරන්නම්!", "full", _G, "happy", "celebrate",
+                      together=[_G2], reactions={_M: "smug", _G2: "happy"}),
+                _line("narrator", "පඩිපෙළ නගිද්දී ගුරුතුමාගේ කකුල පැටලිලා බිම වැටුණා.", "full", _M, "shocked",
+                      "fall", reactions={_G: "shocked", _G2: "shocked"}),
+                _line("narrator", "ඒක දැක්ක ගෝලයෝ දෙන්නත් දඩාස් ගාලා බිම වැටුණා!", "full", _G, "happy", "fall",
+                      together=[_G2], pause=True, reactions={_G2: "happy", _M: "shocked"}),
+                _line(_M, "අම්මෝ මගේ ඉණ!", "medium", _M, "crying", "dizzy",
+                      reactions={_G: "happy", _G2: "happy"}),
+                _line(_G2, "අම්මෝ මගේ ඉණ!", "medium", _G2, "smug", "dizzy",
+                      reactions={_G: "smug", _M: "shocked"}),
+                _line(_M, "මෝඩයෝ! දැන්ම නැගිටපල්ලා!", "medium", _M, "angry", "point",
+                      reactions={_G: "smug", _G2: "smug"}),
+                _line(_G, "මෝඩයෝ! දැන්ම නැගිටපල්ලා!", "medium", _G, "smug", "point", pause=True,
+                      reactions={_G2: "smug", _M: "shocked"}),
+                _line(_M, "හත්වලාමේ! මටම විහිළු කරනවද?", "medium", _M, "shocked", "tremble",
+                      event="question_marks", reactions={_G: "smug", _G2: "smug"}),
+                _line(_G, "ඔබතුමා කිව්වේ මම කරන දේම කරපන් කියලනේ!", **_PROUD),
+            ]},
+        ],
+    },
+    "මට නොකියා": {
+        "title": "මට නොකියා කොහේවත් යන්න එපා!",
+        "hook": "ගුරුතුමාට නින්දක් නෑ!",
+        "hook_options": [],
+        "highlights": ["නොකියා", "ගුරුතුමනි", "වතුර", "ආපහු", "හත්වලාමේ"],
+        "post_title": "මට නොකියා කොහේවත් යන්න එපා කියලා ගුරුතුමා නිදාගන්න හැදුවාම! 😂😴",
+        "caption": "කියන්නේ නැතුව ගියේ නම් නෑ! ඔයා නිදාගන්න හදද්දීම ඇහැරවන කෙනෙක් ගෙදර ඉන්නවද? 😂",
+        "new_props": [],
+        "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [
+            {"place": "Mahadenamutta's veranda", "light": "day", "characters": _ALL, "beats": [
+                _line(_M, "ගෝලයෝ, මට නොකියා කොහේවත් යන්න එපා!", "medium", _M, "smug", "point",
+                      reactions={_G: "happy", _G2: "happy"}),
+                _line(_G, "හරි ගුරුතුමනි! නොකියා අඩියක්වත් යන්නේ නෑ!", "full", _G, "happy", "celebrate",
+                      together=[_G2], reactions={_M: "smug", _G2: "happy"}),
+                _line("narrator", "ගුරුතුමා දවල් නින්දට පුටුවේ හාන්සි වුණා.", "full", _M, "happy", "sit",
+                      event="zzz", label="දවල් නින්ද", reactions={_G: "happy", _G2: "happy"}),  # (our stage can
+                # seat him on a chair, not lay him on a mat: the words say what is seen)
+                _line(_G, "ගුරුතුමනි! ගුරුතුමනි! මම වතුර බොන්න යනවා!", "medium", _G, "happy", "point",
+                      reactions={_M: "shocked", _G2: "happy"}),
+                _line(_M, "හා හා, ගිහින් වරෙන්!", "medium", _M, "sad", "idle", event="zzz",
+                      reactions={_G: "happy", _G2: "happy"}),
+                _line(_G2, "ගුරුතුමනි! මම මිදුල අතුගාන්න යනවා!", "full", _G2, "happy", "idle", prop="broom",
+                      reactions={_M: "shocked", _G: "happy"}),  # (full: the long broom is seen whole)
+                _line(_G, "ගුරුතුමනි! මම වතුර බීලා ආපහු ආවා!", "medium", _G, "happy", "celebrate", pause=True,
+                      reactions={_M: "crying", _G2: "happy"}),
+                _line("narrator", "හවස් වෙනකම්ම ගුරුතුමාට ඇහැ පියාගන්න බැරි වුණා.", "full", _M, "crying", "dizzy",
+                      insert=NO_SLEEP, reactions={_G: "happy", _G2: "happy"}),
+                _line(_M, "හත්වලාමේ! මට නිදාගන්න දෙන්නේ නැත්තේ ඇයි?", "medium", _M, "crying", "tremble",
+                      pause=True, reactions={_G: "smug", _G2: "smug"}),
+                _line(_G, "ඔබතුමා කිව්වේ නොකියා කොහේවත් යන්න එපා කියලනේ!", **_PROUD),
+            ]},
+        ],
+    },
+})
 READY_KEEP = ("shot", "focus", "emotion", "action", "event", "pause", "reactions", "together", "label", "prop",
-              "give", "insert")
+              "give", "insert", "light")
 
 
 def ready_script(theme):
@@ -1627,16 +1902,20 @@ def ready_acting(story):
     script = ready_script(story.get("theme"))
     if not script:
         return False
-    mine = {b["text"]: b for sc in script["scenes"] for b in sc["beats"]}
-    for sc in story.get("scenes") or []:
+    mine = {}
+    for sc in script["scenes"]:
+        for b in sc["beats"]:
+            mine.setdefault((b["speaker"], b["text"]), []).append(b)  # (two people may say the very same words:
+    for sc in story.get("scenes") or []:                              # "do as I do")
         for b in sc.get("beats") or []:
-            src = mine.get(b.get("text"))
+            same = mine.get((b.get("speaker"), b.get("text"))) or []
+            src = same.pop(0) if len(same) > 1 else (same[0] if same else None)
             if not src:
                 continue
             for k in READY_KEEP:
                 if k in src:
                     b[k] = json.loads(json.dumps(src[k]))
-                elif k in ("reactions", "together", "label", "prop", "give", "insert"):
+                elif k in ("reactions", "together", "label", "prop", "give", "insert", "light"):
                     b.pop(k, None)
     return True
 
@@ -1743,6 +2022,15 @@ BUILD THE VIDEO AROUND THIS IDEA:
 - Funny visual: {idea.get('visual')}
 {f"- Everyday analogy: {idea.get('analogy')}" if idea.get('analogy') else ""}
 """ if idea else "")
+    jk = joke_key({"theme": theme, "format": fmt}) if mine else None
+    if jk and jk[2]:
+        # (owner's run, 7 Dec 2026, the short way: the picture of the two arriving muddy was put on the line about
+        # the lake, because that line had the words "mud, thorns, lake" the bot searched for; when they came home
+        # the picture showed footprints and two clean men. The writer knows his own story: he marks the line.)
+        idea_text += (f'\nMARK TWO LINES (the picture maker needs them): add "key": true to the ONE line during '
+                      f'which this happens: "{jk[2]}" (a narrator\'s or a disciple\'s line, never '
+                      f'Mahadenamutta\'s, never the proud answer), and "found": true to the ONE line on which '
+                      f'Mahadenamutta sees or learns what they did.\n')
     lead = star_of(theme) if fmt != "history" and not mine else None
     if lead:
         idea_text += f"\nTHE LEAD: the topic names {lead}, so {lead} is the MAIN character (most lines, the big moment).\n"
@@ -1834,11 +2122,32 @@ Return ONLY JSON:
               "beats": [{{"speaker": "narrator or a Name", "text": "...", "shot": "closeup", "focus": "Name", "emotion": "neutral", "action": "idle", "event": "none", "pause": false}}]}}]}}"""
     story = cb.gemini(prompt, temperature=1.0)
     story["theme"], story["format"] = theme, fmt
+    note_marks(story)
     if story.get("scenes") and story["scenes"][-1].get("beats") and len(story["scenes"][-1]["beats"]) >= 2:
         story = punch_up(story)
     if idea:
         story["idea"] = idea.get("question", "")
     return story
+
+
+def note_marks(story):
+    """The writer's marks ("key": true, "found": true on one line each) are kept by the words of their lines:
+    story["key_text"], story["found_text"]. The marks themselves are taken off the lines."""
+    for name in ("key", "found"):
+        hit = None
+        for sc in story.get("scenes") or []:
+            for b in (sc.get("beats") or []) if isinstance(sc, dict) else []:
+                if isinstance(b, dict) and b.pop(name, None) is True and hit is None:
+                    hit = str(b.get("text", "")).strip()
+        if hit:
+            story[f"{name}_text"] = hit
+    return story
+
+
+def marked_line(story, beats, name):
+    """The number of the line the writer marked (None when he did not, or his line was changed since)."""
+    want = str(story.get(f"{name}_text") or "").strip()
+    return next((k for k, b in enumerate(beats) if want and str(b.get("text", "")).strip() == want), None)
 
 
 def punch_up(story):
@@ -3449,6 +3758,8 @@ def gemini(prompt, temperature=1.0):
                 else:
                     if patient:
                         _BUSY.add(model)  # still busy after 28 s: one try only from now on (this run)
+                if paid and cap_reached(r):
+                    _cap_stop()
             except requests.RequestException as e:
                 cb.log(f"Model {model} network error ({e}), trying another")
                 if "timed out" in str(e).lower():
@@ -4374,6 +4685,11 @@ def series_moods(story):
                 b["action"] = MASTER_CALM[b["action"]]
             if "Mahadenamutta" in (b.get("together") or []) and b.get("action") in MASTER_CALM:
                 b["together"] = [n for n in b["together"] if n != "Mahadenamutta"]
+            if b.get("action") == "run" and b.get("speaker") == who and who != "narrator":
+                # nobody runs out of the picture while he is still talking (7 Dec 2026: "let us run home!", and
+                # for three seconds his voice came from an empty paddy field): he points the way
+                b["action"] = "point"
+                b.pop("together", None)
             reac = b.get("reactions") or {}
             for n in ("Golaya", "Golaya2"):
                 if reac.get(n) == "angry":
@@ -4881,13 +5197,19 @@ def board_sheet(frames, path):
         pass
 
 
-def sharp_vision(prompt, images, what="Picture judge"):
+def sharp_vision(prompt, images, what="Picture judge", free=False):
     """The picture checks with the STRONGEST model, on the paid key when the writing is paid. (Owner's run,
     6 Dec 2026: the free lite model passed a storyboard in which a chair stood on Golaya's head while the master
     asked where his chair was, and the disciples "ran off with the chair" with no chair in the picture.) If no
     strong model answers, the engine's lite check is used."""
     import base64
     if (os.getenv("PICTURE_JUDGE") or "").strip().lower() in ("lite", "free"):  # the owner's switch back to free
+        return cb.gemini_vision(prompt, images)
+    if free:
+        # (owner's bill, 7 Dec 2026: about 5 cents a paid call.) While every video waits as a DRAFT the owner is
+        # the judge and the last viewer check only writes advice into the log: the free model is enough for that.
+        # With FB_DRAFTS = no it is the gate before posting and the strongest model judges again.
+        cb.log(f"{what}: the free model (advice only while videos are drafts)")
         return cb.gemini_vision(prompt, images)
     if not cb.OFFLINE:
         body = {"contents": [{"parts": [{"text": prompt}] + [
@@ -4902,6 +5224,8 @@ def sharp_vision(prompt, images, what="Picture judge"):
             try:
                 r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                                   params={"key": TTS_KEY if paid else cb.GEMINI_KEY}, json=body, timeout=150)
+                if paid and cap_reached(r):
+                    _cap_stop()
                 if not r.ok:
                     continue
                 text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
@@ -5420,6 +5744,8 @@ def gemini_tts(text, voice, style, path):
             r = requests.post("https://generativelanguage.googleapis.com/v1beta/interactions",
                               headers={"x-goog-api-key": TTS_KEY or cb.GEMINI_KEY, "Content-Type": "application/json"},
                               json=body, timeout=120)
+            if TTS_KEY and cap_reached(r):
+                _cap_stop()
             if r.status_code == 429 and "per day" in r.text:  # today's free voices are used up: next model
                 last = f"{model}: daily limit reached (free tier)"
                 break
