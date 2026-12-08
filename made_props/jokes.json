@@ -1,0 +1,224 @@
+[
+ {
+  "text": "'මුළු ගේම පීරලා හොයන්න!' (search the house thoroughly -> comb it with a hair comb): the disciples combing the floor mat and yard grass with wooden hair combs. Proud answer: 'ඔබතුමා කිව්වේ මුළු ගේම පීරලා හොයන්න කියලනේ!'",
+  "saying": "මුළු ගේම පීරලා හොයන්න",
+  "moment": "the disciples combing the floor mat and yard grass with wooden hair combs",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-08",
+  "script": {
+   "title": "මුළු ගේම පීරලා හොයන්න!",
+   "hook": "පනාවෙන් ගේ පීරුවා!",
+   "hook_options": [],
+   "highlights": [
+    "පීරලා",
+    "පනාව",
+    "පැදුර",
+    "සල්ලි",
+    "හත්වලාමේ"
+   ],
+   "post_title": "මුළු ගේම පීරලා හොයන්න කිව්වාම ගෝලයෝ ගත්ත ආයුධේ! 😂🪮",
+   "caption": "හවස් වෙනකම්ම පැදුරයි තණකොළයි පීරලා! කියපු දේ මේ වගේ අමුතු විදියට තේරුම් ගන්න කෙනෙක් ඉන්නවද? 😂",
+   "key_moment": "the disciples combing the floor mat and yard grass with wooden hair combs",
+   "new_props": [
+    {
+     "name": "wooden_comb",
+     "what": "a small curved brown wooden hair comb with fine teeth",
+     "word": "පනාව",
+     "carry": "hand",
+     "size": "small"
+    }
+   ],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "inside an old mud hut",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "සල්ලි මල්ල නැතිවෙලා! මුළු ගේම පීරලා හොයන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "nervous",
+        "Golaya2": "nervous"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! අපි පනාව අරන් පීරලා හොයන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "prop": "wooden_comb",
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "inside an old mud hut",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා ගියාම ගෝලයා පනාවෙන් පැදුර පීරන්න ගත්තා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Golaya: kneeling on a woven reed floor mat inside a mud hut, solemnly combing the straw reeds with a wooden comb",
+       "prop": "wooden_comb",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "දැන් මම මිදුලේ තණකොළ ටිකත් පීරලා බලන්නම්!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "lightbulb",
+       "pause": false,
+       "prop": "wooden_comb",
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "හවස් වෙනකම්ම දෙන්නා තණකොළ ගස් පනාවෙන් පීරුවා!",
+       "shot": "full",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Golaya2: crouching on a grassy village path at sunset, carefully combing green blades of grass with a small wooden comb",
+       "reactions": {
+        "Golaya": "smug"
+       }
+      }
+     ]
+    },
+    {
+     "place": "inside an old mud hut",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ළමයි, සල්ලි මල්ල මගේ පුටුව යට තිබුණා!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": true,
+       "prop": "money_bag",
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "අපිත් මේ පනාවෙන් ගේ පීරලා ඉවර කළා!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "prop": "wooden_comb",
+       "reactions": {
+        "Mahadenamutta": "neutral",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා පනාවෙන් ඉරිච්ච පැදුර දිහා බැලුවා.",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "neutral",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a frayed woven reed mat inside a mud hut with loose torn straw strands and a wooden hair comb resting beside it",
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! උඹලා පනාවෙන්ද ගේ පීරුවේ?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ මුළු ගේම පීරලා හොයන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+]
