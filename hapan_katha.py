@@ -1145,6 +1145,7 @@ Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "sh
 SCRIPTS_AT_ONCE = 6
 REFILL_AT = 6
 REFILL_FILE = "refill.json"
+WRITER_WAIT, EDITOR_WAIT = 480, 300  # seconds (the first live batch took the writer 238 s; the wait was 300)
 STAGE_ACTIONS = ("idle", "point", "shrug", "celebrate", "jump", "tremble", "dizzy", "walk", "arrive", "sit", "fall")
 STAGE_EVENTS = ("rain", "zzz", "question_marks", "lightbulb", "sparkles")
 STAGE_SHOTS = ("full", "medium", "closeup")
@@ -1321,11 +1322,12 @@ def script_from(it, known):
 
 def script_sheet(n, j):
     """A script as the editor reads it: every line with what the stage shows while it is spoken."""
-    held, rows = {}, []
+    held, rows, no = {}, [], 0
     for sn in j["script"]["scenes"]:
         held = {}  # (a made thing is put down at every new scene)
         rows.append(f"   [{sn['place']}, {sn['light']}; on stage: {', '.join(sn['characters'])}]")
         for b in sn["beats"]:
+            no += 1  # (the lines are numbered 1, 2, 3...: the editor's "unseen" and "better" name lines by number)
             if b.get("prop"):
                 held[b["focus"]] = b["prop"]
             for k, v in (b.get("give") or {}).items():
@@ -1339,13 +1341,140 @@ def script_sheet(n, j):
                 see += f"; effect: {b['event'].replace('_', ' ')}"
             if b.get("insert"):
                 see += f"; PICTURE above the stage: {b['insert']}"
-            rows.append(f"   {len(rows)}. {b['speaker']}: \"{b['text']}\"  || SEEN: {see}")
+            rows.append(f"   {no}. {b['speaker']}: \"{b['text']}\"  || SEEN: {see}")
     return f"N{n}. THE ORDER: {j['script']['title']}  ({j['text'].split('(', 1)[-1].split(')')[0]})\n" + "\n".join(rows)
 
 
 STAGE_SAYS = {"idle": "stands and talks", "point": "points", "shrug": "shrugs", "celebrate": "arms up, cheering",
               "jump": "jumps", "tremble": "shakes", "dizzy": "sways dizzy", "walk": "walks a few steps",
               "arrive": "walks in from the side", "sit": "sits on a chair", "fall": "lies fallen on the ground"}
+
+
+# THE JOKE MAKER'S NOTEBOOK (the first live batch, 8 Dec 2026: six scripts written, ONE kept. Three of the five
+# thrown away had a real order and a natural word-for-word reading (real 8-9, misread 7-8) and failed on "natural"
+# 5-6 alone; they were thrown away unread, nothing was kept of them, so nobody could see what was wrong, and the
+# next batch would have known nothing of it. One kept joke for about 20 cents is also too dear.) So:
+#  - every script the writer returns is written into made_props/scripts_log.json with the editor's marks and his
+#    one-sentence reason (the last LOG_KEEPS of them; the workflow saves that folder into the repository);
+#  - the editor does what an editor does: a line that sounds stiff he says the way a villager would ("better"), and
+#    marks the script with those lines in. reword() puts them on, never on the order line or the proud answer, and
+#    never when a thing in a hand would no longer be named;
+#  - the next writer is told which orders are dead, and which were GOOD ORDERS WITH A WEAK SCRIPT: of those he
+#    may write up to two again, curing the complaint (an order is tried twice at most).
+SCRIPT_LOG = "scripts_log.json"
+LOG_KEEPS = 40
+FIRST_BATCH = (("ගෙදර දොර බලාගන්න", 9, 8, 6, 7), ("බත් මුට්ටිය ටිකක් බලන්න", 8, 8, 7, 5),   # 8 Dec 2026, from the run's log:
+               ("අත පය දිග ඇරලා වැඩ කරන්න", 8, 6, 5, 5), ("අද වැඩේ ඉහළින්ම කරන්න", 8, 7, 5, 6),  # real, misread, natural, funny
+               ("කළේ කට කපලා පුරවන්න", 9, 8, 5, 7))
+ORDER_ITSELF = ("the order is not", "an order the page already has")
+
+
+def script_log():
+    """Everything the joke maker wrote before, oldest first (with the first batch, which no file remembers)."""
+    try:
+        d = json.loads((PROP_DIR / SCRIPT_LOG).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        d = []
+    d = [x for x in d if isinstance(x, dict) and x.get("order")] if isinstance(d, list) else []
+    have = {x["order"] for x in d}
+    first = [{"day": "2026-12-08", "order": o, "verdict": "thrown", "why": "",
+              "marks": {"real": r, "misread": m, "natural": n, "funny": f, "unseen": []}}
+             for o, r, m, n, f in FIRST_BATCH if o not in have]
+    return first + d
+
+
+def _complaint(x):
+    """Why a logged script was thrown away, in words the next writer can use."""
+    said = str(x.get("editor") or "").strip()
+    if said:
+        return said[:200]
+    m = x.get("marks") or {}
+    if x.get("verdict") == "unusable":
+        return "the script did not fit the stage: " + str(x.get("why") or "")[:120]
+    if float(m.get("real") or 9) < 7:
+        return "nobody really says this order at home"
+    if float(m.get("misread") or 9) < 7:
+        return "the word-for-word reading was forced, not something a listener gets at once"
+    if len(m.get("unseen") or []) > 1:
+        return "several lines said things the viewer could not see"
+    if float(m.get("natural") or 0) < 7:
+        return "the lines did not sound like villagers talking, or he found out in a way that would not happen"
+    if float(m.get("funny") or 0) < 6:
+        return "not funny enough: the three steps did not grow into a real disaster"
+    return str(x.get("why") or "a weak script")[:120]
+
+
+def tried_orders(log=None):
+    """(dead, again) out of the notebook. dead: orders never to be written again, each with its reason. again:
+    good orders (real and misread 7+, no repeat, no stranger) whose one script so far was weak."""
+    log = script_log() if log is None else log
+    by = {}
+    for x in log:
+        if x.get("verdict") in ("thrown", "unusable"):
+            by.setdefault(next((k for k in by if _too_close(k, x["order"])), x["order"]), []).append(x)
+    dead, again = [], []
+    for order, xs in by.items():
+        x = xs[-1]
+        m = x.get("marks") or {}
+        why = str(x.get("why") or "")
+        bad_order = (x.get("verdict") == "unusable" and why.startswith(ORDER_ITSELF)) \
+            or (x.get("verdict") == "thrown" and (why.startswith(("the same trick", "needs another person"))
+                                                  or min(float(m.get("real") or 0), float(m.get("misread") or 0)) < 7))
+        if bad_order or len(xs) >= 2:
+            dead.append((order, str(x.get("editor") or "").strip()[:200] or why or _complaint(x)))
+        else:
+            again.append((order, str(x.get("en") or ""), _complaint(x)))
+    return dead, again
+
+
+def reword(j, better):
+    """The editor's better wording put on a script's lines; returns how many lines were changed. The first line
+    (the order) and the last (the proud answer) stay as they are, and a new wording is not taken when a thing held
+    in that scene would no longer be named or the master's cry of finding out would be gone."""
+    if not isinstance(better, dict):
+        return 0
+    script = j["script"]
+    rows = [(sn, b) for sn in script["scenes"] for b in sn["beats"]]
+    new_word = {pr["name"]: pr["word"] for pr in script.get("new_props") or [] if isinstance(pr, dict)}
+    found = lambda: any(b["speaker"] == "Mahadenamutta" and (b["emotion"] in ("shocked", "angry", "crying")
+                                                           or FINDS_OUT.search(b["text"])) for _, b in rows[2:-1])
+    done = 0
+    for k, text in better.items():
+        m = re.search(r"\d+", str(k))
+        text = re.sub(r"\s+", " ", str(text or "")).strip().strip('"“”')
+        n = int(m.group()) - 1 if m else -1
+        if not 0 < n < len(rows) - 1 or FOREIGN.search(text) or re.search(r"[A-Za-z]", text) or BAIT.search(text) \
+                or not 2 <= len(text.split()) <= 10 or not _si_words(text) or text == rows[n][1]["text"]:
+            continue
+        sn, b = rows[n]
+        old, b["text"] = b["text"], text
+        said = " ".join(x["text"] for x in sn["beats"])
+        held = [x["prop"] for x in sn["beats"] if x.get("prop")] + \
+            [v for x in sn["beats"] for v in (x.get("give") or {}).values() if v != "none"]
+        if not found() or any(pr in PROP_WORDS and not re.search(PROP_WORDS[pr], said)
+                              or pr in new_word and word_stem(new_word[pr]) not in said for pr in held):
+            b["text"] = old
+            continue
+        done += 1
+    if done:
+        words = {w.strip("!?.,") for _, b in rows for w in b["text"].split()}
+        script["highlights"] = [w for w in script.get("highlights") or [] if w in words] \
+            or _si_words(j["saying"])[:4] + ["හත්වලාමේ"]
+    return done
+
+
+def save_script_log(book, new):
+    """The notebook with this run's scripts added (the last LOG_KEEPS scripts are kept)."""
+    if not new:
+        return
+    try:
+        PROP_DIR.mkdir(parents=True, exist_ok=True)
+        (PROP_DIR / SCRIPT_LOG).write_text(json.dumps((list(book) + list(new))[-LOG_KEEPS:], ensure_ascii=False,
+                                                      indent=1), encoding="utf-8")
+        cb.log(f"Scripts notebook: made_props/{SCRIPT_LOG} now holds every script of this batch with the editor's "
+               f"marks and reasons")
+    except OSError as e:  # never lose a run over the notebook
+        cb.log(f"Scripts notebook not saved ({e})")
 
 
 def refill_due(hist):
@@ -1372,6 +1501,19 @@ def refill_scripts(hist):
     bank = joke_bank()
     made = earlier_jokes(hist)
     known = sorted({m.split(": ", 1)[0] for m in made})
+    book = script_log()
+    dead, again = tried_orders(book)
+    dead = [d for d in dead if not any(_too_close(d[0], k) for k in known)][-20:]
+    again = [a for a in again if not any(_too_close(a[0], k) for k in known)][-6:]
+    tried = ""
+    if dead:
+        tried += ("\nORDERS OUR EDITOR HAS ALREADY THROWN AWAY (never write these, or the same trick, again):\n"
+                  + "\n".join(f"- {o}: {why}" for o, why in dead) + "\n")
+    if again:
+        tried += ("\nGOOD ORDERS WHOSE SCRIPT WAS TOO WEAK (the order is real and its word-for-word reading works; "
+                  "the script failed). You MAY write up to TWO of these again, as a completely new script that cures "
+                  "the editor's complaint; all your other scripts must be new orders:\n"
+                  + "\n".join(f"- {o}{' (' + en + ')' if en else ''}: {why}" for o, en, why in again) + "\n")
     learned = ""
     try:
         results = cb.recent_results()
@@ -1441,7 +1583,7 @@ A NEW JOKE IS A NEW TRICK: another order AND another deed AND another ending tha
 with the things swapped is NOT new (salt instead of sugar, a goat instead of a cow, "wash" said with another
 word). If a viewer of an old video would say "I have seen this one", do not write it. Your scripts must also
 differ from each other.
-{learned}
+{tried}{learned}
 Write {SCRIPTS_AT_ONCE} NEW scripts.
 "hook": 2 to 4 Sinhala words that tease the disaster. "highlights": 5 words taken from your lines. "post_title":
 one Sinhala sentence with one or two emoji. "caption": one Sinhala sentence and a real, open question to the
@@ -1452,34 +1594,42 @@ Return ONLY JSON: {{"scripts": [{{"order": "", "order_en": "", "key_moment": "",
 "beats": [{{"speaker": "", "text": "", "shot": "", "focus": "", "emotion": "", "action": ""}}]}}]}}]}}"""
     strong = bool(TTS_KEY and PAID_WRITING)
     q, t, paid0 = _QUALITY["on"], _TIMEOUT["s"], _PAID["writing"]
-    _QUALITY["on"], _TIMEOUT["s"] = True, 300
+    _QUALITY["on"], _TIMEOUT["s"], _STRONG_ONLY["on"] = True, WRITER_WAIT, strong
     try:
         raw = cb.gemini(ask, temperature=1.0) or {}
     except Exception as e:
         cb.log(f"New scripts could not be written this time ({e})")
         return 0
     finally:
-        _QUALITY["on"], _TIMEOUT["s"] = q, t
+        _QUALITY["on"], _TIMEOUT["s"], _STRONG_ONLY["on"] = q, t, False
     if strong and _PAID["writing"] == paid0:
         cb.log("New scripts: the strong writer was busy and a small model answered: its scripts are not used")
         return 0
     got = raw.get("scripts") or raw.get("items") or ([raw] if raw.get("scenes") else [])
-    new, seen, out = [], list(known), []
+    new, seen, out, notes = [], list(known) + [d[0] for d in dead], [], []
+    day = time.strftime("%Y-%m-%d")
     for it in got if isinstance(got, list) else []:
         j, why = script_from(it, seen)
         if j:
             new.append(j)
             seen.append(j["saying"])
         else:
-            out.append(f"{str((it or {}).get('order') if isinstance(it, dict) else it)[:40]}: {why}")
+            name = re.sub(r"\s+", " ", str((it or {}).get("order") if isinstance(it, dict) else it)).strip(" '\"!?.")[:40]
+            out.append(f"{name}: {why}")
+            if _si_words(name):  # into the notebook, with its lines as they were written
+                said = [f"{b.get('speaker')}: {b.get('text')}" for sn in (it.get("scenes") or []) if isinstance(sn, dict)
+                        for b in (sn.get("beats") or []) if isinstance(b, dict)][:14] if isinstance(it, dict) else []
+                notes.append({"day": day, "order": name, "en": str(it.get("order_en") or "")[:80], "verdict": "unusable",
+                              "why": why, "lines": said})
     if out:
         cb.log("New scripts not usable: " + " | ".join(out))
     if not new:
         cb.log(f"New scripts: {len(got) if isinstance(got, list) else 0} written, none usable")
+        save_script_log(book, notes)
         return 0
     paid0 = _PAID["writing"]
     q, t = _QUALITY["on"], _TIMEOUT["s"]
-    _QUALITY["on"], _TIMEOUT["s"] = True, 240
+    _QUALITY["on"], _TIMEOUT["s"], _STRONG_ONLY["on"] = True, EDITOR_WAIT, strong
     try:  # the editor: a native viewer reads every script before a single picture is painted
         marks = (cb.gemini(f"""You are a strict Sri Lankan comedy editor and a native Sinhala speaker. Below are NEW cartoon
 scripts (Mahadenamutta gives his two foolish disciples an order, they take it word for word). Each line is given
@@ -1489,11 +1639,16 @@ chair; "lies fallen" is on the ground. Mark each script honestly:
  "real" 1-10: do Sinhala people really say this order at home in everyday life?
  "misread" 1-10: is the word-for-word reading natural, something a listener gets at once (10), or forced (1)?
  "funny" 1-10: would a Sri Lankan viewer laugh?
- "natural" 1-10: do the lines sound like villagers really talking, and does Mahadenamutta find out the way it
-   would really happen (not asking about the spoiled thing out of nowhere)?
+ "better": you are the editor, so mend the talk yourself. For every line that sounds stiff, bookish or translated,
+   write it the way a villager would really say it: {{"<line number>": "<the new Sinhala line>"}}. Keep its
+   meaning and every THING it names, 3 to 9 words, plain spoken Sinhala. Never touch the first line (the order)
+   or the last line (the proud answer). {{}} when the lines are fine. Mark the script WITH your better lines in.
+ "natural" 1-10: do the lines (with yours in) sound like villagers really talking, and does Mahadenamutta find
+   out the way it would really happen (not asking about the spoiled thing out of nowhere)?
  "unseen": the numbers of the lines whose words say something the viewer does NOT see (not in the action, not in
    a hand, not in the picture), or see differently. Plain talk (an order, a yes, a question, a cry) needs
    nothing. [] when every line is seen.
+ "why": ONE short English sentence for the writer: the weakest point of this script.
  "others": true if the story needs any person besides the three (somebody who comes, speaks, gives or takes).
  "repeat": the page has made the EARLIER jokes listed at the end. Write the earlier joke's number (E1, E2...) or
    another new script's number (N0, N1...) when this one is the same trick: the same misunderstanding, the same
@@ -1505,17 +1660,17 @@ NEW SCRIPTS:
 {chr(10).join(script_sheet(k, j) for k, j in enumerate(new))}
 EARLIER JOKES (the order: what they did):
 {chr(10).join(f"E{k + 1}. {m}" for k, m in enumerate(made))}
-Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "natural": 0, "unseen": [], "others": false, "repeat": ""}}]}}""",
+Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "better": {{}}, "natural": 0, "unseen": [], "others": false, "repeat": "", "why": ""}}]}}""",
                            temperature=0.2) or {}).get("marks") or []
     except Exception as e:
         cb.log(f"The scripts' editor could not be asked ({e}): the new scripts are not used")
         return 0
     finally:
-        _QUALITY["on"], _TIMEOUT["s"] = q, t
+        _QUALITY["on"], _TIMEOUT["s"], _STRONG_ONLY["on"] = q, t, False
     if strong and _PAID["writing"] == paid0:
         cb.log("New scripts: the strong editor was busy: the scripts are not used this time")
         return 0
-    good, lost = [], []
+    good, lost, page = [], [], {}
     for m in marks if isinstance(marks, list) else []:
         try:
             i = int(m.get("i"))
@@ -1523,31 +1678,55 @@ Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "na
             unseen = [x for x in (m.get("unseen") or [])] if isinstance(m.get("unseen"), list) else []
         except (TypeError, ValueError, AttributeError):
             continue
-        if not 0 <= i < len(new):
+        if not 0 <= i < len(new) or i in page:
             continue
         rep = str(m.get("repeat") or "").strip().upper()
         name = new[i]["saying"]
+        page[i] = {"day": day, "order": name, "en": new[i]["text"].split("(", 1)[-1].split(")")[0][:80],
+                   "verdict": "thrown", "why": "", "editor": re.sub(r"\s+", " ", str(m.get("why") or "")).strip()[:200],
+                   "marks": {**{k: round(v) for k, v in n.items()}, "unseen": unseen[:6]},
+                   "lines": script_sheet(i, new[i]).splitlines()[1:]}  # (as the editor read it)
         if re.fullmatch(r"E\d+", rep):
-            lost.append(f"{name} (the same trick as {rep})")
+            why = f"the same trick as {rep}"
+            page[i]["why"] = why + (": " + made[int(rep[1:]) - 1][:60] if 0 < int(rep[1:]) <= len(made) else "")
         elif m.get("others"):
-            lost.append(f"{name} (needs another person)")
+            why = "needs another person"
         elif len(unseen) > 1:
-            lost.append(f"{name} (lines {', '.join(str(x) for x in unseen[:4])} are not seen)")
+            why = f"lines {', '.join(str(x) for x in unseen[:4])} are not seen"
         elif min(n["real"], n["misread"], n["natural"]) < 7 or n["funny"] < 6:
-            lost.append(f"{name} (real {n['real']:.0f}, misread {n['misread']:.0f}, natural {n['natural']:.0f}, funny {n['funny']:.0f})")
+            why = f"real {n['real']:.0f}, misread {n['misread']:.0f}, natural {n['natural']:.0f}, funny {n['funny']:.0f}"
         else:
-            good.append((sum(n.values()) - len(unseen), i, rep))
+            good.append((sum(n.values()) - len(unseen), i, rep, m.get("better")))
+            continue
+        page[i]["why"] = page[i]["why"] or why
+        lost.append(f"{name} ({why})")
     kept = set()
-    for _, i, rep in sorted(good, reverse=True):  # two new ones with the same trick: only the better one stays
-        if re.fullmatch(r"N\d+", rep) and int(rep[1:]) in kept:
+    for _, i, rep, _b in sorted(good, key=lambda g: g[:2], reverse=True):  # two new ones with the same trick: only
+        if re.fullmatch(r"N\d+", rep) and int(rep[1:]) in kept:           # the better one stays
             lost.append(f"{new[i]['saying']} (the same trick as {rep})")
+            page[i]["why"] = f"the same trick as another new script ({new[int(rep[1:])]['saying']})"
             continue
         kept.add(i)
-    keep = [new[i] for _, i, _ in sorted(good, reverse=True) if i in kept][:SCRIPTS_AT_ONCE]
+    keep = []
+    for _, i, _r, better in sorted(good, key=lambda g: g[:2], reverse=True):
+        if i not in kept or len(keep) >= SCRIPTS_AT_ONCE:
+            continue
+        done = reword(new[i], better)
+        if done:
+            cb.log(f"The editor said {done} line(s) of '{new[i]['saying']}' in a more natural way")
+        page[i].update(verdict="kept", why="", reworded=done)
+        keep.append(new[i])
+    for i, j in enumerate(new):  # (a script the editor gave no mark: thrown away, and said so)
+        page.setdefault(i, {"day": day, "order": j["saying"], "verdict": "thrown", "why": "the editor gave it no mark",
+                            "lines": script_sheet(i, j).splitlines()[1:]})
     if lost:
         cb.log("New scripts the editor threw away: " + "; ".join(lost))
+    for x in page.values():
+        if x["verdict"] == "thrown" and x.get("editor"):
+            cb.log(f"   the editor on '{x['order']}': {x['editor']}")
     cb.log(f"New scripts: {len(got)} written, {len(new)} fit the stage, {len(keep)} passed the editor"
            + (": " + "; ".join(j["saying"] for j in keep) if keep else ""))
+    save_script_log(book, notes + [page[i] for i in sorted(page)])
     if not keep:
         return 0
     try:
@@ -4397,7 +4576,8 @@ SAMPLE_STORY = {
 # So: Lite first for everything (ideas, reviews, checks); Flash first only for writing the Sinhala script, with
 # Lite as its backup. When every model says "busy" (429), wait 65 s and try again (twice), then stop politely.
 _QUALITY = {"on": False}
-_TIMEOUT = {"s": 90}   # seconds to wait for one answer (six whole scripts in one answer take longer: 300)
+_TIMEOUT = {"s": 90}   # seconds to wait for one answer (six whole scripts in one answer take longer: WRITER_WAIT)
+_STRONG_ONLY = {"on": False}  # the joke maker: a small model's answer is thrown away unread, so none is asked
 _PAID = {"writing": 0}  # paid writing calls in this run (a run with nobody watching has a limit: WRITE_CAP)
 WRITE_CAP = int(os.getenv("WRITE_CAP") or "5")
 GEMINI_WAIT, GEMINI_ROUNDS = 65, 3
@@ -4415,6 +4595,8 @@ def gemini(prompt, temperature=1.0):
         lite = [m for m in models if "lite" in m]
         full = [m for m in models if "lite" not in m][:2]
         order = (full + lite) if _QUALITY["on"] else (lite + full)
+        if _STRONG_ONLY["on"] and full:
+            order = full
         for model in [m for m in order if m not in _SLOW][:6] or order[:6]:
             try:
                 paid = _QUALITY["on"] and TTS_KEY and PAID_WRITING and "lite" not in model
@@ -4438,6 +4620,8 @@ def gemini(prompt, temperature=1.0):
             except requests.RequestException as e:
                 cb.log(f"Model {model} network error ({e}), trying another")
                 if "timed out" in str(e).lower():
+                    if _STRONG_ONLY["on"]:  # (a long wait: never a second one after it; the model is not "slow"
+                        raise RuntimeError(f"{model} gave no answer in {_TIMEOUT['s']} s")  # for the run's short asks)
                     _SLOW.add(model)  # it hung for 90 s once: skip it for the rest of this run (saved ~12 min)
                 continue
             if r.status_code == 400 and "API key" in r.text:
