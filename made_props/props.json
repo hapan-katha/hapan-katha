@@ -28,5 +28,11 @@
   "word": "සීනි",
   "carry": "hand",
   "size": "medium"
+ },
+ "rotten_mango_pile": {
+  "what": "a messy heap of black thrown-away rotten mangoes on the ground with buzzing flies",
+  "word": "කුණු",
+  "carry": "ground",
+  "size": "medium"
  }
 }
