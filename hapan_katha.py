@@ -3569,7 +3569,7 @@ class SinhalaCaptions(cb.Captions):
 
     def hook(self, text):
         """The cover words (Sinhala has no capitals; taller lines for the vowel signs above and below)."""
-        key = ("HOOK", text)
+        key = ("HOOK", text, _COLD["drop"])
         if key not in self.cache:
             for max_lines in (2, 3):  # two big lines read best; three only when the words need it
                 for size in self.HOOK_SIZES:
@@ -3594,6 +3594,11 @@ class SinhalaCaptions(cb.Captions):
                     d.text((x, y), w, font=fnt, anchor="lm", fill=cb.YELLOW if k % 2 == 0 else "white",
                            stroke_width=stroke, stroke_fill=(15, 15, 25))
                     x += ww + gap
+            if _COLD["drop"]:  # the cold open with a picture card: the engine centres this picture at 14% of the
+                low = int(cb.H * _COLD["drop"])  # height, so the words are drawn that much below its middle (and a
+                tall = Image.new("RGBA", (cb.W, img.height + 2 * low), (0, 0, 0, 0))  # little left: its tilt
+                tall.paste(img, (-int(low * 0.04), 2 * low))                          # swings them right)
+                img = tall
             self.cache[key] = cb.pil_to_surface(img)
         return self.cache[key]
 
@@ -5522,6 +5527,154 @@ def shut_levels(voice, n):
     return lv
 
 
+# THE COLD OPEN (the page's own numbers, 8 Dec 2026: reach follows the share of viewers still there after three
+# seconds - fire 50%, wash 48%, umbrella 43%, cow 26% - and most who leave are gone by 0:02. Every video opened
+# the same way: Mahadenamutta standing and giving an order). With COLD_OPEN on, the video opens with its funniest
+# moment for COLD_SECONDS: the same stage, the same people doing what they do at that line, its picture card, the
+# hook words and no line of talk; then the story starts as before. It is drawn by the real renderer: all the
+# story's lines up to that moment are put before time zero, so everybody stands, lies and holds exactly what he
+# does there. The clip is joined in front without encoding the film a second time, the lines' times are moved
+# along (the checks after the render look at the right frames), and the cover (the frame at 0.55 s) becomes that
+# moment. Anything goes wrong: the video stays as it was. The owner saw two samples (the three falling; the card
+# of the sleepless master) and said "put it in".
+COLD_DEFAULT = "yes"  # (owner, 9 Dec 2026, after two samples: "put it in"; COLD_OPEN = no switches it off)
+COLD_SECONDS = 1.5
+COLD_LEAD = 0.1      # the moment begins this long before the first frame: the camera and the card are already there
+COLD_TITLE_Y = 0.52  # with a picture card on that line the hook words sit between the card and the heads
+_COLD = {"drop": 0.0}
+
+
+def cold_on():
+    return (os.getenv("COLD_OPEN") or COLD_DEFAULT).strip().lower() in ("yes", "on", "1", "true")
+
+
+def cold_line(story):
+    """The number of the line the video opens with (counted through the whole story), or None. A script may name
+    it itself ("cold_line"); else our own man doing the deed in a picture or the disciples falling together come
+    first, then a picture of things on a line where somebody cheers, shakes or sways (the mangoes: the heap of
+    rotten ones they cheer at, not the fresh ones they only look at), then any picture. Never one of the first
+    two lines or the last (the order and the proud answer)."""
+    lines = [b for sc in story.get("scenes") or [] for b in sc.get("beats") or []]
+    n = story.get("cold_line")
+    if isinstance(n, int) and 0 <= n < len(lines):
+        return n
+    best, at = 0, None
+    for i, b in enumerate(lines[:-1]):
+        if i < 2:
+            continue
+        card = str(b.get("insert") or "")
+        if card and _CARDS.get(card, True) is None:
+            card = ""  # (that picture could not be painted)
+        fell = b.get("action") == "fall"
+        lively = b.get("action") in ("celebrate", "jump", "tremble", "dizzy")
+        score = (5 if card.startswith("@") else 2 + lively if card else 0) + (5 if fell and b.get("together") else 1 if fell else 0)
+        if score > best:
+            best, at = score, i
+    return at if best >= 2 else None
+
+
+def cold_beats(story, key):
+    """The lines of the renderer for the cold open: line `key` plays from time zero with no words; every line
+    before it lies before time zero and only leaves its traces (who fell, who came, who holds what)."""
+    out, i = [], 0
+    for si, sc in enumerate(story["scenes"]):
+        for b in sc["beats"]:
+            if i > key:
+                break
+            c = json.loads(json.dumps(b))
+            c.update(scene=si, text="", words=[], pause=False)
+            if i < key:
+                c.update(start=-4.0 * (key - i) - 2.0, end=-4.0 * (key - i) + 1.0, event="none")
+                c.pop("insert", None)
+            else:
+                c.update(start=-COLD_LEAD, end=COLD_SECONDS, insert_from=0)
+                if c.get("insert"):
+                    c["shot"] = "full"  # the card above, the words in the middle, everybody below
+                # the camera is already where this line needs it (else the first frames glide in from the line
+                # before): the same line once more just before time zero, standing still, with no picture
+                still = dict(c, start=-1.5, end=-0.3, action="idle", event="none")
+                still.pop("insert", None)
+                out.append(still)
+            c.pop("label", None)
+            out.append(c)
+            i += 1
+    return out
+
+
+def cold_sound(beat):
+    """A pop for the title, a thud for a fall (a boing for anything else), a whoosh into the story."""
+    import numpy as np
+    track = np.zeros(int(cb.SR * COLD_SECONDS), np.float32)
+    cb.place(track, cb.sfx_pop(), 0.02, 0.5)
+    if beat.get("action") == "fall":
+        cb.place(track, cb.sfx_thud(), 0.35 - COLD_LEAD, 0.7)
+    else:
+        cb.place(track, cb.sfx_boing(), 0.18, 0.3)
+    cb.place(track, cb.sfx_whoosh(0.4), COLD_SECONDS - 0.42, 0.35)
+    return track
+
+
+def cold_clip(story, key, path, tmp):
+    """Draws the cold open with the real renderer (silent lips, the hook words on)."""
+    import numpy as np
+    beats = cold_beats(story, key)
+    say = cb.log
+    cb.log = lambda m: None if str(m).startswith(_BOARD_QUIET) else say(m)
+    _COLD["drop"] = COLD_TITLE_Y - 0.14 if beats[-1].get("insert") else 0.0
+    try:
+        sound = cold_sound(beats[-1])
+        _engine["render"](story, np.zeros(len(sound), np.float32), sound, beats, path, tmp)
+    finally:
+        cb.log, _COLD["drop"] = say, 0.0
+    return sound
+
+
+def cold_render(story, voice, audio, beats, out_path, tmp):
+    """The film, and (COLD_OPEN on) its funniest moment joined in front of it."""
+    import shutil
+    import subprocess
+    import numpy as np
+    shut_render(story, voice, audio, beats, out_path, tmp)
+    if not cold_on() or cb.FPS == BOARD_FPS or story.get("mode") == "silent" or not story.get("hook"):
+        return
+    try:
+        key = cold_line(story)
+        if key is None:
+            cb.log("Cold open: no line with a picture or a fall to open with; the video starts as usual")
+            return
+        clip, joined = Path(tmp) / "cold.mp4", Path(tmp) / "with_cold.mp4"
+        sound = cold_clip(story, key, clip, tmp)
+        wav, parts = Path(tmp) / "cold_mix.wav", Path(tmp) / "cold_parts.txt"
+        cb.save_wav(np.concatenate([sound, np.asarray(audio, np.float32)]), wav)
+        parts.write_text(f"file '{clip}'\nfile '{Path(out_path).resolve()}'\n", encoding="utf-8")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(parts), "-i", str(wav),
+                        "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                        "-shortest", "-movflags", "+faststart", str(joined)], check=True, timeout=300)
+        want = len(sound) / cb.SR + len(audio) / cb.SR
+        seen = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
+                               "stream=nb_read_frames", "-of", "csv=p=0", str(joined)], capture_output=True, text=True,
+                              timeout=300).stdout.strip()
+        if not seen.isdigit() or abs(int(seen) / cb.FPS - want) > 0.5:
+            raise RuntimeError(f"the joined film has {seen or 'no'} frames, {want * cb.FPS:.0f} were expected")
+        shutil.move(str(joined), str(out_path))
+        for b in beats:  # the film is COLD_SECONDS longer at the front: every line moves along
+            b["start"], b["end"] = b["start"] + COLD_SECONDS, b["end"] + COLD_SECONDS
+            b["words"] = [(a + COLD_SECONDS, z + COLD_SECONDS, w) for a, z, w in b.get("words") or []]
+        line = [b for sc in story["scenes"] for b in sc["beats"]][key]
+        story["cold_open"] = {"line": key, "seconds": COLD_SECONDS}
+        cb.log(f"Cold open: the video starts with line {key + 1} for {COLD_SECONDS} s "
+               f"({'its picture, ' if line.get('insert') else ''}{line.get('action')}; the hook words on it)")
+    except Exception as e:  # never lose a video over its opening
+        cb.log(f"Cold open skipped ({type(e).__name__}: {e}): the video starts as usual")
+
+
+def cover_once(video_path, hook=None, at=0.55):
+    """The cover is the frame at 0.55 s. On this page that frame already carries the hook words (they are shown
+    in the video), and the engine wrote them on it a second time: every cover of the page had its title doubled,
+    one over the other (found 9 Dec 2026 in the reel artifacts). The words are on it once now."""
+    return _engine["make_cover"](video_path, None if HOOK_ON_SCREEN else hook, at)
+
+
 def series_moods(story):
     """The series' faces (owner's reels, 5 Dec 2026: Mahadenamutta red with anger while only GIVING the order, a
     disciple red with anger when he proudly refuses to let go). The disciples are never angry: they are proud,
@@ -6815,8 +6968,10 @@ def install(module):
     cb.too_similar = too_similar         # a joke told again is not a repeat of its own first telling
     _engine.setdefault("render", cb.render)
     _engine.setdefault("mouth_levels", cb.mouth_levels)
-    cb.render = shut_render              # a hummed line ("ම්ම්!") keeps the lips shut
-    cb.mouth_levels = shut_levels
+    cb.render = cold_render              # a hummed line ("ම්ම්!") keeps the lips shut; COLD_OPEN: the funniest
+    cb.mouth_levels = shut_levels        # moment first
+    _engine.setdefault("make_cover", cb.make_cover)
+    cb.make_cover = cover_once           # the hook words once on the cover, not twice
     _ENGINE.setdefault("viewer_check", cb.viewer_check)
     _ENGINE.setdefault("publish_reel", cb.publish_reel)
     cb.publish_reel = publish_reel  # a DRAFT unless FB_DRAFTS = no
