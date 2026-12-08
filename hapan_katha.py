@@ -823,7 +823,8 @@ SERIES_JOKES = [
     "dizzy; card: a deep muddy ditch beside a village road with mud splashed high.",
     # (told again, 8 Dec 2026: the first video said "climbing the steps" and no steps were to be seen; the owner did
     # not publish it. "(..., at the steps)" makes it a new entry in the history.)
-    "'මම කරන දේම කරපන්!' (do exactly as I do, at the steps): before a rich man's feast Mahadenamutta says do as I do, "
+    # (third telling, 8 Dec 2026 evening: the second video lost the picture of the steps to the picture checker.)
+    "'මම කරන දේම කරපන්!' (do exactly as I do, steps in view): before a rich man's feast he says do as I do, "
     "so nobody laughs at us. He trips on the step and falls: both disciples throw themselves down too. He gets up "
     "dizzy: they wobble dizzy. He shouts 'මෝඩයෝ!': they shout 'මෝඩයෝ!' back at him. Proud answer: 'ඔබතුමා කිව්වේ "
     "මම කරන දේම කරපන් කියලනේ!' SHOW IT WITH: fall together, dizzy together, point; place \"rich man's manor yard "
@@ -996,10 +997,13 @@ def joke_from(it, known):
 
 
 def refill_jokes(hist):
-    """Six new jokes for the bank (one paid writing call and one free editor's call); at most once a run."""
+    """New jokes for the bank; at most once a run. As whole scripts (the default) or, with JOKE_FORM = recipe, in
+    the first form (a recipe each, which the story writer then tells: a second paid call and the director)."""
     if _REFILLED or not auto_jokes_on() or not focus_on() or cb.OFFLINE:
         return 0
     _REFILLED.append(True)
+    if scripts_on():
+        return refill_scripts(hist)
     bank = joke_bank()
     made = earlier_jokes(hist)
     known = sorted({m.split(": ", 1)[0] for m in made})
@@ -1130,6 +1134,432 @@ Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "sh
     return len(keep)
 
 
+# THE BOT WRITES WHOLE SCRIPTS (owner, 8 Dec 2026: "yes, start"). The list's own jokes became good only when their
+# scripts were written out line by line (the first one he called "super"; they also cost a third of a story the
+# AI tells freely). So the joke maker now returns the same thing: every line with its acting, the line each
+# picture sits on, who holds what. script_from() checks each script against the rules of our stage and cleans it,
+# an editor on the strongest model reads the scripts as a viewer (real? natural? is every line SEEN?), and what
+# passes is kept in made_props/jokes.json with its script. Such a joke then runs exactly like a ready script: no
+# story writer, no review, no director. New ones are written while a few jokes are still left (REFILL_AT), so
+# the page never runs dry and the scripts can be read in the repo before they are filmed.
+SCRIPTS_AT_ONCE = 6
+REFILL_AT = 6
+REFILL_FILE = "refill.json"
+STAGE_ACTIONS = ("idle", "point", "shrug", "celebrate", "jump", "tremble", "dizzy", "walk", "arrive", "sit", "fall")
+STAGE_EVENTS = ("rain", "zzz", "question_marks", "lightbulb", "sparkles")
+STAGE_SHOTS = ("full", "medium", "closeup")
+STAGE_LIGHTS = ("day", "golden", "night")
+STAGE_PROPS = {"clay_pot": "මුට්ටිය / කළය / වළං", "broom": "ඉදල / කොස්ස", "fish": "මාළු / කරවල", "lantern": "පහන",
+               "flowers": "මල්", "closed_umbrella": "කුඩේ", "money_bag": "සල්ලි මල්ල", "scroll": "ලියුම",
+               "door": "දොර"}
+CAST3 = ("Mahadenamutta", "Golaya", "Golaya2")
+BAIT = re.compile(r"share|tag|comment|follow|like|subscribe|ෂෙයා|ශෙයා|ටැග්|කමෙන්ට්|කොමෙන්ට්|ෆලෝ|ෆොලෝ|ලයික්", re.I)
+# The two scripts shown to the writer in full (both published; the second is the one the owner called "super").
+EXAMPLE_NOTES = {
+    "හැම දේම හෝදලා": ("clean the kitchen -> they wash the sugar pot and the tea pot too",
+                      "the disciples washing the sugar and the tea leaves away"),
+    "මට නොකියා": ("tell me before you go anywhere -> they wake him to report every single step",
+                  "a disciple waking Mahadenamutta again and again so he never sleeps"),
+}
+
+
+def scripts_on():
+    return (os.getenv("JOKE_FORM") or "script").strip().lower() != "recipe"
+
+
+def writer_form(key):
+    """A ready script in the form the script writer must return (the examples of his prompt)."""
+    sc = json.loads(json.dumps(READY[key]))
+    out = {"order": sc["title"], "order_en": EXAMPLE_NOTES[key][0],
+           "key_moment": sc.get("key_moment") or EXAMPLE_NOTES[key][1], "hook": sc["hook"],
+           "highlights": sc["highlights"], "post_title": sc["post_title"], "caption": sc["caption"],
+           "new_props": sc.get("new_props") or [], "scenes": []}
+    for sn in sc["scenes"]:
+        out["scenes"].append({"place": sn["place"], "light": sn["light"], "characters": sn["characters"],
+                              "beats": [{k: v for k, v in b.items() if (k, v) not in (("event", "none"), ("pause", False))}
+                                        for b in sn["beats"]]})
+    return out
+
+
+def script_from(it, known):
+    """One script as the writer gave it -> (a bank entry with the cleaned script, "") or (None, why not).
+    Small slips are mended (an unknown face, a picture on a line that may not carry one); what would be SEEN
+    wrongly or cannot be mended makes the script unusable."""
+    if not isinstance(it, dict):
+        return None, "not a script"
+    g = lambda k: re.sub(r"\s+", " ", str(it.get(k) or "")).strip()
+    order = g("order").strip("'\"‘’“” ")
+    saying = order.strip(" !?.")
+    if FOREIGN.search(order) or "'" in saying or not 2 <= len(_si_words(saying)) <= 7 or not 8 <= len(saying) <= 40:
+        return None, "the order is not 2 to 7 Sinhala words"
+    if any(_too_close(saying, k) for k in known) or any(k in saying for k in list(READY) + list(JOKE_KEYS)):
+        return None, "an order the page already has"
+    things = dict.fromkeys(STAGE_PROPS, True)
+    new_props = []
+    for pr in (it.get("new_props") or [])[:1] if isinstance(it.get("new_props"), list) else []:
+        if not isinstance(pr, dict):
+            continue
+        name = prop_slug(pr.get("name"))
+        what = re.sub(r"\s+", " ", str(pr.get("what") or "")).strip(" .")
+        word = (_si_words(pr.get("word")) or [""])[0]
+        if not name or name in cb.PROPS and name not in MADE_SPECS or len(what.split()) < 4 or not word \
+                or PEOPLE_WORDS.search(what) or NOT_A_THING.search(what):
+            continue
+        new_props.append({"name": name, "what": what[:140], "word": word, "carry": "hand",
+                          "size": pr.get("size") if pr.get("size") in ("small", "medium") else "medium"})
+        things[name] = True
+    new_word = {pr["name"]: pr["word"] for pr in new_props}
+    scenes_in = it.get("scenes")
+    if not isinstance(scenes_in, list) or not 1 <= len(scenes_in) <= 3:
+        return None, "not 1 to 3 scenes"
+    scenes, lines, cards, own, last_card = [], [], 0, 0, -9
+    for sn in scenes_in:
+        if not isinstance(sn, dict) or sn.get("place") not in FOCUS_PLACES:
+            return None, f"an unknown place ({str((sn or {}).get('place'))[:30]})" if isinstance(sn, dict) else "a broken scene"
+        chars = [c for c in dict.fromkeys(sn.get("characters") or []) if c in CAST3]
+        beats = []
+        for b in sn.get("beats") or []:
+            if not isinstance(b, dict):
+                return None, "a broken line"
+            text = re.sub(r"\s+", " ", str(b.get("text") or "")).strip()
+            who = b.get("speaker") if b.get("speaker") in CAST3 else "narrator"
+            if FOREIGN.search(text) or re.search(r"[A-Za-z]", text) or not 2 <= len(text.split()) <= 10 \
+                    or not _si_words(text):
+                return None, f"line {len(lines) + 1} is not 2 to 10 Sinhala words"
+            if who != "narrator" and who not in chars:
+                chars.append(who)
+            focus = b.get("focus") if b.get("focus") in CAST3 else (who if who != "narrator" else None)
+            if focus and focus not in chars:
+                chars.append(focus)
+            action = b.get("action") if b.get("action") in STAGE_ACTIONS else "idle"
+            if focus == "Mahadenamutta":
+                action = MASTER_CALM.get(action, action)
+            line = _line(who, text, b.get("shot") if b.get("shot") in STAGE_SHOTS else ("full" if who == "narrator" else "medium"),
+                         focus, b.get("emotion") if b.get("emotion") in cb.EMOTIONS else "neutral", action,
+                         event=b.get("event") if b.get("event") in STAGE_EVENTS else "none", pause=bool(b.get("pause")))
+            n = len(lines)
+            card = thing_only(re.sub(r"\s+", " ", str(b.get("insert") or "")).strip())
+            if card and 8 <= len(card.split()) <= 34 and n > 0 and n - last_card > 1 and cards < 4 \
+                    and who != "Mahadenamutta" and not (card.startswith("@") and own >= 2) \
+                    and not re.search(r"\b(flies|fly|bees|ants|insects|mosquito\w*)\b", card, re.I):
+                line["insert"] = card[:200]
+                cards, own, last_card = cards + 1, own + card.startswith("@"), n
+            if b.get("prop") in things:
+                line["prop"] = b["prop"]
+            give = {k: v for k, v in (b.get("give") or {}).items() if k in CAST3 and (v == "none" or v in things)} \
+                if isinstance(b.get("give"), dict) else {}
+            if give:
+                line["give"] = give
+            label = re.sub(r"\s+", " ", str(b.get("label") or "")).strip()
+            if label and not FOREIGN.search(label) and _si_words(label) and len(label) <= 18:
+                line["label"] = label
+            if b.get("light") in STAGE_LIGHTS:
+                line["light"] = b["light"]
+            line["_re"] = b.get("reactions") if isinstance(b.get("reactions"), dict) else {}
+            line["_to"] = b.get("together") if isinstance(b.get("together"), list) else []
+            beats.append(line)
+            lines.append(line)
+        if not beats or not chars:
+            return None, "an empty scene"
+        chars = chars[:3]
+        said_here = " ".join(b["text"] for b in beats)
+        for line in beats:  # a thing is only put into a hand when the scene's own words name it (as in the film)
+            pr = line.get("prop")
+            if pr in PROP_WORDS and not re.search(PROP_WORDS[pr], said_here) \
+                    or pr in new_word and word_stem(new_word[pr]) not in said_here:
+                line.pop("prop")
+        for line in beats:  # who is on the stage is known now: the camera, the listeners' faces, who acts along
+            if line["focus"] not in chars:
+                line["focus"] = chars[0]
+            re_ = {k: v for k, v in line.pop("_re").items() if k in chars and k != line["focus"] and v in cb.EMOTIONS}
+            to_ = [k for k in dict.fromkeys(line.pop("_to")) if k in chars and k != line["focus"]
+                   and not (k == "Mahadenamutta" and line["action"] in MASTER_CALM)]
+            if re_:
+                line["reactions"] = re_
+            if to_:
+                line["together"] = to_
+        scenes.append({"place": sn["place"], "light": sn.get("light") if sn.get("light") in STAGE_LIGHTS else "day",
+                       "characters": chars, "beats": beats})
+    if not 8 <= len(lines) <= 11:
+        return None, f"{len(lines)} lines (8 to 11 are needed)"
+    first, last = lines[0], lines[-1]
+    if first["speaker"] != "Mahadenamutta" or saying not in first["text"]:
+        return None, "the first line is not Mahadenamutta giving the order in its exact words"
+    said = [w for w in _si_words(saying) if w in last["text"]]
+    if last["speaker"] not in ("Golaya", "Golaya2") or "කිව්වේ" not in last["text"] \
+            or len(said) < max(2, len(_si_words(saying)) // 2):
+        return None, "the last line is not a disciple's proud answer with the order's words"
+    if not any(b["speaker"] == "Mahadenamutta" and (b["emotion"] in ("shocked", "angry", "crying")
+                                                     or FINDS_OUT.search(b["text"])) for b in lines[2:-1]):
+        return None, "Mahadenamutta never finds out"
+    if cards < 2:
+        return None, f"{cards} usable picture card(s) (2 are needed)"
+    for b in lines:
+        if b["speaker"] in ("Golaya", "Golaya2") and b["emotion"] == "angry":
+            b["emotion"] = "smug"
+    words = {w.strip("!?.,") for b in lines for w in b["text"].split()}
+    marks = [w for w in dict.fromkeys(str(x).strip("!?., ") for x in (it.get("highlights") or [])
+                                      if isinstance(x, str)) if w in words][:6]
+    hook = g("hook")
+    post = g("post_title")
+    cap = g("caption")
+    moment = g("key_moment")[:140] or "the disciples obeying the order word for word"
+    script = {"title": saying + "!",
+              "hook": hook if _si_words(hook) and len(hook.split()) <= 6 and not FOREIGN.search(hook) else saying + "!",
+              "hook_options": [], "highlights": marks or _si_words(saying)[:4] + ["හත්වලාමේ"],
+              "post_title": post[:140] if _si_words(post) and not FOREIGN.search(post) and not BAIT.search(post)
+              else f"{saying} කිව්වාම ගෝලයෝ කරපු වැඩේ! 😂",
+              "caption": cap[:240] if _si_words(cap) and not FOREIGN.search(cap) and not BAIT.search(cap)
+              else "ගුරුතුමා කිව්ව දේ ගෝලයෝ අකුරටම කළා! 😂",
+              "key_moment": moment, "new_props": new_props,
+              "cast": {c: {} for c in CAST3}, "scenes": scenes}
+    en = g("order_en")[:80].replace("(", "").replace(")", "").replace("'", "") or "an everyday order taken word for word"
+    return {"text": f"'{saying}!' ({en}): {moment}. Proud answer: '{last['text']}'", "saying": saying,
+            "moment": moment, "key": "", "find": "", "after": "", "away": False,
+            "made": time.strftime("%Y-%m-%d"), "script": script}, ""
+
+
+def script_sheet(n, j):
+    """A script as the editor reads it: every line with what the stage shows while it is spoken."""
+    held, rows = {}, []
+    for sn in j["script"]["scenes"]:
+        held = {}  # (a made thing is put down at every new scene)
+        rows.append(f"   [{sn['place']}, {sn['light']}; on stage: {', '.join(sn['characters'])}]")
+        for b in sn["beats"]:
+            if b.get("prop"):
+                held[b["focus"]] = b["prop"]
+            for k, v in (b.get("give") or {}).items():
+                held.pop(k, None) if v == "none" else held.__setitem__(k, v)
+            see = f"{b['focus']} {b['emotion']}, {STAGE_SAYS.get(b['action'], b['action'])}"
+            if b.get("together"):
+                see += f" (also {', '.join(b['together'])})"
+            if held:
+                see += "; in hand: " + ", ".join(f"{k} holds {v.replace('_', ' ')}" for k, v in held.items())
+            if b.get("event", "none") != "none":
+                see += f"; effect: {b['event'].replace('_', ' ')}"
+            if b.get("insert"):
+                see += f"; PICTURE above the stage: {b['insert']}"
+            rows.append(f"   {len(rows)}. {b['speaker']}: \"{b['text']}\"  || SEEN: {see}")
+    return f"N{n}. THE ORDER: {j['script']['title']}  ({j['text'].split('(', 1)[-1].split(')')[0]})\n" + "\n".join(rows)
+
+
+STAGE_SAYS = {"idle": "stands and talks", "point": "points", "shrug": "shrugs", "celebrate": "arms up, cheering",
+              "jump": "jumps", "tremble": "shakes", "dizzy": "sways dizzy", "walk": "walks a few steps",
+              "arrive": "walks in from the side", "sit": "sits on a chair", "fall": "lies fallen on the ground"}
+
+
+def refill_due(hist):
+    """Is it time to write new scripts? When few unused jokes are left (one try a day), or none (every run)."""
+    if _REFILLED or not auto_jokes_on() or not scripts_on() or not focus_on() or cb.OFFLINE:
+        return False
+    left = len(open_jokes(hist))
+    if left > REFILL_AT:
+        return False
+    try:
+        day = json.loads((PROP_DIR / REFILL_FILE).read_text(encoding="utf-8")).get("day")
+    except (OSError, ValueError, AttributeError):
+        day = None
+    return left == 0 or day != time.strftime("%Y-%m-%d")
+
+
+def refill_scripts(hist):
+    """Up to six new jokes as whole scripts: one paid call writes them, one paid call edits them."""
+    try:
+        PROP_DIR.mkdir(parents=True, exist_ok=True)
+        (PROP_DIR / REFILL_FILE).write_text(json.dumps({"day": time.strftime("%Y-%m-%d")}), encoding="utf-8")
+    except OSError:
+        pass
+    bank = joke_bank()
+    made = earlier_jokes(hist)
+    known = sorted({m.split(": ", 1)[0] for m in made})
+    learned = ""
+    try:
+        results = cb.recent_results()
+    except Exception:
+        results = []
+    if len(results) >= 4:
+        ranked = sorted(results, key=lambda o: -o["seconds"])
+        learned = ("\nWHAT OUR VIEWERS REALLY WATCHED (average seconds watched): "
+                   + "; ".join(f"{o['title']} = {o['seconds']}s" for o in ranked[:8])
+                   + ". Write jokes of the kind at the front of this list.\n")
+    ask = f"""You write the scripts of a Sinhala cartoon series loved in Sri Lanka: Mahadenamutta, a pompous old village
+teacher of the kings' time, and his two eager, foolish disciples Golaya and Golaya2. Each script is one 35 to 45
+second video. You write EVERYTHING the cartoon needs: every spoken line, what each person does while it is spoken,
+and the painted pictures. Nobody corrects your script afterwards: it is filmed exactly as you write it.
+
+THE JOKE (always this shape):
+1. THE ORDER: Mahadenamutta says an everyday order in 2 to 6 Sinhala words, something people really say at home.
+   Its words can ALSO be taken word for word in a second way, and an eager fool would really take them so.
+   Bad: an order nobody would misread; a forced pun; an idiom only a book uses.
+2. A disciple's eager yes ("හරි ගුරුතුමනි! ...").
+3. THREE STEPS, each bigger than the one before, one short line each.
+4. Mahadenamutta FINDS OUT THE WAY IT WOULD REALLY HAPPEN: he comes back pleased and praises them, or he needs the
+   thing ("එහෙනම් අපි තේ එකක් බොමුද?" and then the sugar pot is empty). He never asks about the spoiled thing out
+   of nowhere. Then his shocked line, starting "හත්වලාමේ!".
+5. THE LAST LINE is Golaya's proud answer: "ඔබතුමා කිව්වේ <the order's own words> කියලනේ!" (closeup, smug, shrug).
+Natural spoken Sinhala, the way villagers talk; 3 to 9 words a line; 9 or 10 lines; nothing rude; nobody hurt; no
+religion, monks, temples, politics, caste or real people; old village life only (nothing modern).
+
+HOW OUR STAGE WORKS (the script must fit it, or the video shows something else than the words say):
+- ONLY these three people exist: Mahadenamutta, Golaya, Golaya2. Nobody else comes, speaks, gives or takes
+  anything (no guest, trader, thief, neighbour, wife, king). An animal may be in a PICTURE.
+- "place" is one of: {'; '.join(FOCUS_PLACES)}. "light": day, golden (evening) or night. At most 3 scenes; a
+  scene's "characters" are the people standing on the stage in it.
+- Each line: "speaker" (narrator, Mahadenamutta, Golaya or Golaya2), "text", "focus" (the person the camera is on:
+  one of the scene's characters, also on a narrator's line), "shot" (full, medium or closeup), "emotion"
+  ({', '.join(cb.EMOTIONS)}), "action" ({', '.join(STAGE_ACTIONS)}).
+  Optional: "reactions" (the faces of the others on the stage), "together" (others who do the same action as the
+  focus), "pause": true (a breath after a punch), "label" (a short Sinhala time tag when time jumps: "හවස",
+  "රෑ", "පහුවදා උදේ"), "event" ({', '.join(STAGE_EVENTS)}), "insert", "prop", "give".
+- The stage can only ACT these actions. "sit" always means sitting on a chair (never on the ground, a mat or a
+  step); "fall" means lying fallen on the ground. Mahadenamutta is old and pompous: he never jumps, cheers or runs.
+  The disciples are never angry: cheerful, proud, at worst nervous.
+- "insert" is a PICTURE painted for that line and shown above the stage: ONE English sentence of 12 to 24 words.
+  Only things, animals and places in it, or ONE of our own men alone doing something (then start it with
+  "@Golaya: ", "@Golaya2: " or "@Mahadenamutta: "). Say what IS in the picture, never what is missing; no insects;
+  no exact numbers; one clear moment a painter can paint. Use 2 to 4 pictures a script: never on the first line,
+  never on two lines in a row, never on a line Mahadenamutta speaks, at most two "@" pictures.
+- THINGS IN A HAND: "prop" puts a thing into the FOCUS's hand from that line on: {'; '.join(f'{k} (when a line says {v})' for k, v in STAGE_PROPS.items())}.
+  A script may also bring ONE new thing of its own in "new_props" (a single object a painter can paint on white:
+  "name" in snake_case, "what" in 6 to 12 English words, "word" = its Sinhala word as a line says it). A thing is
+  put down at every new scene: give it again there. "give": {{"Golaya": "none"}} empties a hand when the thing is
+  gone or put down.
+- THE GOLDEN RULE: EVERY LINE MUST BE SEEN. What its words say must be on the stage (the action, a thing in a hand)
+  or in that line's picture. What the stage cannot act (washing, burning, cooking, eating, climbing, opening,
+  digging, an animal, a ruined or empty thing) is told by the NARRATOR on a line with a picture of it. Nobody
+  says a thing is there when it is not drawn ("this mud is cold" while he stands there clean; "bananas on my head"
+  with no bananas). The page owner throws away every video where a line is not seen.
+
+TWO FINISHED SCRIPTS OF THIS PAGE, exactly in the form you must return (both are used: learn the form and the
+rhythm, never reuse their jokes):
+{json.dumps(writer_form("හැම දේම හෝදලා"), ensure_ascii=False)}
+{json.dumps(writer_form("මට නොකියා"), ensure_ascii=False)}
+
+EVERYTHING THIS PAGE HAS MADE SO FAR (the order: what they did):
+{chr(10).join("- " + m for m in made)}
+A NEW JOKE IS A NEW TRICK: another order AND another deed AND another ending than every line above. The same story
+with the things swapped is NOT new (salt instead of sugar, a goat instead of a cow, "wash" said with another
+word). If a viewer of an old video would say "I have seen this one", do not write it. Your scripts must also
+differ from each other.
+{learned}
+Write {SCRIPTS_AT_ONCE} NEW scripts.
+"hook": 2 to 4 Sinhala words that tease the disaster. "highlights": 5 words taken from your lines. "post_title":
+one Sinhala sentence with one or two emoji. "caption": one Sinhala sentence and a real, open question to the
+viewer (never ask to like, share, tag, follow or comment a word). "key_moment": English, at most 14 words: the
+deed that must be seen. "order_en": English, at most 10 words: what the order normally means -> how they take it.
+Return ONLY JSON: {{"scripts": [{{"order": "", "order_en": "", "key_moment": "", "hook": "", "highlights": [],
+"post_title": "", "caption": "", "new_props": [], "scenes": [{{"place": "", "light": "day", "characters": [],
+"beats": [{{"speaker": "", "text": "", "shot": "", "focus": "", "emotion": "", "action": ""}}]}}]}}]}}"""
+    strong = bool(TTS_KEY and PAID_WRITING)
+    q, t, paid0 = _QUALITY["on"], _TIMEOUT["s"], _PAID["writing"]
+    _QUALITY["on"], _TIMEOUT["s"] = True, 300
+    try:
+        raw = cb.gemini(ask, temperature=1.0) or {}
+    except Exception as e:
+        cb.log(f"New scripts could not be written this time ({e})")
+        return 0
+    finally:
+        _QUALITY["on"], _TIMEOUT["s"] = q, t
+    if strong and _PAID["writing"] == paid0:
+        cb.log("New scripts: the strong writer was busy and a small model answered: its scripts are not used")
+        return 0
+    got = raw.get("scripts") or raw.get("items") or ([raw] if raw.get("scenes") else [])
+    new, seen, out = [], list(known), []
+    for it in got if isinstance(got, list) else []:
+        j, why = script_from(it, seen)
+        if j:
+            new.append(j)
+            seen.append(j["saying"])
+        else:
+            out.append(f"{str((it or {}).get('order') if isinstance(it, dict) else it)[:40]}: {why}")
+    if out:
+        cb.log("New scripts not usable: " + " | ".join(out))
+    if not new:
+        cb.log(f"New scripts: {len(got) if isinstance(got, list) else 0} written, none usable")
+        return 0
+    paid0 = _PAID["writing"]
+    q, t = _QUALITY["on"], _TIMEOUT["s"]
+    _QUALITY["on"], _TIMEOUT["s"] = True, 240
+    try:  # the editor: a native viewer reads every script before a single picture is painted
+        marks = (cb.gemini(f"""You are a strict Sri Lankan comedy editor and a native Sinhala speaker. Below are NEW cartoon
+scripts (Mahadenamutta gives his two foolish disciples an order, they take it word for word). Each line is given
+with what the viewer SEES while it is spoken: the person the camera is on, his face and action, what is held in a
+hand, an effect, and the painted PICTURE shown above the stage, if any. Nothing else is seen. "sits" is always on a
+chair; "lies fallen" is on the ground. Mark each script honestly:
+ "real" 1-10: do Sinhala people really say this order at home in everyday life?
+ "misread" 1-10: is the word-for-word reading natural, something a listener gets at once (10), or forced (1)?
+ "funny" 1-10: would a Sri Lankan viewer laugh?
+ "natural" 1-10: do the lines sound like villagers really talking, and does Mahadenamutta find out the way it
+   would really happen (not asking about the spoiled thing out of nowhere)?
+ "unseen": the numbers of the lines whose words say something the viewer does NOT see (not in the action, not in
+   a hand, not in the picture), or see differently. Plain talk (an order, a yes, a question, a cry) needs
+   nothing. [] when every line is seen.
+ "others": true if the story needs any person besides the three (somebody who comes, speaks, gives or takes).
+ "repeat": the page has made the EARLIER jokes listed at the end. Write the earlier joke's number (E1, E2...) or
+   another new script's number (N0, N1...) when this one is the same trick: the same misunderstanding, the same
+   deed or the same ending, even when the things, the animal, the place or the wording differ (salt instead of
+   sugar is the SAME joke). The shape all share (an order taken word for word, the proud answer) is not a
+   repeat. "" when it is a really new trick.
+Most scripts deserve 5 or 6; give 8 or more only to one you would really post.
+NEW SCRIPTS:
+{chr(10).join(script_sheet(k, j) for k, j in enumerate(new))}
+EARLIER JOKES (the order: what they did):
+{chr(10).join(f"E{k + 1}. {m}" for k, m in enumerate(made))}
+Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "natural": 0, "unseen": [], "others": false, "repeat": ""}}]}}""",
+                           temperature=0.2) or {}).get("marks") or []
+    except Exception as e:
+        cb.log(f"The scripts' editor could not be asked ({e}): the new scripts are not used")
+        return 0
+    finally:
+        _QUALITY["on"], _TIMEOUT["s"] = q, t
+    if strong and _PAID["writing"] == paid0:
+        cb.log("New scripts: the strong editor was busy: the scripts are not used this time")
+        return 0
+    good, lost = [], []
+    for m in marks if isinstance(marks, list) else []:
+        try:
+            i = int(m.get("i"))
+            n = {k: float(m.get(k) or 0) for k in ("real", "misread", "funny", "natural")}
+            unseen = [x for x in (m.get("unseen") or [])] if isinstance(m.get("unseen"), list) else []
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if not 0 <= i < len(new):
+            continue
+        rep = str(m.get("repeat") or "").strip().upper()
+        name = new[i]["saying"]
+        if re.fullmatch(r"E\d+", rep):
+            lost.append(f"{name} (the same trick as {rep})")
+        elif m.get("others"):
+            lost.append(f"{name} (needs another person)")
+        elif len(unseen) > 1:
+            lost.append(f"{name} (lines {', '.join(str(x) for x in unseen[:4])} are not seen)")
+        elif min(n["real"], n["misread"], n["natural"]) < 7 or n["funny"] < 6:
+            lost.append(f"{name} (real {n['real']:.0f}, misread {n['misread']:.0f}, natural {n['natural']:.0f}, funny {n['funny']:.0f})")
+        else:
+            good.append((sum(n.values()) - len(unseen), i, rep))
+    kept = set()
+    for _, i, rep in sorted(good, reverse=True):  # two new ones with the same trick: only the better one stays
+        if re.fullmatch(r"N\d+", rep) and int(rep[1:]) in kept:
+            lost.append(f"{new[i]['saying']} (the same trick as {rep})")
+            continue
+        kept.add(i)
+    keep = [new[i] for _, i, _ in sorted(good, reverse=True) if i in kept][:SCRIPTS_AT_ONCE]
+    if lost:
+        cb.log("New scripts the editor threw away: " + "; ".join(lost))
+    cb.log(f"New scripts: {len(got)} written, {len(new)} fit the stage, {len(keep)} passed the editor"
+           + (": " + "; ".join(j["saying"] for j in keep) if keep else ""))
+    if not keep:
+        return 0
+    try:
+        (PROP_DIR / JOKES_FILE).write_text(json.dumps(bank + keep, ensure_ascii=False, indent=1), encoding="utf-8")
+        (PROP_DIR / REFILL_FILE).write_text(json.dumps({"day": time.strftime("%Y-%m-%d"), "kept": len(keep)}),
+                                            encoding="utf-8")
+    except OSError as e:
+        cb.log(f"The new scripts could not be saved ({e})")
+        return 0
+    return len(keep)
+
+
 # A JOKE THE PICTURES REFUSED IS REMEMBERED (run of 8 Dec 2026: the mango script was set aside by the storyboard
 # for a flaw in the script itself. Set-asides were only remembered inside one run, so EVERY later run would have
 # tried it first again, about 15 cents each time, until somebody noticed). They are now kept in
@@ -1182,7 +1612,8 @@ def note_aside(story, why, final=False):
         cb.log(f"Set-aside note not saved ({type(e).__name__}: {e})")
 
 
-def classic_tale(hist):
+def open_jokes(hist):
+    """The jokes still to be made, in the order they will be taken."""
     used = {h.get("theme", "") for h in hist}
     tales = [] if (os.getenv("CLASSICS") or "yes").lower() == "no" else \
         [t for t in CLASSIC_TALES if not focus_on() or ("Mahadenamutta" in t and "Andare" not in t)]
@@ -1191,7 +1622,11 @@ def classic_tale(hist):
     free = [t for t in tales if f"classic: {t[:60]}" not in used
             and f"classic: {t[:60]}"[:69] not in _SET_ASIDE]
     fails = {t: aside_times(f"classic: {t[:60]}") for t in free}
-    return next_unused(sorted((t for t in free if fails[t] < 2), key=lambda t: fails[t]))  # (a stable sort)
+    return sorted((t for t in free if fails[t] < 2), key=lambda t: fails[t])  # (a stable sort)
+
+
+def classic_tale(hist):
+    return next_unused(open_jokes(hist))
 
 
 # THE MOMENT THE JOKE IS ABOUT (owner, 5 Dec 2026, "use your head": "the story's main joke never comes in the
@@ -1718,10 +2153,11 @@ READY = {
 # three to five. The four other jokes of the list are still told by the AI writer, after these.)
 _M, _G, _G2 = "Mahadenamutta", "Golaya", "Golaya2"
 _ALL = [_M, _G, _G2]
+WATER_PITCHER = "a round brown clay water pitcher and a brimming metal cup resting on a small wooden table on a bright veranda"
 EMPTY_ROAD = "a wide empty dusty village road stretching far to the left and to the right between coconut trees"
 MANGO_BASKET = "a round woven cane basket seen from above, full of black rotten squashed mangoes oozing dark juice"
-MANOR_STEPS = ("wide stone steps leading up to the front door of a big white manor house with a red tiled roof, a "
-               "wooden walking stick lying fallen across the steps")
+# (no walking stick on the steps any more: the painter drew two, the checker refused them, 8 Dec 2026)
+MANOR_STEPS = "wide grey stone steps leading up to the open front door of a big white manor house with a red tiled roof"
 NO_SLEEP = ("@Mahadenamutta: slumped in a wooden armchair on a veranda, wide awake with tired red eyes and messy "
             "hair, unable to sleep")
 _PROUD = dict(shot="closeup", focus=_G, emotion="smug", action="shrug", pause=True,
@@ -1935,7 +2371,8 @@ READY.update({
                       event="zzz", label="දවල් නින්ද", reactions={_G: "happy", _G2: "happy"}),  # (our stage can
                 # seat him on a chair, not lay him on a mat: the words say what is seen)
                 _line(_G, "ගුරුතුමනි! ගුරුතුමනි! මම වතුර බොන්න යනවා!", "medium", _G, "happy", "point",
-                      reactions={_M: "shocked", _G2: "happy"}),
+                      insert=WATER_PITCHER, reactions={_M: "shocked", _G2: "happy"}),  # (the judge added this
+                # picture in the run of 7 Dec; the published video has it)
                 _line(_M, "හා හා, ගිහින් වරෙන්!", "medium", _M, "sad", "idle", event="zzz",
                       reactions={_G: "happy", _G2: "happy"}),
                 _line(_G2, "ගුරුතුමනි! මම මිදුල අතුගාන්න යනවා!", "full", _G2, "happy", "idle", prop="broom",
@@ -2106,7 +2543,18 @@ def ready_script(theme):
             story = json.loads(json.dumps(script))
             story["hashtags"] = [PAGE_TAG, "#Mahadenamutta", "#SinhalaCartoon"]
             return story
+    own = bank_joke(theme)  # a joke of the bot's own joke maker, written as a whole script
+    if own and isinstance(own.get("script"), dict) and own["script"].get("scenes"):
+        story = json.loads(json.dumps(own["script"]))
+        story["hashtags"] = [PAGE_TAG, "#Mahadenamutta", "#SinhalaCartoon"]
+        return story
     return None
+
+
+def own_script(theme):
+    """True for a script the bot's joke maker wrote (not one of the list's hand-written ones)."""
+    theme = str(theme or "")
+    return bool(ready_script(theme)) and not any(saying in theme[:80] for saying in READY)
 
 
 def ready_acting(story):
@@ -2197,16 +2645,28 @@ def write_story():
     if mine:
         theme = f"owner idea: {mine}"
     elif fmt == "folk":
+        if refill_due(hist):  # few jokes left: the next scripts are written now, while there is still stock
+            refill_jokes(hist)
         mine = classic_tale(hist)
         if not mine and refill_jokes(hist):  # the list is used up: the bot writes itself six new ones
             mine = classic_tale(hist)
         if mine:
             theme = f"classic: {mine[:60]}"
+        elif focus_on() and auto_jokes_on() and scripts_on() and not cb.OFFLINE:
+            # No joke to film and no new script good enough. The other road, a story told freely from a plain
+            # topic, is the one that made the weak videos and costs three times as much: better none today.
+            msg = "No video this time: the jokes are used up and no new script passed the editor. The next run tries again."
+            cb.log(msg)
+            try:
+                cb.notify(f"❌ {msg}")
+            finally:
+                sys.exit(1)
     cb.log(f"Format: {fmt} | topic: {theme}")
     ready = ready_script(theme) if mine else None
     if ready:
-        cb.log("Ready script: the lines and the acting of this joke are fixed (agreed with the owner). "
-               "No writing call.")
+        cb.log("Ready script (written by the bot's own joke maker and passed by its editor). No writing call."
+               if own_script(theme) else
+               "Ready script: the lines and the acting of this joke are fixed (agreed with the owner). No writing call.")
         ready["theme"], ready["format"] = theme, fmt
         return ready
     made = "\n".join(f"- {h['title']}: {h['first']} ... {h['punchline']}"
@@ -3937,6 +4397,7 @@ SAMPLE_STORY = {
 # So: Lite first for everything (ideas, reviews, checks); Flash first only for writing the Sinhala script, with
 # Lite as its backup. When every model says "busy" (429), wait 65 s and try again (twice), then stop politely.
 _QUALITY = {"on": False}
+_TIMEOUT = {"s": 90}   # seconds to wait for one answer (six whole scripts in one answer take longer: 300)
 _PAID = {"writing": 0}  # paid writing calls in this run (a run with nobody watching has a limit: WRITE_CAP)
 WRITE_CAP = int(os.getenv("WRITE_CAP") or "5")
 GEMINI_WAIT, GEMINI_ROUNDS = 65, 3
@@ -3965,7 +4426,8 @@ def gemini(prompt, temperature=1.0):
                         cb.log(f"Model {model} busy (HTTP {r.status_code}): asking it again in {wait} s")
                         time.sleep(wait)
                     r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                      params={"key": TTS_KEY if paid else cb.GEMINI_KEY}, json=body, timeout=90)
+                                      params={"key": TTS_KEY if paid else cb.GEMINI_KEY}, json=body,
+                                      timeout=_TIMEOUT["s"])
                     if r.status_code not in (500, 502, 503, 504):
                         break
                 else:
@@ -5157,27 +5619,48 @@ def _cf_picture(desc):
         cb.CF_MODELS = keep
 
 
+PICTURE_FINE = ("", "none", "count", "detail")  # differences that never cost a picture
+PICTURE_TRIES = 3
+_RELATIVE = re.compile(r"\b(instead|ensure|remove|rather than|previous|first picture|only one|no longer|this time)\b", re.I)
+
+
 def picture_check(img, desc):
     """A viewer AI looks at the painted picture: does it really show what the line needs? (The first real card of
     'the moon in the well' showed a well with the moon up in the sky.) None = the check could not run."""
     from io import BytesIO
     buf = BytesIO()
     img.convert("RGB").resize((640, 480)).save(buf, "JPEG", quality=82)
-    r = cb.gemini_vision(f"""This picture was painted for one moment of a cartoon story. It has to show:
+    # (8 Dec 2026, twice in one day: a right picture was thrown away for a trifle, "two crossed walking sticks" for
+    # "a walking stick", four steps for "three", and the video went out without its picture. Asked for yes or no,
+    # the small model says no to any difference. It now has to NAME the difference, and the code decides: a
+    # number or a small detail is no reason to lose a picture. The storyboard judge still sees every picture on
+    # its line afterwards.)
+    r = cb.gemini_vision(f"""This picture was painted for one moment of a cartoon story. The painter was asked for:
 "{desc}"
 Look at the picture as a viewer who sees it for two seconds.
-"shows": true only when the main thing is there AND arranged as the text says (for a moon reflected in the water
-inside a well: false when the moon is only up in the sky, or when no water is seen inside the well).
-Small differences do NOT make it false: the exact number of things (four steps for "three steps"), the kind of
-a tiny insect (bees for flies), a shade of colour, the angle, extra harmless things around. A viewer never notices
-those. Say false only when the MAIN thing is missing, is another thing, or the moment cannot be understood.
+"sees": what the picture really shows, one sentence.
+"main": true when the main thing or things of the text are clearly in the picture.
+"off": what is different from the text, ONE of these words:
+  "none"    nothing that matters
+  "count"   only HOW MANY there are (two sticks for "a stick", four steps for "three steps")
+  "detail"  only a small detail: a colour, the angle, the kind of a tiny insect, harmless extra things around
+  "state"   the main thing is in ANOTHER STATE than the text says (whole for "broken", full for "empty", dry
+            for "wet", fresh for "rotten")
+  "place"   the main thing is somewhere else and the place is the point (for "the moon reflected in the water
+            inside a well": the moon only up in the sky, or no water seen inside the well)
+  "missing" a main thing of the text is not in the picture
+  "other"   the picture shows another thing or another scene altogether
 "people": true when any person, face or hand is in it. "text": true when letters or words are in it.
 "religious": true when ANY temple, stupa, pagoda, spire, shrine, statue or religious symbol is in it, even small
 or far away (a fancy palace-like building with golden spires counts).
-"fix": when shows is false, ONE English sentence (14 to 28 words) telling the painter more exactly what must fill
-the picture, where each thing is and from where we look. Only things, no people.
-Return ONLY JSON: {{"shows": true, "people": false, "text": false, "religious": false, "sees": "what the picture really shows", "fix": ""}}""",
+"fix": when "off" is state, place, missing or other: describe the WHOLE picture again for the painter in ONE
+English sentence of 16 to 30 words, with every thing of the text in it, said more exactly (where each thing is,
+from where we look). The painter has NOT seen this picture: never write "instead", "only one", "remove" or
+"ensure". Only things, no people. Otherwise "".
+Return ONLY JSON: {{"sees": "", "main": true, "off": "none", "people": false, "text": false, "religious": false, "fix": ""}}""",
                          [buf.getvalue()])
+    if isinstance(r, dict) and "main" in r:
+        r["shows"] = bool(r.get("main")) and str(r.get("off") or "none").strip().lower() in PICTURE_FINE
     return r if isinstance(r, dict) else None
 
 
@@ -5313,7 +5796,7 @@ def _insert_image(desc):
     use_fal = bool(key) and (os.getenv("INSERT_PAINTER") or "cloudflare").lower() == "fal"
     paint = lambda d: (_fal_picture(d, key) if use_fal else None) or _cf_picture(d)
     text = desc
-    for attempt in (1, 2):
+    for attempt in range(1, PICTURE_TRIES + 1):
         img = paint(text)
         if img is None:
             cb.log("No picture for this moment (the painter gave nothing): it stays on the stage")
@@ -5328,8 +5811,12 @@ def _insert_image(desc):
         why = ("a temple or other religious thing in it" if r.get("religious") else "people in it" if r.get("people")
                else "letters in it" if r.get("text") else "it does not show the idea")
         cb.log(f"Picture check FAILED (try {attempt}, {why}): the painter drew '{r.get('sees', '')}'")
-        text = thing_only(r.get("fix")) or desc
-    cb.log("No picture for this moment (two wrong pictures): it stays on the stage")
+        # The painter never sees the picture before: a "fix" that only talks about it ("only one stick instead
+        # of two": he then painted a club between two huts) is no use. Such a fix, or none, = the same words
+        # again (every painting comes out different).
+        fix = thing_only(r.get("fix")) or ""
+        text = fix if len(fix.split()) >= 12 and not _RELATIVE.search(fix) else desc
+    cb.log(f"No picture for this moment ({PICTURE_TRIES} wrong pictures): it stays on the stage")
     return None
 
 
@@ -5806,7 +6293,8 @@ def get_good_story():
                 cb.log(f"Draft {attempt}: '{story['title']}' rejected, {dup}")
                 best, best_score, note = None, -1, ""
                 continue
-            if not ready_script(story.get("theme")) and repeat_of(story, cb.load_history()):
+            if (not ready_script(story.get("theme")) or own_script(story.get("theme"))) \
+                    and repeat_of(story, cb.load_history()):
                 cb.log(f"Draft {attempt}: '{story['title']}' rejected: this joke was made before. The next one is taken")
                 _SET_ASIDE.add(str(story.get("theme", ""))[:69])
                 note_aside(story, "the same joke as an earlier video", final=True)  # (else a paid writing call
