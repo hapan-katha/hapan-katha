@@ -40,5 +40,11 @@
   "word": "පනාව",
   "carry": "hand",
   "size": "small"
+ },
+ "broken_items": {
+  "what": "a scattered pile of broken clay pot shards, crushed red flowers, and dropped fish",
+  "word": "බඩු",
+  "carry": "ground",
+  "size": "big"
  }
 }
