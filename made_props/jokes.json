@@ -837,5 +837,441 @@
     }
    ]
   }
+ },
+ {
+  "text": "'කුඹුරට වතුර බඳින්න!' (channel water to paddy -> tie water with ropes): tying knots of coir rope in a flowing stream while paddy dries. Proud answer: 'ඔබතුමා කිව්වේ කුඹුරට වතුර බඳින්න කියලනේ!'",
+  "saying": "කුඹුරට වතුර බඳින්න",
+  "moment": "tying knots of coir rope in a flowing stream while paddy dries",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-10",
+  "script": {
+   "title": "කුඹුරට වතුර බඳින්න!",
+   "hook": "වතුර ලණුවෙන් ගැටගැහුවා!",
+   "hook_options": [],
+   "highlights": [
+    "කුඹුර",
+    "ලණු",
+    "වතුර",
+    "වේළිලා",
+    "හත්වලාමේ"
+   ],
+   "post_title": "කුඹුරට වතුර බඳින්න කිව්වාම ගෝලයෝ ලණු අරන් ගිය හැටි! 😂🌾",
+   "caption": "ලණුවෙන් වතුර ගැටගහන්න ගිහින් වෙච්ච දේ දැක්කාද? ඔයාගේ ගමේ කුඹුරු වැඩ කරද්දීත් මෙහෙම රස කතා තියෙනවද? 😂",
+   "key_moment": "tying knots of coir rope in a flowing stream while paddy dries",
+   "new_props": [
+    {
+     "name": "coir_rope",
+     "what": "a thick coiled bundle of brown coconut coir rope",
+     "word": "ලණු",
+     "carry": "hand",
+     "size": "medium"
+    }
+   ],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "paddy field",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, කුඹුර වේළෙනවා! ඉක්මනට කුඹුරට වතුර බඳින්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමා! අපි තදටම වතුර බඳින්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "paddy field",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Golaya2",
+       "text": "මේ ලණු කැරැල්ලෙන් ඇළේ වතුර ගැටගහමු!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "idle",
+       "event": "lightbulb",
+       "pause": false,
+       "prop": "coir_rope",
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "දෙන්නා ගලාගෙන යන වතුරේ ලණු ගැටගහන්න හැදුවා.",
+       "shot": "full",
+       "focus": "Golaya2",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "coir ropes tied in big loose knots inside a flowing ditch while clear water rushes straight through",
+       "give": {
+        "Golaya2": "none"
+       },
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "වතුර ලිස්සනවා! තව ලණු අරන් තදට බඳිමු!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "nervous",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "prop": "coir_rope",
+       "reactions": {
+        "Golaya2": "nervous"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගෝලයා ලණුව තද කරන්න ගිහින් වතුරෙන් හොඳටම නෑවුණා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "nervous",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Golaya: crouching beside a muddy irrigation stream pulling a wet coir rope tight while brown water splashes over his clothes",
+       "give": {
+        "Golaya": "none"
+       },
+       "reactions": {
+        "Golaya2": "nervous"
+       }
+      }
+     ]
+    },
+    {
+     "place": "paddy field",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ෂා! දැන් කුඹුරට හොඳට වතුර ඇවිත් ඇති!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා බලද්දී කුඹුර වේළිලා, ලණු ටික බිම තිබුණා.",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Mahadenamutta: standing shocked in a cracked dry paddy field looking at drooping yellow rice shoots and tangled wet coir ropes",
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! කුඹුර වේළිලා! මේ ලණු ගොඩ මොකද?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ කුඹුරට වතුර බඳින්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "text": "'බත් මුට්ටිය ටිකක් බලන්න!' (keep an eye on rice -> stare while it burns): shining a lantern to stare proudly while the rice burns black. Proud answer: 'ඔබතුමා කිව්වේ බත් මුට්ටිය ටිකක් බලන්න කියලනේ!'",
+  "saying": "බත් මුට්ටිය ටිකක් බලන්න",
+  "moment": "shining a lantern to stare proudly while the rice burns black",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-10",
+  "script": {
+   "title": "බත් මුට්ටිය ටිකක් බලන්න!",
+   "hook": "බත් ටික අඟුරු වුණා!",
+   "hook_options": [],
+   "highlights": [
+    "බත්",
+    "දුම්",
+    "පහන",
+    "අඟුරු",
+    "හත්වලාමේ"
+   ],
+   "post_title": "බත් මුට්ටිය ටිකක් බලන්න කිව්වාම ගෝලයෝ බත් උයපු හැටි! 😂🍚",
+   "caption": "ගුරුතුමා හරිම බඩගිනියි කියාගෙන ආවා විතරයි! ඔයාටත් අවධානය වෙන පැත්තක ගිහින් හොද්දක් බතක් පිච්චිලා තියෙනවද? 😂",
+   "key_moment": "shining a lantern to stare proudly while the rice burns black",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "old village kitchen",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, මම නාලා එනකම් බත් මුට්ටිය ටිකක් බලන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමා! ඇස් පිය ගහන්නේ නැතුව බලන් ඉන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "old village kitchen",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "narrator",
+       "text": "ලිප උඩ බත් මුට්ටියෙන් සුදු දුම් එන්න පටන් ගත්තා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a brown clay rice pot on a glowing wood hearth with white steam and smoke rising from the lid",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "හරියට පේන්නේ නෑ! මේ පහන අරන් තව බලමු!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "idle",
+       "event": "lightbulb",
+       "pause": false,
+       "prop": "lantern",
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "දැන් ගින්දර වැඩිවෙලා මුට්ටිය හොඳටම කරවුණා!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Golaya: staring intently with wide proud eyes at a scorched black clay pot pouring thick dark smoke on the hearth",
+       "give": {
+        "Golaya2": "none"
+       },
+       "reactions": {
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "තාමත් හොඳට පේනවා! අපි දිගටම බලාගෙන ඉමු!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      }
+     ]
+    },
+    {
+     "place": "old village kitchen",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හරිම බඩගිනියි! අපි දැන් උණු බත් කමුද?",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා බත් මුට්ටියේ පියන ඇරලා බැලුවා.",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Mahadenamutta: lifting the lid off a blackened clay pot to see completely charred black burnt rice inside, face shocked",
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! බත් ඔක්කොම අඟුරු වෙලා ගිහින්!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ බත් මුට්ටිය ටිකක් බලන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    }
+   ]
+  }
  }
 ]

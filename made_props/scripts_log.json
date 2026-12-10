@@ -250,5 +250,168 @@
    "   9. Golaya: \"ඔබතුමා කිව්වේ හොඳට ඔළුවේ තියාගන්න කියලනේ!\"  || SEEN: Golaya smug, shrugs"
   ],
   "reworded": 2
+ },
+ {
+  "day": "2026-12-10",
+  "order": "පාර අහගෙන යන්න",
+  "en": "ask directions on the way -> ask the road itself",
+  "verdict": "unusable",
+  "why": "the first line is not Mahadenamutta giving the order in its exact words",
+  "lines": [
+   "Mahadenamutta: ගෝලයෝ, මේ ලියුම අරන් පාර අහගෙන වලව්වට යන්න!",
+   "Golaya: හරි ගුරුතුමනි! අපි පාරෙන්ම අහගෙන යන්නම්!",
+   "Golaya: අනේ පාර, වලව්වට යන්නේ කොහෙන්ද කියන්නකෝ!",
+   "narrator: පාර සද්ද නැති නිසා ගෝලයා හයියෙන් කෑගැහුවා.",
+   "Golaya2: පාරට ඇහෙන්නේ නෑ! මල් ටිකක් දීලා අහමු!",
+   "narrator: දෙන්නා පාරට මල් තියලා කතා කරනකම් බැලුවා.",
+   "Mahadenamutta: ෂා! ගෝලයෝ දෙන්නා වැඩේ ඉවර කරලා එනවද?",
+   "narrator: ගුරුතුමා ගෝලයා අතේ තිබුණ ලියුම දැක්කා.",
+   "Mahadenamutta: හත්වලාමේ! ලියුමත් අතේ! පාරට මල් තිබ්බේ ඇයි?",
+   "Golaya: ඔබතුමා කිව්වේ පාර අහගෙන යන්න කියලනේ!"
+  ]
+ },
+ {
+  "day": "2026-12-10",
+  "order": "වත්ත එළි කරලා තියන්න",
+  "en": "clear the overgrown yard -> light up the weeds",
+  "verdict": "unusable",
+  "why": "the first line is not Mahadenamutta giving the order in its exact words",
+  "lines": [
+   "Mahadenamutta: ගෝලයෝ, අද මේ වත්ත ටිකක් එළි කරලා තියන්න!",
+   "Golaya: හරි ගුරුතුමනි! අපි වත්ත හොඳටම එළි කරන්නම්!",
+   "Golaya2: අපි මේ පහන පත්තු කරලා වත්ත එළි කරමු!",
+   "narrator: දෙන්නා මහ දවල් වත්තේ වල් අස්සේ පහන් තිබ්බා.",
+   "Golaya: තව මදි! අපි තව හොඳට එළි කරමු!",
+   "narrator: ගෝලයා ගිනි හුළු අත්තකුත් අරන් වල් ගොඩේ හිටියා.",
+   "Mahadenamutta: ෂා! වත්ත දැන් ලස්සනට සුද්ද කරලා ඇති!",
+   "narrator: ගුරුතුමා දැක්කේ වල් අස්සේ පත්තු වෙන පහන් ගොඩයි.",
+   "Mahadenamutta: හත්වලාමේ! වල් එහෙමමයි, මහ දවල් පහන් පත්තු කරලා!",
+   "Golaya: ඔබතුමා කිව්වේ වත්ත එළි කරලා තියන්න කියලනේ!"
+  ]
+ },
+ {
+  "day": "2026-12-10",
+  "order": "හොඳ නම තියලා එන්න",
+  "en": "uphold our good name -> write our name on walls",
+  "verdict": "thrown",
+  "why": "real 5, misread 5, natural 6, funny 5",
+  "editor": "In Sinhala 'නම තියනවා' means leaving a reputation rather than writing on walls with charcoal, making the wordplay forced.",
+  "marks": {
+   "real": 5,
+   "misread": 5,
+   "funny": 5,
+   "natural": 6,
+   "unseen": []
+  },
+  "lines": [
+   "   [Mahadenamutta's veranda, day; on stage: Mahadenamutta, Golaya, Golaya2]",
+   "   1. Mahadenamutta: \"ගෝලයෝ, වලව්වට ගිහින් හොඳ නම තියලා එන්න!\"  || SEEN: Mahadenamutta smug, points",
+   "   2. Golaya: \"හරි ගුරුතුමනි! ලොකුවටම හොඳ නම තියලා එන්නම්!\"  || SEEN: Golaya happy, arms up, cheering (also Golaya2)",
+   "   [rich man's manor yard (walauwa), day; on stage: Golaya, Golaya2]",
+   "   3. Golaya2: \"අපි මේ අඟුරු කෑල්ලෙන් බිත්තියේ නම ලියමු!\"  || SEEN: Golaya2 smug, points; in hand: Golaya2 holds charcoal; effect: lightbulb",
+   "   4. narrator: \"ගෝලයා සුදු බිත්තියේ ලොකුවට අඟුරෙන් නම ලිව්වා.\"  || SEEN: Golaya2 happy, stands and talks; in hand: Golaya2 holds charcoal; PICTURE above the stage: @Golaya2: grinning proudly while scribbling large black charcoal letters across a clean whitewashed manor wall",
+   "   5. Golaya: \"මදි! තව අඟුරු අරන් හැමතැනම ලියමු!\"  || SEEN: Golaya happy, arms up, cheering; in hand: Golaya2 holds charcoal, Golaya holds charcoal",
+   "   6. narrator: \"දෙන්නා වලව්වේ බිත්ති, කණු, දොර හැමතැනම කළු කළා.\"  || SEEN: Golaya happy, stands and talks; PICTURE above the stage: a grand whitewashed manor veranda with messy black charcoal letters scrawled over walls, pillars, and wooden doors",
+   "   [rich man's manor yard (walauwa), golden; on stage: Mahadenamutta, Golaya, Golaya2]",
+   "   7. Mahadenamutta: \"ෂා! වලව්වේ අය අපේ නම අගය කරනවා ඇති!\"  || SEEN: Mahadenamutta happy, walks in from the side",
+   "   8. narrator: \"ගුරුතුමා කළු වුණ බිත්ති දිහා බැලුවා.\"  || SEEN: Mahadenamutta shocked, stands and talks; PICTURE above the stage: @Mahadenamutta: standing shocked in front of a whitewashed manor wall covered in messy black charcoal writing",
+   "   9. Mahadenamutta: \"හත්වලාමේ! වලව්වේ බිත්ති ඔක්කොම කළු කරලා මොකද?\"  || SEEN: Mahadenamutta shocked, shakes",
+   "   10. Golaya: \"ඔබතුමා කිව්වේ හොඳ නම තියලා එන්න කියලනේ!\"  || SEEN: Golaya smug, shrugs"
+  ]
+ },
+ {
+  "day": "2026-12-10",
+  "order": "මුට්ටි ටික පැත්තකින් තියන්න",
+  "en": "put the pots aside -> lay the pots sideways",
+  "verdict": "thrown",
+  "why": "lines 6, 8 are not seen",
+  "editor": "'පැත්තකින් තියන්න' means putting aside rather than laying sideways, and line 8 has no picture showing the spilled curd and honey.",
+  "marks": {
+   "real": 9,
+   "misread": 6,
+   "funny": 7,
+   "natural": 8,
+   "unseen": [
+    6,
+    8
+   ]
+  },
+  "lines": [
+   "   [inside an old mud hut, day; on stage: Mahadenamutta, Golaya, Golaya2]",
+   "   1. Mahadenamutta: \"ගෝලයෝ, මම එනකම් මේ මුට්ටි ටික පැත්තකින් තියන්න!\"  || SEEN: Mahadenamutta smug, points; in hand: Mahadenamutta holds clay pot",
+   "   2. Golaya: \"හරි ගුරුතුමනි! අපි හොඳට පැත්තකින් තියන්නම්!\"  || SEEN: Golaya happy, arms up, cheering (also Golaya2); in hand: Mahadenamutta holds clay pot",
+   "   [inside an old mud hut, day; on stage: Golaya, Golaya2]",
+   "   3. Golaya: \"මුලින්ම මේ වතුර මුට්ටිය පැත්තකින් තියමු!\"  || SEEN: Golaya smug, stands and talks; in hand: Golaya holds clay pot; effect: lightbulb",
+   "   4. narrator: \"වතුර මුට්ටිය ඇල කරපු ගමන් වතුර ඔක්කොම හැලුණා.\"  || SEEN: Golaya happy, stands and talks; PICTURE above the stage: a brown clay water pot lying sideways on a mud hut floor with clear water spilling out in a puddle",
+   "   5. Golaya2: \"දැන් මේ කිරි මුට්ටියත් පැත්තකින් තියමු!\"  || SEEN: Golaya2 happy, stands and talks; in hand: Golaya2 holds clay pot",
+   "   6. narrator: \"දෙන්නා කිරි මුට්ටියයි පැණි මුට්ටියයි දෙකම ඇල කරලා තිබ්බා!\"  || SEEN: Golaya2 happy, stands and talks; PICTURE above the stage: @Golaya2: proudly tilting a brown clay pot sideways on a mud floor already covered in spilled white curd and golden honey",
+   "   [inside an old mud hut, golden; on stage: Mahadenamutta, Golaya, Golaya2]",
+   "   7. Mahadenamutta: \"හරිම මහන්සියි! අපි කිරි එක්ක පැණි කමුද?\"  || SEEN: Mahadenamutta happy, walks in from the side",
+   "   8. narrator: \"ගුරුතුමා බිම පුරා හැලිලා තිබුණ කිරි පැණි දැක්කා.\"  || SEEN: Mahadenamutta shocked, stands and talks",
+   "   9. Mahadenamutta: \"හත්වලාමේ! මුට්ටි ඔක්කොම බිම පෙරළලා නේද?\"  || SEEN: Mahadenamutta shocked, shakes",
+   "   10. Golaya: \"ඔබතුමා කිව්වේ මුට්ටි ටික පැත්තකින් තියන්න කියලනේ!\"  || SEEN: Golaya smug, shrugs"
+  ]
+ },
+ {
+  "day": "2026-12-10",
+  "order": "බත් මුට්ටිය ටිකක් බලන්න",
+  "en": "keep an eye on rice -> stare while it burns",
+  "verdict": "kept",
+  "why": "",
+  "editor": "Line 2 uses bookish 'ඇස් පිය නොහෙළා' instead of natural villager speech, though the visual escalation with the lantern works very well.",
+  "marks": {
+   "real": 9,
+   "misread": 9,
+   "funny": 8,
+   "natural": 8,
+   "unseen": []
+  },
+  "lines": [
+   "   [old village kitchen, day; on stage: Mahadenamutta, Golaya, Golaya2]",
+   "   1. Mahadenamutta: \"ගෝලයෝ, මම නාලා එනකම් බත් මුට්ටිය ටිකක් බලන්න!\"  || SEEN: Mahadenamutta smug, points",
+   "   2. Golaya: \"හරි ගුරුතුමනි! ඇස් පිය නොහෙළා බලාගෙන ඉන්නම්!\"  || SEEN: Golaya happy, arms up, cheering (also Golaya2)",
+   "   [old village kitchen, day; on stage: Golaya, Golaya2]",
+   "   3. narrator: \"ලිප උඩ බත් මුට්ටියෙන් සුදු දුම් එන්න පටන් ගත්තා.\"  || SEEN: Golaya happy, stands and talks; PICTURE above the stage: a brown clay rice pot on a glowing wood hearth with white steam and smoke rising from the lid",
+   "   4. Golaya2: \"හරියට පේන්නේ නෑ! මේ පහන අරන් තව බලමු!\"  || SEEN: Golaya2 smug, stands and talks; in hand: Golaya2 holds lantern; effect: lightbulb",
+   "   5. narrator: \"දැන් ගින්දර වැඩිවෙලා මුට්ටිය හොඳටම කරවුණා!\"  || SEEN: Golaya happy, stands and talks; PICTURE above the stage: @Golaya: staring intently with wide proud eyes at a scorched black clay pot pouring thick dark smoke on the hearth",
+   "   6. Golaya: \"තාමත් හොඳට පේනවා! අපි දිගටම බලාගෙන ඉමු!\"  || SEEN: Golaya smug, stands and talks",
+   "   [old village kitchen, golden; on stage: Mahadenamutta, Golaya, Golaya2]",
+   "   7. Mahadenamutta: \"හරිම බඩගිනියි! අපි දැන් උණු බත් කමුද?\"  || SEEN: Mahadenamutta happy, walks in from the side",
+   "   8. narrator: \"ගුරුතුමා බත් මුට්ටියේ පියන ඇරලා බැලුවා.\"  || SEEN: Mahadenamutta shocked, stands and talks; PICTURE above the stage: @Mahadenamutta: lifting the lid off a blackened clay pot to see completely charred black burnt rice inside, face shocked",
+   "   9. Mahadenamutta: \"හත්වලාමේ! බත් ඔක්කොම අඟුරු වෙලා ගිහින්!\"  || SEEN: Mahadenamutta shocked, shakes",
+   "   10. Golaya: \"ඔබතුමා කිව්වේ බත් මුට්ටිය ටිකක් බලන්න කියලනේ!\"  || SEEN: Golaya smug, shrugs"
+  ],
+  "reworded": 1
+ },
+ {
+  "day": "2026-12-10",
+  "order": "කුඹුරට වතුර බඳින්න",
+  "en": "channel water to paddy -> tie water with ropes",
+  "verdict": "kept",
+  "why": "",
+  "editor": "Line 4 narrates both disciples trying to tie the water while the picture shows only knotted ropes in the ditch without them.",
+  "marks": {
+   "real": 9,
+   "misread": 9,
+   "funny": 8,
+   "natural": 9,
+   "unseen": []
+  },
+  "lines": [
+   "   [paddy field, day; on stage: Mahadenamutta, Golaya, Golaya2]",
+   "   1. Mahadenamutta: \"ගෝලයෝ, කුඹුර වේළෙනවා! ඉක්මනට කුඹුරට වතුර බඳින්න!\"  || SEEN: Mahadenamutta smug, points",
+   "   2. Golaya: \"හරි ගුරුතුමනි! අපි තදටම වතුර බඳින්නම්!\"  || SEEN: Golaya happy, arms up, cheering (also Golaya2)",
+   "   [paddy field, day; on stage: Golaya, Golaya2]",
+   "   3. Golaya2: \"මේ ලණු කැරැල්ලෙන් ඇළේ වතුර ගැටගහමු!\"  || SEEN: Golaya2 smug, stands and talks; in hand: Golaya2 holds coir rope; effect: lightbulb",
+   "   4. narrator: \"දෙන්නා ගලාගෙන යන වතුරේ ලණු ගැටගහන්න හැදුවා.\"  || SEEN: Golaya2 happy, stands and talks; PICTURE above the stage: coir ropes tied in big loose knots inside a flowing ditch while clear water rushes straight through",
+   "   5. Golaya: \"වතුර ලිස්සනවා! තව ලණු අරන් තදට බඳිමු!\"  || SEEN: Golaya nervous, stands and talks; in hand: Golaya holds coir rope",
+   "   6. narrator: \"ගෝලයා ලණුව තද කරන්න ගිහින් වතුරෙන් හොඳටම නෑවුණා.\"  || SEEN: Golaya nervous, stands and talks; PICTURE above the stage: @Golaya: crouching beside a muddy irrigation stream pulling a wet coir rope tight while brown water splashes over his clothes",
+   "   [paddy field, golden; on stage: Mahadenamutta, Golaya, Golaya2]",
+   "   7. Mahadenamutta: \"ෂා! දැන් කුඹුරට හොඳට වතුර ඇවිත් ඇති!\"  || SEEN: Mahadenamutta happy, walks in from the side",
+   "   8. narrator: \"ගුරුතුමා බලද්දී කුඹුර වේළිලා, ලණු ටික බිම තිබුණා.\"  || SEEN: Mahadenamutta shocked, stands and talks; PICTURE above the stage: @Mahadenamutta: standing shocked in a cracked dry paddy field looking at drooping yellow rice shoots and tangled wet coir ropes",
+   "   9. Mahadenamutta: \"හත්වලාමේ! කුඹුර වේළිලා! මේ ලණු ගොඩ මොකද?\"  || SEEN: Mahadenamutta shocked, shakes",
+   "   10. Golaya: \"ඔබතුමා කිව්වේ කුඹුරට වතුර බඳින්න කියලනේ!\"  || SEEN: Golaya smug, shrugs"
+  ],
+  "reworded": 1
  }
 ]
