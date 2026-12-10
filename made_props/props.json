@@ -34,5 +34,11 @@
   "word": "කුණු",
   "carry": "ground",
   "size": "medium"
+ },
+ "wooden_comb": {
+  "what": "a small curved brown wooden hair comb with fine teeth",
+  "word": "පනාව",
+  "carry": "hand",
+  "size": "small"
  }
 }
