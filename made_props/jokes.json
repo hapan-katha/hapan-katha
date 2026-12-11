@@ -1273,5 +1273,597 @@
     }
    ]
   }
+ },
+ {
+  "text": "'ලියුම කඩලා බලන්න!' (open and read letter -> rip scroll to pieces): disciples ripping a parchment scroll into tiny paper bits. Proud answer: 'ඔබතුමා කිව්වේ ලියුම කඩලා බලන්න කියලනේ!'",
+  "saying": "ලියුම කඩලා බලන්න",
+  "moment": "disciples ripping a parchment scroll into tiny paper bits",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-11",
+  "script": {
+   "title": "ලියුම කඩලා බලන්න!",
+   "hook": "ලියුම කෑලි කරලා!",
+   "hook_options": [],
+   "highlights": [
+    "ලියුම",
+    "කඩලා",
+    "වලව්වෙන්",
+    "කෑලි",
+    "හත්වලාමේ"
+   ],
+   "post_title": "ලියුම කඩලා බලන්න කිව්වාම ගෝලයෝ කරපු අපරාදේ! 😂📜",
+   "caption": "වලව්වේ පණිවිඩේ කියවන්න කිව්වාම ලියුම කෑලි කරලා. ඔයාගෙත් මෙහෙම වැඩ බැරි යාලුවෝ ඉන්නවද? 😂",
+   "key_moment": "disciples ripping a parchment scroll into tiny paper bits",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, වලව්වෙන් ආපු ලියුම කඩලා බලන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! මම ලියුම දැන්ම කඩන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "prop": "scroll",
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "inside an old mud hut",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Golaya2",
+       "text": "ඔය කොළේ කෑලි වලට කඩලා දාන්න!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "happy",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "දෙන්නා ලියුම පොඩි කෑලි වලට ඉරලා දැම්මා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Golaya: gleefully ripping an antique rolled parchment scroll into dozens of tiny jagged paper scraps",
+       "give": {
+        "Golaya": "none"
+       },
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "දැන් කෑලි ටික බිම දාලා බලමු!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "කෝ, වලව්වේ ආරංචිය මොකක්ද කියලා කියන්න!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා දැක්කේ බිම විසිරිලා තියෙන කොළ කෑලි.",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "neutral",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a small pile of shredded antique paper scraps scattered across a woven reed floor mat",
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! මුළු ලියුමම කෑලි කරලා දාලා නේද?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ ලියුම කඩලා බලන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "text": "'වත්ත එළි කරලා තියන්න!' (clear overgrown weeds -> light lanterns throughout bushes): lanterns glowing inside untamed wild thorny bushes. Proud answer: 'ඔබතුමා කිව්වේ වත්ත එළි කරලා තියන්න කියලනේ!'",
+  "saying": "වත්ත එළි කරලා තියන්න",
+  "moment": "lanterns glowing inside untamed wild thorny bushes",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-11",
+  "script": {
+   "title": "වත්ත එළි කරලා තියන්න!",
+   "hook": "වත්තට පහන් දැම්මා!",
+   "hook_options": [],
+   "highlights": [
+    "වත්ත",
+    "එළි",
+    "පහන්",
+    "පඳුරු",
+    "හත්වලාමේ"
+   ],
+   "post_title": "වත්ත එළි කරලා තියන්න කිව්වාම ගෝලයෝ කරපු අපූරු වැඩේ! 😂🏮",
+   "caption": "ගුරුතුමා ආවේ කටු පඳුරු කපලා ඇති කියලා හිතාගෙන. ඔයාටත් මෙහෙම ගෝලයෝ සෙට් වෙලා තියෙනවද? 😂",
+   "key_moment": "lanterns glowing inside untamed wild thorny bushes",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, අද වත්ත එළි කරලා තියන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! අපි වත්ත හොඳට එළි කරන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "golden",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Golaya",
+       "text": "අපි පහන් පත්තු කරලා හැමතැනම තියමු!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "prop": "lantern",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "දැන් මේ පඳුරු අස්සත් හොඳට එළියයි!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "දෙන්නා කටු පඳුරු අස්සේ තෙල් පහන් පත්තු කරලා තිබ්බා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "brass oil lamps glowing brightly inside thick wild thorny bushes in an untamed garden yard",
+       "give": {
+        "Golaya": "none"
+       },
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "මම ආවේ වත්තේ වැඩ ඉවරද බලන්න!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "walk",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා දැක්කේ කපන්නේ නැතුව එළි කරපු පඳුරු ගොඩ.",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "neutral",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Mahadenamutta: standing dumbfounded before waist-high wild brambles that are decorated with glowing oil lamps instead of being cleared",
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! කටු පඳුරු කපන්නේ නැතුව පහන් තිබ්බේ ඇයි?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ වත්ත එළි කරලා තියන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "text": "'ගෙදර දොර බලාගන්න!' (look after the house -> detach and stare at the door): disciples carrying the detached wooden door to stare at it. Proud answer: 'ඔබතුමා කිව්වේ ගෙදර දොර බලාගන්න කියලනේ!'",
+  "saying": "ගෙදර දොර බලාගන්න",
+  "moment": "disciples carrying the detached wooden door to stare at it",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-11",
+  "script": {
+   "title": "ගෙදර දොර බලාගන්න!",
+   "hook": "ගෙදර දොර ගලවලා!",
+   "hook_options": [],
+   "highlights": [
+    "ගෙදර",
+    "දොර",
+    "බලාගන්න",
+    "හත්වලාමේ"
+   ],
+   "post_title": "ගෙදර දොර බලාගන්න කිව්වාම ගෝලයෝ කරපු විකාරේ! 😂🚪",
+   "caption": "ගුරුතුමා ගෙදර එද්දී ඉස්සරහා බිත්තියේ දොර නෑ. ඔයාගේ ගෙදරත් මෙහෙම වැඩ කරන අය ඉන්නවද? 😂",
+   "key_moment": "disciples carrying the detached wooden door to stare at it",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, මම එනකම් ගෙදර දොර බලාගන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! අපි දොර හොඳට බලාගන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Golaya2",
+      "Golaya"
+     ],
+     "beats": [
+      {
+       "speaker": "Golaya2",
+       "text": "ගුරුතුමා කිව්වේ දොර බලාගන්න කියලනේ!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "happy",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "දෙන්නා ගෙදර ඉස්සරහ දොර ගලවලා එළියට ගත්තා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Golaya: proudly lifting a heavy wooden plank door off its iron wall hinges outside a mud hut",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "දැන් අපි දෙන්නා දොර දිහා බලාගෙන ඉමු!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "prop": "door",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "නගරෙට ගිහින් හවස් වෙලානේ ආපහු ආවේ!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා දැක්කේ දොර නැති හිස් බිත්තියක්.",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "neutral",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Mahadenamutta: staring wide-eyed at a gaping empty doorway in the clay wall of his rustic house",
+       "give": {
+        "Golaya": "none"
+       },
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! ගෙදර දොර ගලවලා අතේ තියාගෙන ඉන්නේ ඇයි?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ ගෙදර දොර බලාගන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    }
+   ]
+  }
  }
 ]
