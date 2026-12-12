@@ -2875,8 +2875,13 @@ Return ONLY JSON: {{"repeat": 0, "sure": 0, "why": ""}}  ("repeat": the number o
     except Exception as e:
         cb.log(f"Repeat check could not run ({e}): going on")
         return None
+    why = str(r.get("why") or "")
     if 1 <= k <= len(old) and sure >= 8:
-        cb.log(f"Repeat check: the same joke as '{old[k - 1].get('title')}' ({r.get('why', '')})")
+        if re.search(r"\b(?:is|it'?s) a new joke\b|\bnot a repeat\b|\bis it a repeat\?|\bdoes not appear in\b", why, re.I):
+            cb.log(f"Repeat check: the answer names '{old[k - 1].get('title')}' and then argues against itself: "
+                   f"not counted ({why[-160:]})")
+            return None
+        cb.log(f"Repeat check: the same joke as '{old[k - 1].get('title')}' ({why[:300]})")
         return old[k - 1].get("title") or "an earlier video"
     return None
 
@@ -4664,6 +4669,48 @@ _SLOW = set()
 _BUSY = set()  # Flash models that stayed busy through the waits once in this run
 
 
+def _json_in(text):
+    """The JSON of an answer, also when the model put a sentence or a code fence around it."""
+    text = str(text or "").strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+    try:
+        return json.loads(text)
+    except ValueError:
+        at = min([i for i in (text.find("{"), text.find("[")) if i >= 0] or [-1])
+        if at < 0:
+            raise
+        return json.JSONDecoder().raw_decode(text[at:])[0]
+
+
+def _usage(r):
+    try:
+        u = r.json().get("usageMetadata") or {}
+        return u.get("promptTokenCount"), u.get("candidatesTokenCount"), u.get("thoughtsTokenCount")
+    except Exception:
+        return None, None, None
+
+
+def _tokens_note(r):
+    """What a paid answer was made of (the bill counts thinking as output)."""
+    asked, out, thought = _usage(r)
+    if asked is None and out is None:
+        return ""
+    return f" | tokens: {asked or 0} in, {out or 0} out, {thought or 0} thinking"
+
+
+def _answer_note(r):
+    """Why an answer could not be read (12 Dec 2026: the six scripts' writer came back after 314 s with something
+    that was no JSON, the log could not say what, and the call was paid)."""
+    try:
+        j = r.json()
+        c = (j.get("candidates") or [{}])[0]
+        text = "".join(str(p.get("text") or "") for p in (c.get("content") or {}).get("parts") or [] if isinstance(p, dict))
+        asked, out, thought = _usage(r)
+        return (f" [finish: {c.get('finishReason')}; tokens: {out or 0} out, {thought or 0} thinking; "
+                f"the answer has {len(text)} letters and starts {text[:40]!r}]")
+    except Exception:
+        return ""
+
+
 def gemini(prompt, temperature=1.0):
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
@@ -4715,16 +4762,18 @@ def gemini(prompt, temperature=1.0):
                 cb.log(f"Model {model} error (HTTP {r.status_code}), trying another")
                 continue
             try:
-                text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-                out = json.loads(text.strip().removeprefix("```json").removesuffix("```"))
+                parts = r.json()["candidates"][0]["content"]["parts"]
+                text = "".join(str(p.get("text") or "") for p in parts if isinstance(p, dict) and not p.get("thought"))
+                out = _json_in(text)
                 if isinstance(out, list) and len(out) == 1 and isinstance(out[0], dict) and "scenes" in out[0]:
                     out = out[0]  # a story wrapped in a list ("'list' object has no attribute 'update'")
                 elif isinstance(out, list):  # a bare list of ideas / beats: give it the names callers look for
                     out = {"ideas": out, "beats": out, "inserts": out, "items": out}
-            except (KeyError, IndexError, ValueError) as e:
-                cb.log(f"Model {model} gave an unreadable answer ({e}), trying another")
+            except (KeyError, IndexError, ValueError, TypeError, AttributeError) as e:
+                cb.log(f"Model {model} gave an unreadable answer ({e}){_answer_note(r)}, trying another")
                 continue
-            cb.log(f"Gemini: {model}{' (writing)' if _QUALITY['on'] else ''}{' [paid key]' if paid else ''}")
+            cb.log(f"Gemini: {model}{' (writing)' if _QUALITY['on'] else ''}{' [paid key]' if paid else ''}"
+                   + (_tokens_note(r) if paid else ""))
             if paid:
                 _PAID["writing"] += 1
             return out
@@ -6702,8 +6751,11 @@ def get_good_story():
                 cb.log(f"Draft {attempt}: '{story['title']}' rejected, {dup}")
                 best, best_score, note = None, -1, ""
                 continue
-            if (not ready_script(story.get("theme")) or own_script(story.get("theme"))) \
-                    and repeat_of(story, cb.load_history()):
+            # (12 Dec 2026: a script of the joke maker, the house door, was thrown away for good here. The small
+            # free model answered "repeat: video 2, sure" and in the same answer reasoned its way to "therefore it
+            # is a new joke". The joke maker's editor, the strong model, has already compared every one of its
+            # scripts with all earlier jokes: his word stands, and this check is for stories written in the run.)
+            if not ready_script(story.get("theme")) and repeat_of(story, cb.load_history()):
                 cb.log(f"Draft {attempt}: '{story['title']}' rejected: this joke was made before. The next one is taken")
                 _SET_ASIDE.add(str(story.get("theme", ""))[:69])
                 note_aside(story, "the same joke as an earlier video", final=True)  # (else a paid writing call
