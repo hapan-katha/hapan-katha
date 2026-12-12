@@ -1363,6 +1363,62 @@ STAGE_SAYS = {"idle": "stands and talks", "point": "points", "shrug": "shrugs", 
 #    may write up to two again, curing the complaint (an order is tried twice at most).
 SCRIPT_LOG = "scripts_log.json"
 LOG_KEEPS = 40
+
+# WHAT THE PAGE'S OWN VIEWERS WATCHED (Facebook, 11 Dec 2026). Two retention curves were compared: the mango video
+# (15,200 views) loses half its viewers in the first 6 seconds like every reel, and then HOLDS them (46% are still
+# there at 0:30, an average viewer stays 22 s); the road video (1,800 views) loses them steadily and a third of
+# the rest in its last ten seconds (16 s). The opening was the same (both have the cold open; 49% and 55% pass
+# three seconds). So what decides is the joke itself, and the four that went far have one thing in common that
+# the others lack. The writer and the editor are told, as long as the bot cannot read the page's results itself
+# (the Page token has no read_insights).
+WATCHED_MANY = (
+    "bring the cheapest mangoes -> a basket of rotten black ones (15,200 views; an average viewer stayed 22 s)",
+    "don't let the fire go out -> they burn the broom, the stools, the mat and his walking-stick rack (13,200)",
+    "take the umbrella -> he walks home soaked, the umbrella closed under his arm (11,600)",
+    "wash everything in the kitchen -> the sugar pot and the tea-leaf pot are washed too (6,200)")
+WATCHED_FEW = (
+    "do exactly as I do -> they fall when he falls (4,200)",
+    "don't move from here until I come -> they stand on the same spot all night (3,500)",
+    "cross the road carefully -> a long jump into the ditch (1,800; an average viewer stayed 16 s)",
+    "don't go anywhere without telling me -> they wake him again and again (900)",
+    "never let go of the goat's rope -> towed behind the goat (600)",
+    "keep your mouths shut -> they hum while a cow eats the garden (300)")
+WATCHED_LESSON = ("In every video our viewers stayed for, an everyday THING that everybody handles (food, firewood, an "
+                  "umbrella, sugar) is SPOILED, WASTED or USED THE WRONG WAY, worse at every step, and one look at the "
+                  "picture shows what went wrong. The ones they left are about what people do with their bodies "
+                  "(waiting, standing, falling, jumping, waking somebody, being pulled along): there is no spoiled "
+                  "thing to look at.")
+
+
+def watched_note():
+    return ("\nWHAT OUR OWN VIEWERS WATCHED (Facebook). Watched by many:\n" + "\n".join("- " + w for w in WATCHED_MANY)
+            + "\nWatched by few:\n" + "\n".join("- " + w for w in WATCHED_FEW)
+            + "\nTHE LESSON: " + WATCHED_LESSON + " Write the first kind.\n")
+
+
+# THE DEED IN ONE PICTURE (two of the bot's own scripts passed the editor and were stopped by the storyboard, each
+# after three paid calls: the rice pot, whose "key moment" was a sentence about three pictures at once (a lantern,
+# staring, the rice burnt black: no single frame shows that), and the oil cakes, where the narrator tells the deed
+# and nothing shows it). For a script of the joke maker the key moment is now what its own picture of a disciple
+# doing the deed shows, word for word; and the oil cakes get the picture they lacked. (A joke the pictures refused
+# is remembered by the print of its script: these two start afresh.)
+STOCK_CARDS = {"කැවුම් ටිකට අත තියන්න එපා": {4: "@Golaya2: bending over a clay platter of golden oil cakes on a kitchen "
+                                                 "table and biting one with his mouth, both hands held behind his back"}}
+
+
+def deed_in_view(story, saying=""):
+    """A joke maker's script: the missing picture of the deed put in, and the key moment taken from the first
+    picture that shows a disciple doing it."""
+    lines = [b for sc in story.get("scenes") or [] for b in sc.get("beats") or []]
+    for n, card in (STOCK_CARDS.get(saying) or {}).items():
+        if n < len(lines) - 1 and not lines[n].get("insert"):
+            lines[n]["insert"] = card
+    for b in lines[2:-1]:
+        m = re.match(r"@(Golaya2?)\s*:\s*(.+)", str(b.get("insert") or ""))
+        if m:
+            story["key_moment"] = f"{m.group(1)} {m.group(2).strip()}"[:200]
+            break
+    return story
 FIRST_BATCH = (("ගෙදර දොර බලාගන්න", 9, 8, 6, 7), ("බත් මුට්ටිය ටිකක් බලන්න", 8, 8, 7, 5),   # 8 Dec 2026, from the run's log:
                ("අත පය දිග ඇරලා වැඩ කරන්න", 8, 6, 5, 5), ("අද වැඩේ ඉහළින්ම කරන්න", 8, 7, 5, 6),  # real, misread, natural, funny
                ("කළේ කට කපලා පුරවන්න", 9, 8, 5, 7))
@@ -1418,7 +1474,7 @@ def tried_orders(log=None):
         m = x.get("marks") or {}
         why = str(x.get("why") or "")
         bad_order = (x.get("verdict") == "unusable" and why.startswith(ORDER_ITSELF)) \
-            or (x.get("verdict") == "thrown" and (why.startswith(("the same trick", "needs another person"))
+            or (x.get("verdict") == "thrown" and (why.startswith(("the same trick", "needs another person", "pull "))
                                                   or min(float(m.get("real") or 0), float(m.get("misread") or 0)) < 7))
         if bad_order or len(xs) >= 2:
             dead.append((order, str(x.get("editor") or "").strip()[:200] or why or _complaint(x)))
@@ -1427,10 +1483,11 @@ def tried_orders(log=None):
     return dead, again
 
 
-def reword(j, better):
-    """The editor's better wording put on a script's lines; returns how many lines were changed. The first line
-    (the order) and the last (the proud answer) stay as they are, and a new wording is not taken when a thing held
-    in that scene would no longer be named or the master's cry of finding out would be gone."""
+def reword(j, better, changed=None):
+    """The editor's better wording put on a script's lines; returns how many lines were changed (their numbers,
+    counted from 1, go into `changed`). The first line (the order) and the last (the proud answer) stay as they
+    are, and a new wording is not taken when a thing held in that scene would no longer be named or the master's
+    cry of finding out would be gone."""
     if not isinstance(better, dict):
         return 0
     script = j["script"]
@@ -1456,6 +1513,8 @@ def reword(j, better):
             b["text"] = old
             continue
         done += 1
+        if changed is not None:
+            changed.add(n + 1)
     if done:
         words = {w.strip("!?.,") for _, b in rows for w in b["text"].split()}
         script["highlights"] = [w for w in script.get("highlights") or [] if w in words] \
@@ -1524,6 +1583,8 @@ def refill_scripts(hist):
         learned = ("\nWHAT OUR VIEWERS REALLY WATCHED (average seconds watched): "
                    + "; ".join(f"{o['title']} = {o['seconds']}s" for o in ranked[:8])
                    + ". Write jokes of the kind at the front of this list.\n")
+    else:
+        learned = watched_note()
     ask = f"""You write the scripts of a Sinhala cartoon series loved in Sri Lanka: Mahadenamutta, a pompous old village
 teacher of the kings' time, and his two eager, foolish disciples Golaya and Golaya2. Each script is one 35 to 45
 second video. You write EVERYTHING the cartoon needs: every spoken line, what each person does while it is spoken,
@@ -1639,10 +1700,15 @@ chair; "lies fallen" is on the ground. Mark each script honestly:
  "real" 1-10: do Sinhala people really say this order at home in everyday life?
  "misread" 1-10: is the word-for-word reading natural, something a listener gets at once (10), or forced (1)?
  "funny" 1-10: would a Sri Lankan viewer laugh?
+ "pull" 1-10: will a viewer who saw the first step stay to see the next? {WATCHED_LESSON} Give 8 or more when
+   a thing everybody knows is spoiled, wasted or used the wrong way, worse at every step, each step a new
+   picture; 4 or less when the deed is waiting, staring, standing, sleeping or the same picture three times.
  "better": you are the editor, so mend the talk yourself. For every line that sounds stiff, bookish or translated,
    write it the way a villager would really say it: {{"<line number>": "<the new Sinhala line>"}}. Keep its
    meaning and every THING it names, 3 to 9 words, plain spoken Sinhala. Never touch the first line (the order)
    or the last line (the proud answer). {{}} when the lines are fine. Mark the script WITH your better lines in.
+   For EVERY line you list under "unseen" you must also give a better line here that says only what its SEEN
+   part shows: a script with a line that still tells what nobody sees is thrown away.
  "natural" 1-10: do the lines (with yours in) sound like villagers really talking, and does Mahadenamutta find
    out the way it would really happen (not asking about the spoiled thing out of nowhere)?
  "unseen": the numbers of the lines whose words say something the viewer does NOT see (not in the action, not in
@@ -1660,7 +1726,7 @@ NEW SCRIPTS:
 {chr(10).join(script_sheet(k, j) for k, j in enumerate(new))}
 EARLIER JOKES (the order: what they did):
 {chr(10).join(f"E{k + 1}. {m}" for k, m in enumerate(made))}
-Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "better": {{}}, "natural": 0, "unseen": [], "others": false, "repeat": "", "why": ""}}]}}""",
+Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "pull": 0, "better": {{}}, "natural": 0, "unseen": [], "others": false, "repeat": "", "why": ""}}]}}""",
                            temperature=0.2) or {}).get("marks") or []
     except Exception as e:
         cb.log(f"The scripts' editor could not be asked ({e}): the new scripts are not used")
@@ -1675,6 +1741,7 @@ Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "be
         try:
             i = int(m.get("i"))
             n = {k: float(m.get(k) or 0) for k in ("real", "misread", "funny", "natural")}
+            pull = float(m.get("pull") if m.get("pull") not in (None, "") else 7)  # (an answer in the old form has none)
             unseen = [x for x in (m.get("unseen") or [])] if isinstance(m.get("unseen"), list) else []
         except (TypeError, ValueError, AttributeError):
             continue
@@ -1684,19 +1751,24 @@ Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "be
         name = new[i]["saying"]
         page[i] = {"day": day, "order": name, "en": new[i]["text"].split("(", 1)[-1].split(")")[0][:80],
                    "verdict": "thrown", "why": "", "editor": re.sub(r"\s+", " ", str(m.get("why") or "")).strip()[:200],
-                   "marks": {**{k: round(v) for k, v in n.items()}, "unseen": unseen[:6]},
+                   "marks": {**{k: round(v) for k, v in n.items()}, "pull": round(pull), "unseen": unseen[:6]},
                    "lines": script_sheet(i, new[i]).splitlines()[1:]}  # (as the editor read it)
+        cured = set()  # a line that told what nobody sees and that the editor said anew is cured
+        reword(json.loads(json.dumps(new[i])), m.get("better"), cured)
+        left = [x for x in unseen if not (re.search(r"\d+", str(x)) and int(re.search(r"\d+", str(x)).group()) in cured)]
         if re.fullmatch(r"E\d+", rep):
             why = f"the same trick as {rep}"
             page[i]["why"] = why + (": " + made[int(rep[1:]) - 1][:60] if 0 < int(rep[1:]) <= len(made) else "")
         elif m.get("others"):
             why = "needs another person"
-        elif len(unseen) > 1:
-            why = f"lines {', '.join(str(x) for x in unseen[:4])} are not seen"
+        elif left:
+            why = f"line{'s' if len(left) > 1 else ''} {', '.join(str(x) for x in left[:4])} tell{'' if len(left) > 1 else 's'} what is not seen"
         elif min(n["real"], n["misread"], n["natural"]) < 7 or n["funny"] < 6:
             why = f"real {n['real']:.0f}, misread {n['misread']:.0f}, natural {n['natural']:.0f}, funny {n['funny']:.0f}"
+        elif pull < 6:
+            why = f"pull {pull:.0f}: little to look at (no thing that is spoiled a little more at every step)"
         else:
-            good.append((sum(n.values()) - len(unseen), i, rep, m.get("better")))
+            good.append((sum(n.values()) + min(pull, 10) - len(unseen), i, rep, m.get("better")))
             continue
         page[i]["why"] = page[i]["why"] or why
         lost.append(f"{name} ({why})")
@@ -2724,7 +2796,7 @@ def ready_script(theme):
             return story
     own = bank_joke(theme)  # a joke of the bot's own joke maker, written as a whole script
     if own and isinstance(own.get("script"), dict) and own["script"].get("scenes"):
-        story = json.loads(json.dumps(own["script"]))
+        story = deed_in_view(json.loads(json.dumps(own["script"])), own.get("saying") or "")
         story["hashtags"] = [PAGE_TAG, "#Mahadenamutta", "#SinhalaCartoon"]
         return story
     return None
