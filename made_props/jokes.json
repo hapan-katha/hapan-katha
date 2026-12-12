@@ -1865,5 +1865,396 @@
     }
    ]
   }
+ },
+ {
+  "text": "'ළිඳෙන් වතුර අදින්න!' (draw water from the well -> they drag the bucket through dirt): the disciples dragging the water pot along the dusty village road until empty. Proud answer: 'ඔබතුමා කිව්වේ ළිඳෙන් වතුර අදින්න කියලනේ!'",
+  "saying": "ළිඳෙන් වතුර අදින්න",
+  "moment": "the disciples dragging the water pot along the dusty village road until empty",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-12",
+  "script": {
+   "title": "ළිඳෙන් වතුර අදින්න!",
+   "hook": "වතුර කළය හිස්!",
+   "hook_options": [],
+   "highlights": [
+    "අදින්න",
+    "ළිඳෙන්",
+    "වතුර",
+    "කළය",
+    "හත්වලාමේ"
+   ],
+   "post_title": "ළිඳෙන් වතුර අදින්න කිව්වාම ගෝලයෝ කරපු මහා විකාරේ! 😂🪣",
+   "caption": "ගුරුතුමාට පිපාසෙට වතුර උගුරක් බොන්න හිතුණාම තමයි වැඩේ දැනගත්තේ! ඔයාගේ යාළුවොත් මේ වගේද? 😂",
+   "key_moment": "the disciples dragging the water pot along the dusty village road until empty",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, මම එනකම් ළිඳෙන් වතුර අදින්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! අපි හොඳට වතුර අදින්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "old village road",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "narrator",
+       "text": "දෙන්නා ළිඳෙන් කළයක් පිරෙන්න වතුර ගත්තා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a round brown clay pot brimming with clear water resting beside an ancient stone well",
+       "prop": "clay_pot",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "ලණුවක් බැඳලා මේක පාර දිගේ අදිමු!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "lightbulb",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "කළය බිම දිගේ අදිද්දී වතුර හැලිලා ගියා!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "walk",
+       "event": "none",
+       "pause": false,
+       "insert": "@Golaya: pulling a heavy brown clay pot on a coir rope along a dusty dirt road, water spilling out",
+       "reactions": {
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "අම්මෝ, ගමනක් ගිහින් ආවම හරි වතුර තිබහයි!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "sad",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගෝලයා ගෙනාවේ පස් ගෑවුණු හිස් කළයක්.",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a scraped empty brown clay water pot lying on its side covered in dry red dirt",
+       "prop": "clay_pot",
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! මේ කළයේ වතුර බිඳක් නෑනේ!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ ළිඳෙන් වතුර අදින්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "text": "'ගේ අතුගාලා දාන්න!' (sweep the house thoroughly -> they sweep everything out to the garbage): the disciples sweeping all household mats and clay pots into the garden garbage heap. Proud answer: 'ඔබතුමා කිව්වේ ගේ අතුගාලා දාන්න කියලනේ!'",
+  "saying": "ගේ අතුගාලා දාන්න",
+  "moment": "the disciples sweeping all household mats and clay pots into the garden garbage heap",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-12",
+  "script": {
+   "title": "ගේ අතුගාලා දාන්න!",
+   "hook": "මුළු ගේම හිස්!",
+   "hook_options": [],
+   "highlights": [
+    "අතුගාලා",
+    "කුණු",
+    "හත්වලාමේ"
+   ],
+   "post_title": "ගේ අතුගාලා දාන්න කිව්වාම ගෝලයෝ කරපු මහා විනාසේ! 😂🧹",
+   "caption": "ගුරුතුමා ගෙට ගොඩවුණාම පුටුවක්වත් හොයාගන්න තිබුණේ නෑ! ඔයාගේ ගෙදරත් මේ වගේ වැඩකාරයෝ ඉන්නවද? 😂",
+   "key_moment": "the disciples sweeping all household mats and clay pots into the garden garbage heap",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "inside an old mud hut",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, මම එනකම් ගේ අතුගාලා දාන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! අපි හොඳටම අතුගාලා දාන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "inside an old mud hut",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "narrator",
+       "text": "දෙන්නා ඉදල අරගෙන දූවිලි ඔක්කොම එළියට අතුගෑවා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a simple woven palm broom sweeping fine grey dust across the earthen floor of an ancient village room",
+       "prop": "broom",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "දැන් පැදුරුයි වළනුයි ඔක්කොම කුණු ගොඩට අතුගාමු!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "lightbulb",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "දෙන්නා ගෙදර තිබුණු හැම දේම කුණු ගොඩට දැම්මා!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Golaya: eagerly sweeping woven reed mats and clay cooking pots out the doorway into a garden trash heap",
+       "reactions": {
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    },
+    {
+     "place": "inside an old mud hut",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "මම ආවා! ගේ හොඳට අතුගාලා ඇති නේද?",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගේ ඇතුළේ පැදුරක්වත් නැතිව හිස් බිම විතරයි තිබුණේ.",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "an entirely empty mud hut room with bare earthen walls and swept bare floor without any furniture",
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! මගේ බඩු මුට්ටු ඔක්කොම කෝ?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ ගේ අතුගාලා දාන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    }
+   ]
+  }
  }
 ]
