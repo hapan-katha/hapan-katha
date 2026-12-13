@@ -1078,7 +1078,14 @@ Return ONLY JSON: {{"jokes": [{{"order": "the exact Sinhala words, ending with !
 (a master's order taken word for word by his foolish disciples), mark honestly:
  "real" 1-10: do Sinhala people really say this order at home in everyday life?
  "misread" 1-10: is the word-for-word reading natural, something a listener gets at once (10), or forced (1)?
- "funny" 1-10: would a Sri Lankan viewer laugh?
+ "funny" 1-10: THE LAUGH TEST, as a viewer who has already seen twenty of these videos and knows their shape.
+   9-10: he laughs aloud and sends it to a friend. 7-8: one real laugh: a line or a picture he did not see
+   coming. 5-6: he smiles; once he had heard the order he knew every step. 3-4: flat: a pun, played once. Give 7
+   or more ONLY when all three are there: (a) the deed GROWS: at least two different things are seen spoiled,
+   the second worse than the first (one deed told once is 5 at most); (b) a disciple SAYS his silly reason
+   aloud, and it follows from the order's words; (c) THE BUTTON: after the proud answer come one or two lines
+   that are a NEW laugh (Mahadenamutta's wail, a disciple's cheerful bright side or eager offer), not an
+   explanation and not the proud answer said again.
  "showable" 1-10: can every step be shown with simple pictures of things?
  "others": true if the story needs any person besides Mahadenamutta and the two disciples.
  "repeat": the page has made the EARLIER jokes listed at the end. Write the earlier joke's number (E1, E2...) or
@@ -1156,7 +1163,12 @@ STAGE_PROPS = {"clay_pot": "මුට්ටිය / කළය / වළං", "bro
 CAST3 = ("Mahadenamutta", "Golaya", "Golaya2")
 BAIT = re.compile(r"share|tag|comment|follow|like|subscribe|ෂෙයා|ශෙයා|ටැග්|කමෙන්ට්|කොමෙන්ට්|ෆලෝ|ෆොලෝ|ලයික්", re.I)
 # The two scripts shown to the writer in full (both published; the second is the one the owner called "super").
+EXAMPLES = ("ලාභම අඹ", "සරම ටිකක් කපන්න")  # (until 13 Dec 2026: the washing and the "tell me first" scripts)
 EXAMPLE_NOTES = {
+    "ලාභම අඹ": ("bring the cheapest mangoes -> they pass the good ones by and bring rotten ones that cost nothing",
+                "the disciples picking a heap of thrown-away rotten mangoes"),
+    "සරම ටිකක් කපන්න": ("cut the sarong a little -> each cuts a little, turn by turn, until a rag is left",
+                        "Mahadenamutta holding up the tiny rag that is left of his sarong"),
     "හැම දේම හෝදලා": ("clean the kitchen -> they wash the sugar pot and the tea pot too",
                       "the disciples washing the sugar and the tea leaves away"),
     "මට නොකියා": ("tell me before you go anywhere -> they wake him to report every single step",
@@ -1179,6 +1191,8 @@ def writer_form(key):
         out["scenes"].append({"place": sn["place"], "light": sn["light"], "characters": sn["characters"],
                               "beats": [{k: v for k, v in b.items() if (k, v) not in (("event", "none"), ("pause", False))}
                                         for b in sn["beats"]]})
+    for b in EXAMPLE_BUTTONS.get(key) or []:  # (a video made before the button existed is shown with one)
+        out["scenes"][-1]["beats"].append({k: v for k, v in b.items() if (k, v) not in (("event", "none"), ("pause", False))})
     return out
 
 
@@ -1281,17 +1295,26 @@ def script_from(it, known):
                 line["together"] = to_
         scenes.append({"place": sn["place"], "light": sn.get("light") if sn.get("light") in STAGE_LIGHTS else "day",
                        "characters": chars, "beats": beats})
-    if not 8 <= len(lines) <= 11:
-        return None, f"{len(lines)} lines (8 to 11 are needed)"
-    first, last = lines[0], lines[-1]
+    if not 8 <= len(lines) <= 12:
+        return None, f"{len(lines)} lines (8 to 12 are needed)"
+    first = lines[0]
     if first["speaker"] != "Mahadenamutta" or saying not in first["text"]:
         return None, "the first line is not Mahadenamutta giving the order in its exact words"
-    said = [w for w in _si_words(saying) if w in last["text"]]
-    if last["speaker"] not in ("Golaya", "Golaya2") or "කිව්වේ" not in last["text"] \
-            or len(said) < max(2, len(_si_words(saying)) // 2):
+    proud = lambda b: b["speaker"] in ("Golaya", "Golaya2") and "කිව්වේ" in b["text"] \
+        and len([w for w in _si_words(saying) if w in b["text"]]) >= max(2, len(_si_words(saying)) // 2)
+    # the proud answer is the last line, or THE BUTTON follows it: Mahadenamutta's wail, then a disciple's reply
+    at = next((k for k in range(len(lines) - 1, max(len(lines) - 4, 1), -1) if proud(lines[k])), None)
+    if at is None:
         return None, "the last line is not a disciple's proud answer with the order's words"
+    last, button = lines[at], lines[at + 1:]
+    if button and (button[0]["speaker"] != "Mahadenamutta"
+                   or len(button) == 2 and button[1]["speaker"] not in ("Golaya", "Golaya2")):
+        return None, "after the proud answer only the button may come (Mahadenamutta's wail, then a disciple's reply)"
+    for b in button:  # (the button is talk: no picture)
+        if b.pop("insert", None):
+            cards -= 1
     if not any(b["speaker"] == "Mahadenamutta" and (b["emotion"] in ("shocked", "angry", "crying")
-                                                     or FINDS_OUT.search(b["text"])) for b in lines[2:-1]):
+                                                     or FINDS_OUT.search(b["text"])) for b in lines[2:at]):
         return None, "Mahadenamutta never finds out"
     if cards < 2:
         return None, f"{cards} usable picture card(s) (2 are needed)"
@@ -1317,7 +1340,7 @@ def script_from(it, known):
     en = g("order_en")[:80].replace("(", "").replace(")", "").replace("'", "") or "an everyday order taken word for word"
     return {"text": f"'{saying}!' ({en}): {moment}. Proud answer: '{last['text']}'", "saying": saying,
             "moment": moment, "key": "", "find": "", "after": "", "away": False,
-            "made": time.strftime("%Y-%m-%d"), "script": script}, ""
+            "made": time.strftime("%Y-%m-%d"), "craft": CRAFT, "script": script}, ""
 
 
 def script_sheet(n, j):
@@ -1363,6 +1386,8 @@ STAGE_SAYS = {"idle": "stands and talks", "point": "points", "shrug": "shrugs", 
 #    may write up to two again, curing the complaint (an order is tried twice at most).
 SCRIPT_LOG = "scripts_log.json"
 LOG_KEEPS = 40
+CRAFT = 2      # how the joke maker writes: 2 = three growing steps, the fools' reasons aloud, the button (13 Dec 2026)
+FUNNY_MIN = 7  # the editor's laugh test a script must pass (6 until 13 Dec 2026)
 
 # WHAT THE PAGE'S OWN VIEWERS WATCHED (Facebook, 11 Dec 2026). Two retention curves were compared: the mango video
 # (15,200 views) loses half its viewers in the first 6 seconds like every reel, and then HOLDS them (46% are still
@@ -1455,8 +1480,8 @@ def _complaint(x):
         return "several lines said things the viewer could not see"
     if float(m.get("natural") or 0) < 7:
         return "the lines did not sound like villagers talking, or he found out in a way that would not happen"
-    if float(m.get("funny") or 0) < 6:
-        return "not funny enough: the three steps did not grow into a real disaster"
+    if float(m.get("funny") or 0) < FUNNY_MIN:
+        return "not funny enough: the deed did not grow step by step, the fools gave no silly reason, or no button"
     return str(x.get("why") or "a weak script")[:120]
 
 
@@ -1493,14 +1518,18 @@ def reword(j, better, changed=None):
     script = j["script"]
     rows = [(sn, b) for sn in script["scenes"] for b in sn["beats"]]
     new_word = {pr["name"]: pr["word"] for pr in script.get("new_props") or [] if isinstance(pr, dict)}
+    proud = max((k for k, (_, b) in enumerate(rows) if b["speaker"] in ("Golaya", "Golaya2") and "කිව්වේ" in b["text"]),
+                default=len(rows) - 1)
+    if proud < len(rows) - 3:  # (a "කිව්වේ" somewhere in the middle is not the proud answer)
+        proud = len(rows) - 1
     found = lambda: any(b["speaker"] == "Mahadenamutta" and (b["emotion"] in ("shocked", "angry", "crying")
-                                                           or FINDS_OUT.search(b["text"])) for _, b in rows[2:-1])
+                                                           or FINDS_OUT.search(b["text"])) for _, b in rows[2:proud])
     done = 0
     for k, text in better.items():
         m = re.search(r"\d+", str(k))
         text = re.sub(r"\s+", " ", str(text or "")).strip().strip('"“”')
         n = int(m.group()) - 1 if m else -1
-        if not 0 < n < len(rows) - 1 or FOREIGN.search(text) or re.search(r"[A-Za-z]", text) or BAIT.search(text) \
+        if not 0 < n < len(rows) or n == proud or FOREIGN.search(text) or re.search(r"[A-Za-z]", text) or BAIT.search(text) \
                 or not 2 <= len(text.split()) <= 10 or not _si_words(text) or text == rows[n][1]["text"]:
             continue
         sn, b = rows[n]
@@ -1540,14 +1569,18 @@ def refill_due(hist):
     """Is it time to write new scripts? When few unused jokes are left (one try a day), or none (every run)."""
     if _REFILLED or not auto_jokes_on() or not scripts_on() or not focus_on() or cb.OFFLINE:
         return False
-    left = len(open_jokes(hist))
+    waiting = open_jokes(hist)
+    # (scripts written in an older craft are the reserve, filmed last: they do not count as stock, or a week of
+    # them would keep the joke maker from writing in the new craft at all)
+    older = {j["text"] for j in joke_bank() if int(j.get("craft") or 1) < CRAFT}
+    left = len([t for t in waiting if t not in older])
     if left > REFILL_AT:
         return False
     try:
         day = json.loads((PROP_DIR / REFILL_FILE).read_text(encoding="utf-8")).get("day")
     except (OSError, ValueError, AttributeError):
         day = None
-    return left == 0 or day != time.strftime("%Y-%m-%d")
+    return not waiting or day != time.strftime("%Y-%m-%d")
 
 
 def refill_scripts(hist):
@@ -1592,15 +1625,28 @@ and the painted pictures. Nobody corrects your script afterwards: it is filmed e
 
 THE JOKE (always this shape):
 1. THE ORDER: Mahadenamutta says an everyday order in 2 to 6 Sinhala words, something people really say at home.
-   Its words can ALSO be taken word for word in a second way, and an eager fool would really take them so.
+   Its words can ALSO be taken word for word in a second way, or ONE of its words can be overdone ("the CHEAPEST
+   mangoes", "cut it A LITTLE"), and an eager fool would really take them so.
    Bad: an order nobody would misread; a forced pun; an idiom only a book uses.
 2. A disciple's eager yes ("හරි ගුරුතුමනි! ...").
-3. THREE STEPS, each bigger than the one before, one short line each.
+3. THE DEED GROWS IN THREE STEPS, each worse than the one before and each a NEW thing to look at. Never one deed
+   told once, never "everything": name the exact thing each time, and let the last be the one Mahadenamutta
+   will miss most. Before a step a disciple SAYS HIS REASON aloud: silly, but it follows from the order's words
+   ("bruised mangoes are cheap. But let us find cheaper ones!"). The laugh is in how sure of themselves they are.
 4. Mahadenamutta FINDS OUT THE WAY IT WOULD REALLY HAPPEN: he comes back pleased and praises them, or he needs the
    thing ("එහෙනම් අපි තේ එකක් බොමුද?" and then the sugar pot is empty). He never asks about the spoiled thing out
-   of nowhere. Then his shocked line, starting "හත්වලාමේ!".
-5. THE LAST LINE is Golaya's proud answer: "ඔබතුමා කිව්වේ <the order's own words> කියලනේ!" (closeup, smug, shrug).
-Natural spoken Sinhala, the way villagers talk; 3 to 9 words a line; 9 or 10 lines; nothing rude; nobody hurt; no
+   of nowhere. Then his shocked line, starting "හත්වලාමේ!", with a funny word of his own for the disaster ("is
+   this my sarong? It looks like a handkerchief!").
+5. THE PROUD ANSWER: Golaya: "ඔබතුමා කිව්වේ <the order's own words> කියලනේ!" (closeup, smug, shrug).
+6. THE BUTTON: the last laugh, the one the viewer did not see coming. Two short lines after the proud answer.
+   Mahadenamutta wails what the disaster does to HIM ("what do I wear to the wedding now?"), and a disciple
+   answers at once, cheerful, with a bright side or an eager offer that shows he has learnt nothing ("as a
+   handkerchief it is exactly the right length, master!"). The button is plain talk about what was already
+   seen: it never tells of another deed, never explains the joke, never says the proud answer again.
+Our viewers know this shape by heart, so the laughs must be in the LINES: short, sure of themselves, each with one
+exact thing in it. The narrator speaks only where a picture needs him (three lines at most), dry, never
+explaining; everything else the three say themselves.
+Natural spoken Sinhala, the way villagers talk; 3 to 9 words a line; 10 to 12 lines; nothing rude; nobody hurt; no
 religion, monks, temples, politics, caste or real people; old village life only (nothing modern).
 
 HOW OUR STAGE WORKS (the script must fit it, or the video shows something else than the words say):
@@ -1621,7 +1667,12 @@ HOW OUR STAGE WORKS (the script must fit it, or the video shows something else t
   Only things, animals and places in it, or ONE of our own men alone doing something (then start it with
   "@Golaya: ", "@Golaya2: " or "@Mahadenamutta: "). Say what IS in the picture, never what is missing; no insects;
   no exact numbers; one clear moment a painter can paint. Use 2 to 4 pictures a script: never on the first line,
-  never on two lines in a row, never on a line Mahadenamutta speaks, at most two "@" pictures.
+  never on two lines in a row, never on a line Mahadenamutta speaks, never on the button, at most two "@" pictures.
+- THE PICTURES OF ONE STORY SHOW ONE WORLD. Each is painted FROM the story's first picture, so the same thing in
+  the same place comes back changed. Name a place and a thing with the SAME English words every time, and say
+  what it looks like now: "a long white cloth on a reed mat, a strip cut off its end" ... "a short white cloth on
+  a reed mat beside a heap of cut strips". Never a new place for the same thing (a pot beside a well, later the
+  same pot on a village road), never two different-looking things for one thing.
 - THINGS IN A HAND: "prop" puts a thing into the FOCUS's hand from that line on: {'; '.join(f'{k} (when a line says {v})' for k, v in STAGE_PROPS.items())}.
   A script may also bring ONE new thing of its own in "new_props" (a single object a painter can paint on white:
   "name" in snake_case, "what" in 6 to 12 English words, "word" = its Sinhala word as a line says it). A thing is
@@ -1633,10 +1684,10 @@ HOW OUR STAGE WORKS (the script must fit it, or the video shows something else t
   says a thing is there when it is not drawn ("this mud is cold" while he stands there clean; "bananas on my head"
   with no bananas). The page owner throws away every video where a line is not seen.
 
-TWO FINISHED SCRIPTS OF THIS PAGE, exactly in the form you must return (both are used: learn the form and the
-rhythm, never reuse their jokes):
-{json.dumps(writer_form("හැම දේම හෝදලා"), ensure_ascii=False)}
-{json.dumps(writer_form("මට නොකියා"), ensure_ascii=False)}
+TWO FINISHED SCRIPTS OF THIS PAGE, exactly in the form you must return (the first is the video our viewers
+watched most; learn the form, the rhythm, the reasons said aloud and the button; never reuse their jokes):
+{json.dumps(writer_form(EXAMPLES[0]), ensure_ascii=False)}
+{json.dumps(writer_form(EXAMPLES[1]), ensure_ascii=False)}
 
 EVERYTHING THIS PAGE HAS MADE SO FAR (the order: what they did):
 {chr(10).join("- " + m for m in made)}
@@ -1699,14 +1750,22 @@ hand, an effect, and the painted PICTURE shown above the stage, if any. Nothing 
 chair; "lies fallen" is on the ground. Mark each script honestly:
  "real" 1-10: do Sinhala people really say this order at home in everyday life?
  "misread" 1-10: is the word-for-word reading natural, something a listener gets at once (10), or forced (1)?
- "funny" 1-10: would a Sri Lankan viewer laugh?
+ "funny" 1-10: THE LAUGH TEST, as a viewer who has already seen twenty of these videos and knows their shape.
+   9-10: he laughs aloud and sends it to a friend. 7-8: one real laugh: a line or a picture he did not see
+   coming. 5-6: he smiles; once he had heard the order he knew every step. 3-4: flat: a pun, played once. Give 7
+   or more ONLY when all three are there: (a) the deed GROWS: at least two different things are seen spoiled,
+   the second worse than the first (one deed told once is 5 at most); (b) a disciple SAYS his silly reason
+   aloud, and it follows from the order's words; (c) THE BUTTON: after the proud answer come one or two lines
+   that are a NEW laugh (Mahadenamutta's wail, a disciple's cheerful bright side or eager offer), not an
+   explanation and not the proud answer said again.
  "pull" 1-10: will a viewer who saw the first step stay to see the next? {WATCHED_LESSON} Give 8 or more when
    a thing everybody knows is spoiled, wasted or used the wrong way, worse at every step, each step a new
    picture; 4 or less when the deed is waiting, staring, standing, sleeping or the same picture three times.
  "better": you are the editor, so mend the talk yourself. For every line that sounds stiff, bookish or translated,
    write it the way a villager would really say it: {{"<line number>": "<the new Sinhala line>"}}. Keep its
-   meaning and every THING it names, 3 to 9 words, plain spoken Sinhala. Never touch the first line (the order)
-   or the last line (the proud answer). {{}} when the lines are fine. Mark the script WITH your better lines in.
+   meaning and every THING it names, 3 to 9 words, plain spoken Sinhala. The same way you may make a line
+   FUNNIER (a sharper word, a sillier reason, a better button). Never touch the first line (the order) or the
+   proud answer ("ඔබතුමා කිව්වේ ..."). {{}} when the lines are fine. Mark the script WITH your better lines in.
    For EVERY line you list under "unseen" you must also give a better line here that says only what its SEEN
    part shows: a script with a line that still tells what nobody sees is thrown away.
  "natural" 1-10: do the lines (with yours in) sound like villagers really talking, and does Mahadenamutta find
@@ -1763,7 +1822,7 @@ Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "pu
             why = "needs another person"
         elif left:
             why = f"line{'s' if len(left) > 1 else ''} {', '.join(str(x) for x in left[:4])} tell{'' if len(left) > 1 else 's'} what is not seen"
-        elif min(n["real"], n["misread"], n["natural"]) < 7 or n["funny"] < 6:
+        elif min(n["real"], n["misread"], n["natural"]) < 7 or n["funny"] < FUNNY_MIN:
             why = f"real {n['real']:.0f}, misread {n['misread']:.0f}, natural {n['natural']:.0f}, funny {n['funny']:.0f}"
         elif pull < 6:
             why = f"pull {pull:.0f}: little to look at (no thing that is spoiled a little more at every step)"
@@ -1780,13 +1839,14 @@ Return ONLY JSON: {{"marks": [{{"i": 0, "real": 0, "misread": 0, "funny": 0, "pu
             continue
         kept.add(i)
     keep = []
-    for _, i, _r, better in sorted(good, key=lambda g: g[:2], reverse=True):
+    for mark, i, _r, better in sorted(good, key=lambda g: g[:2], reverse=True):
         if i not in kept or len(keep) >= SCRIPTS_AT_ONCE:
             continue
         done = reword(new[i], better)
         if done:
             cb.log(f"The editor said {done} line(s) of '{new[i]['saying']}' in a more natural way")
         page[i].update(verdict="kept", why="", reworded=done)
+        new[i]["score"] = round(mark, 1)  # the editor's marks together: the best script is filmed first
         keep.append(new[i])
     for i, j in enumerate(new):  # (a script the editor gave no mark: thrown away, and said so)
         page.setdefault(i, {"day": day, "order": j["saying"], "verdict": "thrown", "why": "the editor gave it no mark",
@@ -1873,7 +1933,10 @@ def open_jokes(hist):
     free = [t for t in tales if f"classic: {t[:60]}" not in used
             and f"classic: {t[:60]}"[:69] not in _SET_ASIDE]
     fails = {t: aside_times(f"classic: {t[:60]}") for t in free}
-    return sorted((t for t in free if fails[t] < 2), key=lambda t: fails[t])  # (a stable sort)
+    # the hand-written list first, then the joke maker's scripts: those of the newest craft before the older
+    # ones, the editor's best mark first (with one video a day the best joke must not wait behind the stock)
+    rank = {j["text"]: (2 if int(j.get("craft") or 1) < CRAFT else 1, -float(j.get("score") or 0)) for j in joke_bank()}
+    return sorted((t for t in free if fails[t] < 2), key=lambda t: (fails[t],) + rank.get(t, (0, 0)))  # (stable)
 
 
 def classic_tale(hist):
@@ -1955,6 +2018,29 @@ SERIES_JOKES.sort(key=lambda t: any(k in t[:80] for k in ("කාවවත් �
 _again = next(t for t in SERIES_JOKES if "මම කරන දේම" in t[:40])  # (the told-again "do as I do" is made next:
 SERIES_JOKES.remove(_again)                                         # it stands right before the mangoes)
 SERIES_JOKES.insert(next(k for k, t in enumerate(SERIES_JOKES) if "ලාභම අඹ" in t[:40]), _again)
+
+
+# WRITTEN TO BE LAUGHED AT (owner, 13 Dec 2026: "these jokes are plain, like flat jokes. People must laugh. I
+# want really funny ones". He is right: in the joke maker's scripts the only joke was the misread order itself,
+# played once and told by the narrator; the viewer knew every step as soon as he had heard the order, and every
+# video ended on the same line). These two show the craft the joke maker now has to follow: the deed grows in
+# three steps, each a new picture; before a step a fool says his reason aloud; Mahadenamutta has a funny word of
+# his own for the disaster; and after the proud answer comes THE BUTTON, one more laugh the viewer did not see
+# coming. They stand at the end of the list (every other list joke is made), so they are filmed next.
+SERIES_JOKES += [
+    "'සරම ටිකක් කපන්න!' (cut the sarong a little = shorten it a bit): Mahadenamutta's new sarong is too long for "
+    "the wedding. Golaya cuts a little. Golaya2: he told me too, and cuts a little. Then both cut a little, turn "
+    "by turn, until a rag the size of a handkerchief is left. Proud answer: 'ඔබතුමා කිව්වේ සරම ටිකක් කපන්න "
+    "කියලනේ!' Button: 'how do I go to the wedding now?' / 'as a handkerchief it is exactly right, master!'",
+    "'ගෙට හුළං එන්න අරින්න!' (let some air into the house = open the window): they open the window; not enough "
+    "air, so they break a wall down and pull the thatch off the roof. He comes home, enjoys the breeze, and at "
+    "night it rains on him in his bed. Proud answer: 'ඔබතුමා කිව්වේ ගෙට හුළං එන්න අරින්න කියලනේ!' Button: 'I am "
+    "soaked and shivering!' / 'good, master: no need to walk to the well to bathe!'",
+]
+JOKE_KEYS.update({
+    "සරම ටිකක් කපන්න": (None, r"", "Mahadenamutta holding up the tiny rag that is left of his sarong"),
+    "හුළං එන්න අරින්න": (None, r"", "Golaya pulling the thatch off the roof of the hut that has one wall broken open"),
+})
 
 
 # Jokes in which Mahadenamutta is AWAY while the deed is done (he bathes, goes out, goes inside).
@@ -2779,6 +2865,122 @@ READY.update({
         ],
     },
 })
+SARONG_CUT = ("a long white cotton sarong cloth spread out on a woven reed mat, a narrow strip cut off its end, a "
+              "pair of iron scissors beside it")
+SARONG_SHORT = ("a short white cotton cloth on a woven reed mat beside a big heap of cut white cloth strips and a "
+                "pair of iron scissors")
+SARONG_RAG = ("@Mahadenamutta: holding up a tiny square rag of white cloth in front of him, staring at it with "
+              "shocked wide eyes")
+WIND_WINDOW = "a small open wooden window in the brown mud wall of a village hut, bright sunlight coming in through it"
+WIND_ROOF = ("@Golaya: pulling bundles of straw thatch off the roof of a small mud hut that has one wall broken "
+             "open, blue sky behind")
+WIND_RAIN = ("@Mahadenamutta: lying on a wooden bed inside a mud hut that has no roof, heavy rain falling on him "
+             "from the dark night sky, his face shocked")
+CARD_FALLBACK.update({
+    SARONG_RAG: "a tiny square rag of white cloth, no bigger than a handkerchief, lying on a woven reed mat beside a "
+                "big heap of cut white cloth strips and a pair of iron scissors",
+    WIND_ROOF: "a small mud hut with one wall broken open and its straw thatch roof pulled off, bundles of straw "
+               "lying on the ground, bare roof beams against a blue sky",
+    WIND_RAIN: "a wooden bed standing inside a mud hut that has no roof, heavy rain falling onto the bed from the "
+               "dark night sky, puddles on the floor",
+})
+READY.update({
+    "සරම ටිකක් කපන්න": {
+        "title": "සරම ටිකක් කපන්න!",
+        "hook": "සරම ලේන්සුවක් වුණා!",
+        "hook_options": [],
+        "highlights": ["සරම", "ටිකක්", "කැපුවා", "ලේන්සුවක්", "හත්වලාමේ"],
+        "post_title": "සරම ටිකක් කපන්න කිව්වාම ගෝලයෝ කරපු වැඩේ! 😂✂️",
+        "caption": "ටික ටික කපලා අන්තිමට ඉතුරු වුණේ ලේන්සුවක්! ඔයාගේ ඇඳුමක් කවුරුහරි මෙහෙම නරක් කරලා තියෙනවද? 😂",
+        "key_moment": "Mahadenamutta holding up the tiny rag that is left of his sarong",
+        "cold_line": 7,
+        "new_props": [],
+        "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [
+            {"place": "Mahadenamutta's veranda", "light": "day", "characters": _ALL, "beats": [
+                _line(_M, "ගෝලයෝ, දිග වැඩියි! මේ සරම ටිකක් කපන්න!", "medium", _M, "smug", "point",
+                      reactions={_G: "happy", _G2: "happy"}),
+                _line(_G, "හරි ගුරුතුමනි! ටිකක් කපන්නම්!", "full", _G, "happy", "celebrate",
+                      together=[_G2], reactions={_M: "smug", _G2: "happy"}),
+            ]},
+            {"place": "Mahadenamutta's veranda", "light": "day", "characters": [_G, _G2], "beats": [
+                _line(_G, "මෙන්න, මම ටිකක් කැපුවා!", "medium", _G, "happy", "idle", insert=SARONG_CUT,
+                      reactions={_G2: "happy"}),
+                _line(_G2, "ගුරුතුමා මටත් කිව්වනේ! මමත් ටිකක් කපන්නම්!", "medium", _G2, "smug", "point",
+                      event="lightbulb", reactions={_G: "happy"}),
+                _line("narrator", "ඊට පස්සේ දෙන්නා වාරෙන් වාරෙට ටික ටික කැපුවා.", "full", _G2, "happy",
+                      "celebrate", together=[_G], insert=SARONG_SHORT, reactions={_G: "happy"}),
+                _line(_G, "තව ටිකක්! තව ටිකක්! හරි, දැන් ලස්සනයි!", "medium", _G, "happy", "point", pause=True,
+                      reactions={_G2: "happy"}),
+            ]},
+            {"place": "Mahadenamutta's veranda", "light": "golden", "characters": _ALL, "beats": [
+                _line(_M, "කෝ මගේ සරම? මගුල් ගෙදර යන්න ඇඳගන්න ඕන!", "medium", _M, "happy", "arrive", label="හවස",
+                      reactions={_G: "happy", _G2: "happy"}),
+                _line("narrator", "ගුරුතුමාගේ අතට ලැබුණේ අල්ලක් තරම් රෙදි කෑල්ලක්!", "full", _M, "shocked",
+                      "tremble", insert=SARONG_RAG, reactions={_G: "happy", _G2: "happy"}),
+                _line(_M, "හත්වලාමේ! මේ මගේ සරමද? ලේන්සුවක් වගේනේ!", "medium", _M, "shocked", "tremble",
+                      pause=True, reactions={_G: "smug", _G2: "smug"}),
+                _line(_G, "ඔබතුමා කිව්වේ සරම ටිකක් කපන්න කියලනේ!", **_PROUD),
+                _line(_M, "අනේ! දැන් මම මගුල් ගෙදර යන්නේ කොහොමද?", "medium", _M, "crying", "dizzy",
+                      reactions={_G: "smug", _G2: "happy"}),
+                _line(_G2, "ලේන්සුවක් හැටියට නම් හරියටම හරි ගුරුතුමනි!", "closeup", _G2, "happy", "point",
+                      pause=True, reactions={_M: "crying", _G: "happy"}),
+            ]},
+        ],
+    },
+    "හුළං එන්න අරින්න": {
+        "title": "ගෙට හුළං එන්න අරින්න!",
+        "hook": "ගේ ඇතුළටම වහිනවා!",
+        "hook_options": [],
+        "highlights": ["හුළං", "බිත්තිය", "වහලෙත්", "වහිනවා", "හත්වලාමේ"],
+        "post_title": "ගෙට හුළං එන්න අරින්න කිව්වාම ගෝලයෝ කරපු වැඩේ! 😂🌧️",
+        "caption": "හුළං නම් හතර අතින්ම ආවා, වැස්සත් එක්කම! ඔයාගේ ගෙදරත් කියපු දේට වඩා වැඩිපුර කරන කෙනෙක් ඉන්නවද? 😂",
+        "key_moment": "Golaya pulling the thatch off the roof of the hut that has one wall broken open",
+        "cold_line": 7,
+        "new_props": [],
+        "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [
+            {"place": "inside an old mud hut", "light": "day", "characters": _ALL, "beats": [
+                _line(_M, "හරිම රස්නෙයි ගෝලයෝ! මම එනකම් ගෙට හුළං එන්න අරින්න!", "medium", _M, "smug", "point",
+                      reactions={_G: "happy", _G2: "happy"}),
+                _line(_G, "හරි ගුරුතුමනි! හොඳටම හුළං එන්න අරින්නම්!", "full", _G, "happy", "celebrate",
+                      together=[_G2], reactions={_M: "smug", _G2: "happy"}),
+            ]},
+            {"place": "inside an old mud hut", "light": "day", "characters": [_G2, _G], "beats": [
+                _line(_G2, "ජනේලේ ඇරියා. ඒත් හුළං මදි!", "medium", _G2, "sad", "idle", insert=WIND_WINDOW,
+                      reactions={_G: "sad"}),
+                _line(_G, "බිත්තිය හින්දයි හුළං එන්නේ නැත්තේ! ඒකත් කඩමු!", "medium", _G, "smug", "point",
+                      event="lightbulb", reactions={_G2: "happy"}),
+                _line("narrator", "දෙන්නා බිත්තියක් කඩලා, වහලෙත් ගලවලා දැම්මා!", "full", _G, "happy", "celebrate",
+                      together=[_G2], insert=WIND_ROOF, reactions={_G2: "happy"}),
+                _line(_G2, "දැන් නම් හතර අතින්ම හුළං එනවා!", "medium", _G2, "happy", "celebrate", pause=True,
+                      reactions={_G: "happy"}),
+            ]},
+            {"place": "inside an old mud hut", "light": "night", "characters": _ALL, "beats": [
+                _line(_M, "ආ, හොඳ හුළඟක්! අද නම් හොඳට නින්ද යයි!", "medium", _M, "happy", "arrive", label="රෑ",
+                      reactions={_G: "happy", _G2: "happy"}),
+                _line("narrator", "මහ රෑ වැස්සක් ආවා. ගුරුතුමා ඇඳේම තෙමුණා!", "full", _M, "shocked", "tremble",
+                      event="rain", insert=WIND_RAIN, reactions={_G: "happy", _G2: "happy"}),
+                _line(_M, "හත්වලාමේ! ගේ ඇතුළටම වහිනවා! කෝ වහලේ?", "closeup", _M, "shocked", "tremble",
+                      event="rain", pause=True, reactions={_G: "smug", _G2: "smug"}),
+                _line(_G, "ඔබතුමා කිව්වේ ගෙට හුළං එන්න අරින්න කියලනේ!", **dict(_PROUD, event="rain")),
+                _line(_M, "අනේ මෝඩයෝ! මම තෙමිලා හීතලේ වෙව්ලනවා!", "medium", _M, "crying", "tremble",
+                      event="rain", reactions={_G: "smug", _G2: "happy"}),
+                _line(_G2, "හොඳයිනේ ගුරුතුමනි! නාන්න ළිඳට යන්න ඕන නෑ!", "closeup", _G2, "happy", "point",
+                      event="rain", pause=True, reactions={_M: "crying", _G: "happy"}),
+            ]},
+        ],
+    },
+})
+# The button for an example of the writer's prompt that was filmed before the button existed (the mangoes).
+EXAMPLE_BUTTONS = {
+    "ලාභම අඹ": [
+        _line(_M, "අනේ! මේ මෝඩයෝ දෙන්නව කවුරුහරි නොමිලේ ගෙනියනවද?", "medium", _M, "crying", "dizzy",
+              reactions={_G: "smug", _G2: "happy"}),
+        _line(_G2, "නොමිලේ? එහෙනම් ලෝකේ ලාභම ගෝලයෝ අපි තමයි!", "closeup", _G2, "happy", "celebrate", pause=True,
+              reactions={_M: "crying", _G: "happy"}),
+    ],
+}
 READY_KEEP = ("shot", "focus", "emotion", "action", "event", "pause", "reactions", "together", "label", "prop",
               "give", "insert", "light")
 
@@ -2888,6 +3090,7 @@ Return ONLY JSON: {{"repeat": 0, "sure": 0, "why": ""}}  ("repeat": the number o
 
 def write_story():
     check_facebook_token()
+    new_look()
     hist = cb.load_history()
     recent = {h.get("theme") for h in hist[-30:]}
     fmt = pick_format()
@@ -3310,6 +3513,10 @@ def proud_answer(story):
     editor's polish once dropped it for a new ending (owner's reel, 5 Dec 2026: "wash everything" ended on "we threw
     the water in the yard"): if no line says it, it is added as the last line, by a disciple."""
     theme = str(story.get("theme") or "")
+    ready = ready_script(theme)
+    said = lambda st: [(b.get("speaker"), b.get("text")) for sc in st.get("scenes") or [] for b in sc.get("beats") or []]
+    if ready and said(ready) == said(story):  # a ready script, line for line (the button after its proud answer
+        return story                          # too): nothing is cut or added
     joke = next((j for j in all_jokes() if theme.startswith("classic: ") and j[:60] in theme), None)
     if not joke:
         return story
@@ -5680,7 +5887,9 @@ def cold_line(story):
     if isinstance(n, int) and 0 <= n < len(lines):
         return n
     best, at = 0, None
-    for i, b in enumerate(lines[:-1]):
+    end = max((i for i, b in enumerate(lines) if "කිව්වේ" in str(b.get("text") or "")
+               and b.get("speaker") in ("Golaya", "Golaya2") and i >= len(lines) - 3), default=len(lines) - 1)
+    for i, b in enumerate(lines[:end]):
         if i < 2:
             continue
         card = str(b.get("insert") or "")
@@ -6068,6 +6277,81 @@ def _fal_picture(desc, key):
         return None
 
 
+# ONE STORY, ONE LOOK (owner, 13 Dec 2026, about the well-water and the sweeping videos: "the pictures that come
+# are each different. In one story, when it says a well it must be THAT well: the same picture, where only the
+# thing changes. Now the pot stands beside one well, the next picture is another well, and the broken pot is not
+# even beside a well"). Every picture was painted from its own words alone, so every one was a new place. FLUX.2
+# klein can paint FROM a picture (input_image_0: the way our own men are painted from their portraits). So the
+# first good picture of things of a story is kept, and every later picture of that story is painted from it: the
+# same style, the same place, the same things, only what the new words say is different. Our own men's pictures
+# get it as a second picture (the place around them). The LAST try of every picture is painted the old way,
+# without it, so a story never has fewer pictures than before. The variable SAME_LOOK = no switches it off.
+_LOOK = {"first": None}
+LOOK_SIDE = 508  # (Cloudflare: "all input images must be smaller than 512x512")
+LOOK_FROM = ("Image 0 is an earlier picture of the SAME cartoon story. Paint the next picture of that story in "
+             "exactly its drawing style and colours. Every place and every thing that is also in image 0 (the same "
+             "well, the same pot, the same room, the same cloth, the same huts and trees behind) must look the same "
+             "and stand where it stood; only what the following words say is new or has changed. When the words "
+             "name another place, paint that place in the same style, with the same things in it. ")
+
+
+def look_on():
+    return (os.getenv("SAME_LOOK") or "yes").strip().lower() not in ("no", "off", "0", "false")
+
+
+def new_look():
+    """A new story begins: its pictures get a look of their own."""
+    _LOOK["first"] = None
+
+
+def _look_png():
+    """The story's first picture, small enough to be sent to the painter as a reference (or None)."""
+    from io import BytesIO
+    img = _LOOK["first"]
+    if img is None or not look_on():
+        return None
+    small = img.convert("RGB").copy()
+    small.thumbnail((LOOK_SIDE, LOOK_SIDE))
+    buf = BytesIO()
+    small.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def _cf_run(files, what):
+    """One call to FLUX.2 klein with form fields and reference pictures: the painted picture, or None."""
+    import base64
+    from io import BytesIO
+    r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{cb.CF_ACCOUNT_ID}/ai/run/{CARD_MODEL}",
+                      headers={"Authorization": f"Bearer {cb.CF_API_TOKEN}"}, timeout=180, files=files)
+    if not r.ok:
+        cb.log(f"{what}: Cloudflare HTTP {r.status_code} {r.text[:160]}")
+        return None
+    if r.headers.get("content-type", "").startswith("image"):
+        raw = r.content
+    else:
+        data = (r.json().get("result") or {}).get("image")
+        raw = requests.get(data, timeout=120).content if str(data).startswith("http") else base64.b64decode(data)
+    return Image.open(BytesIO(raw)).convert("RGB")
+
+
+def _cf_picture_like(desc, ref):
+    """A picture of things painted from the story's first picture (None when that cannot be done: the caller
+    then paints it from the words alone, as before)."""
+    if not (cb.CF_ACCOUNT_ID and cb.CF_API_TOKEN):
+        return None
+    try:
+        img = _cf_run({"prompt": (None, LOOK_FROM + cb.insert_prompt(desc)), "width": (None, str(PICTURE_SIZE[0])),
+                       "height": (None, str(PICTURE_SIZE[1])), "input_image_0": ("story.png", ref, "image/png")},
+                      "Picture from the story's first picture")
+    except Exception as e:
+        cb.log(f"Picture from the story's first picture failed ({type(e).__name__}: {e})")
+        return None
+    if img is not None:
+        cb.log(f"Painted picture from the story's first picture (same place, same things) with Cloudflare "
+               f"flux-2-klein-4b: {desc}")
+    return img
+
+
 def _cf_picture(desc):
     keep = cb.CF_MODELS
     cb.CF_MODELS = [m for m in keep if any(k in m[0] for k in CARD_MODELS)] or keep
@@ -6145,14 +6429,36 @@ def _ref_png(name):
 CARD_MODEL = "@cf/black-forest-labs/flux-2-klein-4b"  # takes reference pictures (input_image_0)
 
 
-def _cf_character_picture(name, action):
+def _cf_character_picture(name, action, place=None):
     """A card of one of OUR characters: FLUX.2 klein gets his own picture as a reference, so the card shows the same
-    round head, face and clothes (owner: "put a picture of him carrying the door on the card")."""
+    round head, face and clothes (owner: "put a picture of him carrying the door on the card"). `place`: the
+    story's first picture (PNG bytes): the place and the things around him are then painted from it."""
     import base64
     from io import BytesIO
     if not (cb.CF_ACCOUNT_ID and cb.CF_API_TOKEN):
         return None, None
     ref, ref_img = _ref_png(name)
+    if place:
+        prompt = (f"Flat 2D cartoon illustration from a children's TV cartoon. The main character is EXACTLY the "
+                  f"cartoon person in image 0: the same round bald head, the same simple face, the same clothes and "
+                  f"colours, the same thick dark outlines and flat colours, the same proportions (big round head, "
+                  f"thin stick arms and legs). Show him: {action}. He is the only person in the picture, seen whole "
+                  f"from head to feet, in the middle. Image 1 is an earlier picture of the same story: the place "
+                  f"and the things around him are the ones of image 1 (the same well, pot, room, huts, in the same "
+                  f"style and colours), changed only as the words say"
+                  f"{'; it is night: dark blue sky, soft moonlight' if re.search(r'night|moon', action, re.I) else ''}. "
+                  f"Landscape picture. No other people, no text, no letters, no temples or religious things.")
+        try:
+            img = _cf_run({"prompt": (None, prompt), "width": (None, str(PICTURE_SIZE[0])),
+                           "height": (None, str(PICTURE_SIZE[1])), "input_image_0": ("reference.png", ref, "image/png"),
+                           "input_image_1": ("story.png", place, "image/png")}, "Character card in the story's place")
+        except Exception as e:
+            cb.log(f"Character card in the story's place failed ({type(e).__name__}: {e})")
+            img = None
+        if img is not None:
+            cb.log(f"Painted character card of {name} in the place of the story's first picture with Cloudflare "
+                   f"flux-2-klein-4b: {action}")
+        return img, ref_img
     prompt = (f"Flat 2D cartoon illustration from a children's TV cartoon. The main character is EXACTLY the cartoon "
               f"person in the reference image: the same round bald head, the same simple face, the same clothes "
               f"and colours, the same thick dark outlines and flat colours, the same proportions (big round head, "
@@ -6202,10 +6508,14 @@ Return ONLY JSON: {{"same": true, "shows": true, "others": false, "text": false,
 
 
 def character_card(name, action):
-    """Two tries; a card that does not look like our character is never used (strangers confuse the viewer)."""
-    for attempt in (1, 2):
-        img, ref_img = _cf_character_picture(name, action)
+    """Two tries; a card that does not look like our character is never used (strangers confuse the viewer). When
+    the story has a first picture, one more try comes before them: him in that picture's place."""
+    place = _look_png()
+    for attempt, where in enumerate(((place,) if place else ()) + (None, None), 1):
+        img, ref_img = _cf_character_picture(name, action, where)
         if img is None:
+            if where:
+                continue  # (the try with two pictures gave nothing: he is painted as before)
             return None
         r = character_check(img, ref_img, name, action)
         if r is None:
@@ -6255,16 +6565,21 @@ def _insert_image(desc):
     paint = lambda d: (_fal_picture(d, key) if use_fal else None) or _cf_picture(d)
     text = desc
     for attempt in range(1, PICTURE_TRIES + 1):
-        img = paint(text)
+        ref = _look_png() if attempt < PICTURE_TRIES and not use_fal else None  # (the last try: the old way)
+        img = (_cf_picture_like(text, ref) if ref else None) or paint(text)
         if img is None:
             cb.log("No picture for this moment (the painter gave nothing): it stays on the stage")
             return None
         r = picture_check(img, desc)
         if r is None:
             cb.log("Picture check could not run: the picture is used as it is")
+            if _LOOK["first"] is None:
+                _LOOK["first"] = img
             return img
         if r.get("shows") and not r.get("people") and not r.get("text") and not r.get("religious"):
             cb.log(f"Picture check OK (try {attempt}): {r.get('sees', '')}")
+            if _LOOK["first"] is None:
+                _LOOK["first"] = img  # the story's later pictures are painted from this one
             return img
         why = ("a temple or other religious thing in it" if r.get("religious") else "people in it" if r.get("people")
                else "letters in it" if r.get("text") else "it does not show the idea")
