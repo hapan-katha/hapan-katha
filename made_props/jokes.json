@@ -2256,5 +2256,999 @@
     }
    ]
   }
+ },
+ {
+  "text": "'පොල් ටික ගාන්න!' (scrape coconut -> they smear coconut all over the kitchen): disciples smearing split coconut halves all over kitchen walls. Proud answer: 'ඔබතුමා කිව්වේ පොල් ටික ගාන්න කියලනේ!'",
+  "saying": "පොල් ටික ගාන්න",
+  "moment": "disciples smearing split coconut halves all over kitchen walls",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-13",
+  "script": {
+   "title": "පොල් ටික ගාන්න!",
+   "hook": "මුළු කුස්සියේම පොල්!",
+   "hook_options": [],
+   "highlights": [
+    "ගාන්න",
+    "පොල්",
+    "බිත්ති",
+    "හොද්ද",
+    "හත්වලාමේ"
+   ],
+   "post_title": "පොල් ටික ගාන්න කිව්වාම ගෝලයෝ කරපු පිස්සු වැඩේ! 😂🥥",
+   "caption": "හොද්ද හදන්න ආපු ගුරුතුමාට කුස්සිය දැකලා සිහි නැතිවුණා. ඔබත් මෙහෙම වැඩක් කරලා තියෙනවද? 😂",
+   "key_moment": "disciples smearing split coconut halves all over kitchen walls",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "old village kitchen",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, වෑංජනේට දාන්න පොල් ටික ගාන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! අපි හොඳට ගාන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "old village kitchen",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "narrator",
+       "text": "කුස්සියේ වළඳ ළඟ පොල් බෑ දෙක තියෙනවා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "two freshly cracked coconut halves with moist white flesh lying beside a dark cooking pot",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "ගාන්න කිව්වේ මෙන්න මෙහෙමයි!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගෝලයා බිත්තියේ හැමතැනම පොල් බෑය ඇතිල්ලුවා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Golaya: rubbing a white coconut half firmly against a brown mud wall, leaving long white greasy marks behind",
+       "reactions": {
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    },
+    {
+     "place": "old village kitchen",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "කෝ පොල්? මම හොද්ද හදන්න ආවා!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "දවල්",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා කුස්සියේ බිත්ති දැකලා පුදුම වුණා.",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Mahadenamutta: holding an empty clay pot while staring wide eyed at mud kitchen walls covered in white smears",
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! මුළු කුස්සියේම පොල් ගාලානේ!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ පොල් ටික ගාන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "text": "'ලූණු ටික සුද්ද කරලා තියන්න!' (peel the onions -> peel every layer until nothing remains): disciples peeling onions down to nothing leaving only skins. Proud answer: 'ඔබතුමා කිව්වේ ලූණු ටික සුද්ද කරලා තියන්න කියලනේ!'",
+  "saying": "ලූණු ටික සුද්ද කරලා තියන්න",
+  "moment": "disciples peeling onions down to nothing leaving only skins",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-13",
+  "script": {
+   "title": "ලූණු ටික සුද්ද කරලා තියන්න!",
+   "hook": "ලූණු ටික අතුරුදහන්!",
+   "hook_options": [],
+   "highlights": [
+    "සුද්ද",
+    "ලූණු",
+    "පොතු",
+    "හත්වලාමේ"
+   ],
+   "post_title": "ලූණු සුද්ද කරන්න කිව්වාම ගෝලයෝ කරපු මෝඩ වැඩේ! 😂🧅",
+   "caption": "හොද්දට ලූණු කපන්න ආපු ගුරුතුමාට වෙච්ච දේ! ඔයාගේ ගෙදරත් මේ වගේ වැඩ වෙනවද? 😂",
+   "key_moment": "disciples peeling onions down to nothing leaving only skins",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "old village kitchen",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, හොද්දට දාන්න ලූණු ටික සුද්ද කරලා තියන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! අපි හොඳටම සුද්ද කරන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "old village kitchen",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "narrator",
+       "text": "බංකුව උඩ කූඩේ පුරා රතු ලූණු තියෙනවා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a small woven rattan basket filled with fresh purple red onions resting on a clean wooden bench",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "තව කුණු තියෙනවා, ඔක්කොම පොතු අරිමු!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගෝලයා පොත්තෙන් පොත්ත ගලවලා ලූණු ඉවර කළා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Golaya: peeling away the final tiny layer of an onion above a large heap of reddish purple onion skins",
+       "reactions": {
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    },
+    {
+     "place": "old village kitchen",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "කෝ, මම හොද්දට ලූණු කපන්න ආවා!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා හිස් වුණු ලූණු කූඩේ දිහා බැලුවා.",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Mahadenamutta: holding an entirely empty cane basket with shocked eyes while onion peelings cover the whole floor",
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! එක ලූණු ගෙඩියක්වත් ඉතුරු නෑනේ!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ ලූණු ටික සුද්ද කරලා තියන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "text": "'හාල් ටික හෝදලා තියන්න!' (rinse the rice -> they wash it with soap and bubbles): disciples scrubbing raw rice with soap until suds overflow. Proud answer: 'ඔබතුමා කිව්වේ හාල් ටික හෝදලා තියන්න කියලනේ!'",
+  "saying": "හාල් ටික හෝදලා තියන්න",
+  "moment": "disciples scrubbing raw rice with soap until suds overflow",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-13",
+  "script": {
+   "title": "හාල් ටික හෝදලා තියන්න!",
+   "hook": "හාල්වලට සබන් දැම්මා!",
+   "hook_options": [],
+   "highlights": [
+    "හෝදලා",
+    "හාල්",
+    "සබන්",
+    "හත්වලාමේ"
+   ],
+   "post_title": "හාල් ටික හෝදන්න කිව්වාම ගෝලයෝ කරපු විනාසේ! 😂🍚",
+   "caption": "බත් උයන්න ගිය ගුරුතුමාට දැකපු දේ අදහාගන්න බැරි වුණා. ඔයාලගෙ ගෙදරත් මේ වගේ අය ඉන්නවද? 😂",
+   "key_moment": "disciples scrubbing raw rice with soap until suds overflow",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "old village kitchen",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, දවල් කෑමට හාල් ටික හෝදලා තියන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! කුණු නැති වෙන්නම හෝදන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "old village kitchen",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "narrator",
+       "text": "කුස්සියේ බංකුව උඩ හාල් මුට්ටිය තියලා තියෙනවා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a wide brown earthenware basin piled high with clean dry white rice grains on a kitchen bench",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "හාල් හෝදන්න සබන් කෑල්ලක්ම ගමු!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "lightbulb",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගෝලයා හාල්වල සබන් ගාලා පෙණ එනකම් හේදුවා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Golaya: vigorously scrubbing a bar of washing soap into wet rice inside a clay basin with white lather rising",
+       "reactions": {
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    },
+    {
+     "place": "old village kitchen",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "බත් උයන්න වෙලාව හරි, කෝ හාල්?",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "දවල්",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා හාල් මුට්ටිය ඇතුළ බැලුවා.",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Mahadenamutta: peering down in horror into a clay basin overflowing with huge mounds of white soap froth",
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! හාල් මුට්ටිය පිරෙන්න සබන් පෙනනේ!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ හාල් ටික හෝදලා තියන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "text": "'කැවුම් ටික වහලා තියන්න!' (cover the oil cakes -> bury them in dirt pit): disciples burying a plate of festive oil cakes under mud. Proud answer: 'ඔබතුමා කිව්වේ කැවුම් ටික වහලා තියන්න කියලනේ!'",
+  "saying": "කැවුම් ටික වහලා තියන්න",
+  "moment": "disciples burying a plate of festive oil cakes under mud",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-13",
+  "script": {
+   "title": "කැවුම් ටික වහලා තියන්න!",
+   "hook": "කැවුම් පිඟාන වලදැම්මා!",
+   "hook_options": [],
+   "highlights": [
+    "වහලා",
+    "කැවුම්",
+    "පස්",
+    "හත්වලාමේ"
+   ],
+   "post_title": "කැවුම් ටික වහන්න කිව්වාම ගෝලයෝ කරපු දේ! 😂🥮",
+   "caption": "තේ බොන්න කැවුම් හොයපු ගුරුතුමාට පිස්සු හැදුණා. ඔබත් මෙහෙම වැඩ අහලා තියෙනවද? 😂",
+   "key_moment": "disciples burying a plate of festive oil cakes under mud",
+   "new_props": [
+    {
+     "name": "kavum_plate",
+     "what": "a flat terracotta clay plate piled with brown oil cakes",
+     "word": "පිඟාන",
+     "carry": "hand",
+     "size": "medium"
+    }
+   ],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, මැස්සෝ එයි, කැවුම් ටික වහලා තියන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! අපි හොඳටම වහලා තියන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "narrator",
+       "text": "මේසේ උඩ කැවුම් පිරුණු පිඟාන තියෙනවා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a round clay plate piled high with sweet golden brown oil cakes on an old wooden table",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "පස් දැම්මාම එක මැස්සෙක්වත් එන්නේ නෑ!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "lightbulb",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගෝලයා කැවුම් පිඟාන පස්වලින් හොඳටම වැහුවා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Golaya: covering a plate of golden oil cakes with heavy brown garden mud until entirely hidden beneath earth",
+       "reactions": {
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "තේ වෙලාව හරි, කෝ කැවුම් පිඟාන?",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා මිදුලේ තිබ්බ පස් ගොඩ දැක්කා.",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Mahadenamutta: staring down in utter disbelief at a heap of fresh brown mud in the veranda garden",
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! කැවුම් පිඟාන පස් යට වළදාලානේ!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ කැවුම් ටික වහලා තියන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "text": "'කිරි එක නිවලා තියන්න!' (cool the milk -> they pour cold water to extinguish heat): disciples pouring cold well water into the boiled milk. Proud answer: 'ඔබතුමා කිව්වේ කිරි එක නිවලා තියන්න කියලනේ!'",
+  "saying": "කිරි එක නිවලා තියන්න",
+  "moment": "disciples pouring cold well water into the boiled milk",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-13",
+  "script": {
+   "title": "කිරි එක නිවලා තියන්න!",
+   "hook": "කිරි එකට කරපු දේ!",
+   "hook_options": [],
+   "highlights": [
+    "නිවලා",
+    "කිරි",
+    "වතුර",
+    "උගුරක්",
+    "හත්වලාමේ"
+   ],
+   "post_title": "කිරි එක නිවන්න කිව්වාම ගෝලයෝ කරපු මෝඩ වැඩේ! 😂🥛",
+   "caption": "බොන්න හදද්දී තමයි ගුරුතුමාට තරු පෙනුනේ. ඔයාගේ ගෙදරත් මේ වගේ වැඩ කරන අය ඉන්නවද? 😂",
+   "key_moment": "disciples pouring cold well water into the boiled milk",
+   "new_props": [
+    {
+     "name": "clay_cup",
+     "what": "a small round terracotta clay drinking cup",
+     "word": "කෝප්පය",
+     "carry": "hand",
+     "size": "small"
+    }
+   ],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "old village kitchen",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, මේ කිරි එක නිවලා තියන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! අපි හොඳටම නිවලා තියන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "village well",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "narrator",
+       "text": "ඔන්න ළිඳ ළඟ දුම් දාන කිරි මුට්ටිය තියෙනවා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a steaming brown clay pot of white milk resting beside an ancient stone well in the sunlight",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "නිවන්න නම් ළිං වතුර දාන්න ඕනේ!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "lightbulb",
+       "pause": false,
+       "prop": "clay_pot",
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගෝලයා වතුර කළයක්ම කිරි මුට්ටියට හැලුවා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Golaya: dumping a full clay pot of cold well water into a pot of milk until watery white liquid overflows",
+       "give": {
+        "Golaya": "none",
+        "Golaya2": "none"
+       },
+       "reactions": {
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "කෝ, මම කිරි උගුරක් බොන්න ආවා!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "prop": "clay_cup",
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා කෝප්පය කටේ තියලා උගුරක් බිව්වා.",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "@Mahadenamutta: taking a sip from a small clay cup with a disgusted look as thin clear drops drip out",
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! මේකේ කිරි රහක් නෑ, වතුරනේ!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ කිරි එක නිවලා තියන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      }
+     ]
+    }
+   ]
+  }
  }
 ]
