@@ -5,9 +5,8 @@ name: Hapan Katha Bot
 # 2.5 hours, otherwise they stop in seconds. (GitHub uses UTC: Sri Lanka = UTC + 5:30.)
 on:
   schedule:
-    - cron: "45 2 * * *"    # 8:15 AM Sri Lanka (backup for 7:30 AM)
-    - cron: "45 7 * * *"    # 1:15 PM Sri Lanka (backup for 12:30 PM)
-    - cron: "45 15 * * *"   # 9:15 PM Sri Lanka (backup for 8:30 PM)
+    - cron: "45 2 * * *"    # 8:15 AM Sri Lanka (backup for 7:30 AM). One video a day since 13 Dec 2026
+                            # (owner: publish one a day); the 1:15 PM and 9:15 PM backups were taken out.
   workflow_dispatch:         # "Run workflow" button, and cron-job.org (which sends scheduled=true)
     inputs:
       scheduled:
