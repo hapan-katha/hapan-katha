@@ -3250,5 +3250,487 @@
     }
    ]
   }
+ },
+ {
+  "text": "'හාල් ටිකේ ගල් තෝරන්න!' (pick stones out of rice -> keep stones, dump rice): a clay rice pot packed full of big grey stones while hens eat spilled rice. Proud answer: 'ඔබතුමා කිව්වේ හාල් ටිකේ ගල් තෝරන්න කියලනේ!'",
+  "saying": "හාල් ටිකේ ගල් තෝරන්න",
+  "moment": "a clay rice pot packed full of big grey stones while hens eat spilled rice",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-14",
+  "craft": 2,
+  "script": {
+   "title": "හාල් ටිකේ ගල් තෝරන්න!",
+   "hook": "බත් මුට්ටියේ ගල් ගොඩක්!",
+   "hook_options": [],
+   "highlights": [
+    "හාල්",
+    "ගල්",
+    "තෝරන්න",
+    "මුට්ටියේ",
+    "හත්වලාමේ"
+   ],
+   "post_title": "හාල් ටිකේ ගල් තෝරන්න කිව්වාම ගෝලයෝ තෝරපු ගල්! 😂🍚",
+   "caption": "හාල් ටික එළියට විසි කරලා ගල් ටික මුට්ටියට දාලා! ඔයාත් පොඩි කාලේ කුස්සියේ මේ වගේ අමුතු උදව් දීලා තියෙනවද? 😂",
+   "key_moment": "a clay rice pot packed full of big grey stones while hens eat spilled rice",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "old village kitchen",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, බත් උයන්න හාල් ටිකේ ගල් තෝරන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! හොඳටම ගල් තෝරලා දෙන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "old village kitchen",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Golaya",
+       "text": "මෙන්න කුල්ලෙන් පොඩි ගල් ටිකක් අයින් කළා!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a woven cane winnowing basket filled with raw white rice and a tiny pile of dark pebbles beside it on the kitchen floor",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "ගුරුතුමා කිව්වේ ගල් තෝරන්නනේ! හාල් ටික විසි කරමු!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "lightbulb",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "හාල් ටික එළියට විසි කරලා, කිකිළිත් ඇහිඳිනවා!",
+       "shot": "full",
+       "focus": "Golaya2",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "insert": "raw white rice grains scattered on the dirt yard outside the kitchen door with a brown hen pecking them",
+       "reactions": {
+        "Golaya": "happy"
+       },
+       "together": [
+        "Golaya"
+       ]
+      },
+      {
+       "speaker": "Golaya",
+       "text": "මේ ගල් පොඩියි! මිදුලෙන් ලොකු ගල් ටිකක් තෝරලා දාමු!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "point",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      }
+     ]
+    },
+    {
+     "place": "old village kitchen",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "බඩගිනියි! දැන් අපි බත් මුට්ටිය ලිපේ තියමුද?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "මුට්ටිය ඇතුළ පිරෙන්නම තියෙන්නේ ලොකු ගල්!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": false,
+       "insert": "a round brown clay cooking pot seen from above on the kitchen floor, packed full of big smooth grey yard stones",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! මගේ බත් මුට්ටියේ ගල් ගොඩක්නේ!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ හාල් ටිකේ ගල් තෝරන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "අනේ! දැන් මම රෑට කන්නේ මේ ගල් ටිකද?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "crying",
+       "action": "dizzy",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "හොඳම රවුම් ගල් විතරයි තේරුවේ ගුරුතුමනි!",
+       "shot": "closeup",
+       "focus": "Golaya2",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "crying",
+        "Golaya": "happy"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "score": 44.0
+ },
+ {
+  "text": "'වහලේ තියෙන හිල් ටික වහන්න!' (patch the roof holes -> they pile stones until it collapses): stones and clay pots crashing through the thatched veranda roof. Proud answer: 'ඔබතුමා කිව්වේ වහලේ තියෙන හිල් ටික වහන්න කියලනේ!'",
+  "saying": "වහලේ තියෙන හිල් ටික වහන්න",
+  "moment": "stones and clay pots crashing through the thatched veranda roof",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-14",
+  "craft": 2,
+  "script": {
+   "title": "වහලේ තියෙන හිල් ටික වහන්න!",
+   "hook": "වහලෙම කඩන් වැටුණා!",
+   "hook_options": [],
+   "highlights": [
+    "වහලේ",
+    "හිල්",
+    "පැදුර",
+    "ගල්",
+    "හත්වලාමේ"
+   ],
+   "post_title": "වහලේ හිල් වහන්න කිව්වාම ගෝලයෝ ගල් තියලා කරපු වැඩේ! 😂🏠",
+   "caption": "පොඩි හිල් වහන්න ගිහින් මුළු වහලෙම කඩන් වැටුණා! ඔයාටත් වැඩක් හදන්න ගිහින් තවත් කැඩුණු වෙලාවක් තියෙනවද? 😂",
+   "key_moment": "stones and clay pots crashing through the thatched veranda roof",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, වහලේ තියෙන හිල් ටික වහන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! හිල් ඔක්කොම වහන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Golaya",
+       "text": "මෙන්න, වහලේ උඩින් පැදුර එළුවා!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a woven brown reed mat laid flat across the thatched palm-leaf roof of Mahadenamutta's veranda",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "පැදුර හුළඟට යයි! උඩින් බරට ගල් තියමු!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "lightbulb",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "දෙන්නා පැදුර උඩින් ගල් ගොඩකුයි ලොකු වළං ටිකකුයි තිබ්බා.",
+       "shot": "full",
+       "focus": "Golaya2",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "insert": "the woven reed mat on the sagging thatched veranda roof piled high with heavy grey stones and large brown clay pots",
+       "reactions": {
+        "Golaya": "happy"
+       },
+       "together": [
+        "Golaya"
+       ]
+      },
+      {
+       "speaker": "Golaya",
+       "text": "තව ගල් දාමු! දැන් නම් හොඳටම වැහුණා!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "point",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "වහින්න වගේ! හොඳ වෙලාවට හිල් ටික වැහුවේ!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "පරණ හිල් වෙනුවට දැන් මුළු වහලේම කඩන් වැටිලා!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": false,
+       "insert": "inside Mahadenamutta's veranda, a giant ragged hole in the collapsed thatched roof above with stones and broken clay pieces on the floor",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! මගේ වහලේ කඩලා දැම්මද?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ වහලේ තියෙන හිල් ටික වහන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "අනේ! පොඩි හිල් වහන්න ගිහින් වහලෙම නෑනේ!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "crying",
+       "action": "dizzy",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "පරණ පොඩි හිල් නම් එකක්වත් ඉතුරු වුණේ නෑ ගුරුතුමනි!",
+       "shot": "closeup",
+       "focus": "Golaya2",
+       "emotion": "happy",
+       "action": "point",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "crying",
+        "Golaya": "happy"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "score": 38.0
  }
 ]
