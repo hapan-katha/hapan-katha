@@ -3732,5 +3732,963 @@
    ]
   },
   "score": 38.0
+ },
+ {
+  "text": "'මිරිස් ටික කොටන්න!' (pound the chillies -> chop chillies and vegetables with a garden hoe): Mahadenamutta staring at his chillies and pumpkin hacked into garden mud. Proud answer: 'ඔබතුමා කිව්වේ මිරිස් ටික කොටන්න කියලනේ!'",
+  "saying": "මිරිස් ටික කොටන්න",
+  "moment": "Mahadenamutta staring at his chillies and pumpkin hacked into garden mud",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-16",
+  "craft": 2,
+  "script": {
+   "title": "මිරිස් ටික කොටන්න!",
+   "hook": "මිරිස් ටික උදැල්ලෙන් කෙටුවා!",
+   "hook_options": [],
+   "highlights": [
+    "මිරිස්",
+    "කොටන්න",
+    "උදැල්ලෙන්",
+    "පස්",
+    "හත්වලාමේ"
+   ],
+   "post_title": "මිරිස් ටික කොටන්න කිව්වාම ගෝලයෝ කරපු විනාශය! 😂🌶️",
+   "caption": "වංගෙඩියේ කොටන්න කිව්වාම උදැල්ලෙන් කොටලා පස් කරලා! ඔයාටත් මෙහෙම වැඩක් වැරදිලා තියෙනවද? 😂",
+   "key_moment": "Mahadenamutta staring at his chillies and pumpkin hacked into garden mud",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, උයන්න කලින් මේ මිරිස් ටික කොටන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! කුඩු වෙන්නම හොඳට කොටන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Golaya",
+       "text": "වංගෙඩි මොකටද? මිදුලේ දාලා උදැල්ලෙන්ම කොටමු!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a heap of dried red chillies on the veranda dirt chopped and scattered by a heavy garden hoe",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "සුදුලූණු ටිකත් ඕන! ඒවත් උදැල්ලෙන් කොටලා දාමු!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "lightbulb",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "දෙන්නා ගුරුතුමාගේ ලොකු වට්ටක්කා ගෙඩියත් උදැල්ලෙන් කෙටුවා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "insert": "a large yellow pumpkin on the ground chopped into messy crushed pieces beside smashed garlic and chilli flakes",
+       "reactions": {
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි! දැන් ඔක්කොම පස් වෙන්නම කෙටුවා!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "point",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "කෝ මිරිස් ටික? අද රසට හොද්දක් හදමු!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා දැක්කේ පස් ගොඩේ තැලුණු එළවළු ටිකයි!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": false,
+       "insert": "@Mahadenamutta: trembling in horror looking down at chopped pumpkin and chilli scattered in garden dirt",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! මේ මගේ එළවළුද? කුඹුරක් කෙටුවා වගේනේ!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ මිරිස් ටික කොටන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "අනේ! දැන් මම රෑට උයන්නේ මොනවාද?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "crying",
+       "action": "dizzy",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "ඔය පස් හෝදලා හොද්දක් හදමු ගුරුතුමනි!",
+       "shot": "closeup",
+       "focus": "Golaya2",
+       "emotion": "happy",
+       "action": "point",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "crying",
+        "Golaya": "happy"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "score": 40.0
+ },
+ {
+  "text": "'ගෙට දුම් අල්ලන්න!' (fumigate the house -> literally catch smoke in pots and clothes): Mahadenamutta staring at his white shawl and sleeping mat charred with soot. Proud answer: 'ඔබතුමා කිව්වේ ගෙට දුම් අල්ලන්න කියලනේ!'",
+  "saying": "ගෙට දුම් අල්ලන්න",
+  "moment": "Mahadenamutta staring at his white shawl and sleeping mat charred with soot",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-16",
+  "craft": 2,
+  "script": {
+   "title": "ගෙට දුම් අල්ලන්න!",
+   "hook": "දුම් අල්ලන්න ගිහින් කළු වුණා!",
+   "hook_options": [],
+   "highlights": [
+    "දුම්",
+    "අල්ලන්න",
+    "හත්වලාමේ"
+   ],
+   "post_title": "ගෙට දුම් අල්ලන්න කිව්වාම ගෝලයෝ කරපු පිස්සු වැඩේ! 😂💨",
+   "caption": "මැස්සෝ එලවන්න දුම් අල්ලන්න ගිහින් මුළු ගේම කළු කරලා! ඔයාටත් මෙහෙම වැඩ වැරදිලා තියෙනවද? 😂",
+   "key_moment": "Mahadenamutta staring at his white shawl and sleeping mat charred with soot",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, මැස්සෝ පිරීලා! ගෙට දුම් අල්ලන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! එක දුම් රොටුවක්වත් අරින්නේ නෑ!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "old village kitchen",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Golaya",
+       "text": "මේ මුට්ටිය ලිපට අල්ලලා දුම් පුරවමු!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a blackened clay pot held upside down directly over a smoking village kitchen hearth trapping black smoke",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "දුම් පැනලා යනවා! ගුරුතුමාගේ සුදු සළුවෙන් අල්ලමු!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "lightbulb",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "දෙන්නා ලිප උඩට ගුරුතුමාගේ නිදන පැදුරත් දැම්මා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "insert": "a woven reed sleeping mat thrown over a smoking clay hearth scorched black with rising dark soot",
+       "together": [
+        "Golaya2"
+       ]
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි! දුම් ටික ඔක්කොම පැදුරේ හිර වුණා!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "point",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "සුවඳ දුම් ඇල්ලුවාද? මැස්සෝ ඔක්කොම පැනලා ගියාද?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා දැක්කේ දැලි ගෑවුණු සළුවයි පිච්චුණු පැදුරයි!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": false,
+       "insert": "@Mahadenamutta: holding his head staring at a soot-blackened torn shawl and half-burned reed mat",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! මේ මගේ සළුවද? දැලි ගොඩක්නේ!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ ගෙට දුම් අල්ලන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "අනේ! දැන් මම රෑට නිදාගන්නේ මොකෙන්ද?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "crying",
+       "action": "dizzy",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "මැස්සෝ ආවොත් මුට්ටිය ඇරලා දෙන්නම් ගුරුතුමනි!",
+       "shot": "closeup",
+       "focus": "Golaya2",
+       "emotion": "happy",
+       "action": "point",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "crying",
+        "Golaya": "happy"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "score": 39.0
+ },
+ {
+  "text": "'රෙදි ටික තම්බන්න!' (boil the clothes -> cook clothes with spices like a curry): Mahadenamutta staring at his sarong bubbling in spicy red curry gravy. Proud answer: 'ඔබතුමා කිව්වේ රෙදි ටික තම්බන්න කියලනේ!'",
+  "saying": "රෙදි ටික තම්බන්න",
+  "moment": "Mahadenamutta staring at his sarong bubbling in spicy red curry gravy",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-16",
+  "craft": 2,
+  "script": {
+   "title": "රෙදි ටික තම්බන්න!",
+   "hook": "රෙදි වලින් කරියක් හැදුවා!",
+   "hook_options": [],
+   "highlights": [
+    "රෙදි",
+    "තම්බන්න",
+    "කහ",
+    "මිරිස්",
+    "හත්වලාමේ"
+   ],
+   "post_title": "රෙදි ටික තම්බන්න කිව්වාම ගෝලයෝ කරපු විකාරේ! 😂🍲",
+   "caption": "රෙදි ටික හෝදන්න ගිහින් මිරිස් හොද්දක් හදලා! ඔයාගේ ඇඳුමකටත් කවදාහරි මෙහෙම වෙලා තියෙනවද? 😂",
+   "key_moment": "Mahadenamutta staring at his sarong bubbling in spicy red curry gravy",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, කුස්සියට ගිහින් මේ රෙදි ටික තම්බන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! හොඳට තම්බලා ගන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "old village kitchen",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Golaya",
+       "text": "මුට්ටියේ රෙදි තැම්බෙන්න ලුණු ටිකක් දාමු!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a big clay cooking pot on a village hearth with boiling water and white cotton cloth inside",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "තම්බද්දී කහ නැතුව කොහොමද? කහ කුඩුත් හලමු!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "lightbulb",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "දෙන්නා රෙදි මුට්ටියට රතු මිරිස් කුඩුත් හැලුවා.",
+       "shot": "full",
+       "focus": "Golaya2",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "insert": "a big clay cooking pot boiling bright yellow-orange cloth bubbling in thick red spicy curry soup",
+       "reactions": {
+        "Golaya": "happy"
+       },
+       "together": [
+        "Golaya"
+       ]
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි! රෙදි හොද්ද දැන් හොඳට පැහෙනවා!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "point",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "කෝ මගේ රෙදි? මම දැන්ම ඇඳගන්න ඕන!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා දැක්කේ මිරිස් හොද්දෙන් පෙඟුණු රෙදි කෑල්ලක්!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": false,
+       "insert": "@Mahadenamutta: looking with wide horrified eyes at a dripping red spicy cloth dripping curry gravy from a spoon",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! මේ මගේ රෙදිද? මිරිස් හොද්දක්නේ!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ රෙදි ටික තම්බන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "අනේ! දැන් මම ගම මැදට යන්නේ කොහොමද?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "crying",
+       "action": "dizzy",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "හොදි ටික කාලා රෙද්ද අඳින්න ගුරුතුමනි!",
+       "shot": "closeup",
+       "focus": "Golaya2",
+       "emotion": "happy",
+       "action": "point",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "crying",
+        "Golaya": "happy"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "score": 39.0
+ },
+ {
+  "text": "'බුලත් කොළේට හුණු ගාන්න!' (spread lime on betel -> paint it with masonry whitewash): Mahadenamutta staring at his carved betel tray caked in dripping white whitewash. Proud answer: 'ඔබතුමා කිව්වේ බුලත් කොළේට හුණු ගාන්න කියලනේ!'",
+  "saying": "බුලත් කොළේට හුණු ගාන්න",
+  "moment": "Mahadenamutta staring at his carved betel tray caked in dripping white whitewash",
+  "key": "",
+  "find": "",
+  "after": "",
+  "away": false,
+  "made": "2026-12-16",
+  "craft": 2,
+  "script": {
+   "title": "බුලත් කොළේට හුණු ගාන්න!",
+   "hook": "බුලත් තට්ටුව සුදු වුණා!",
+   "hook_options": [],
+   "highlights": [
+    "බුලත්",
+    "හුණු",
+    "පුවක්",
+    "හත්වලාමේ"
+   ],
+   "post_title": "බුලත් කොළේට හුණු ගාන්න කිව්වාම ගෝලයෝ කරපු විනාශය! 😂🌿",
+   "caption": "බුලත් විට කන්න ගිහින් මුළු බුලත් තට්ටුවම සුදු කරගත්තා! ඔයාටත් මෙහෙම වැඩක් වැරදිලා තියෙනවද? 😂",
+   "key_moment": "Mahadenamutta staring at his carved betel tray caked in dripping white whitewash",
+   "new_props": [],
+   "cast": {
+    "Mahadenamutta": {},
+    "Golaya": {},
+    "Golaya2": {}
+   },
+   "scenes": [
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "ගෝලයෝ, කෑමෙන් පස්සේ බුලත් කොළේට හුණු ගාන්න!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "smug",
+       "action": "point",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි ගුරුතුමනි! හොඳට හුණු ගාන්නම්!",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Mahadenamutta": "smug",
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "day",
+     "characters": [
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Golaya",
+       "text": "බුලත් කොළේම වැහෙන්න හුණු තවරමු!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "idle",
+       "event": "none",
+       "pause": false,
+       "insert": "a green betel leaf completely covered in thick dripping white construction lime on a carved wooden tray",
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "හුණු මදි වෙයි! පුවක් ගෙඩියටත් හුණු ගාමු!",
+       "shot": "medium",
+       "focus": "Golaya2",
+       "emotion": "smug",
+       "action": "point",
+       "event": "lightbulb",
+       "pause": false,
+       "reactions": {
+        "Golaya": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "දෙන්නා එකතු වෙලා බුලත් තට්ටුවම හුණු වලින් නෑව්වා.",
+       "shot": "full",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "celebrate",
+       "event": "none",
+       "pause": false,
+       "insert": "a carved wooden betel tray and areca nuts all thickly plastered in dripping wet white masonry lime",
+       "reactions": {
+        "Golaya2": "happy"
+       },
+       "together": [
+        "Golaya2"
+       ]
+      },
+      {
+       "speaker": "Golaya",
+       "text": "හරි! දැන් බිත්තියක් වගේ සුදෝ සුදුයි!",
+       "shot": "medium",
+       "focus": "Golaya",
+       "emotion": "happy",
+       "action": "point",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya2": "happy"
+       }
+      }
+     ]
+    },
+    {
+     "place": "Mahadenamutta's veranda",
+     "light": "golden",
+     "characters": [
+      "Mahadenamutta",
+      "Golaya",
+      "Golaya2"
+     ],
+     "beats": [
+      {
+       "speaker": "Mahadenamutta",
+       "text": "කෝ මගේ බුලත් තට්ටුව? බුලත් විටක් කමු!",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "happy",
+       "action": "arrive",
+       "event": "none",
+       "pause": false,
+       "label": "හවස",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "narrator",
+       "text": "ගුරුතුමා දැක්කේ හුණු ගොඩේ ගිලුණු බුලත් තට්ටුවයි!",
+       "shot": "full",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": false,
+       "insert": "@Mahadenamutta: staring in horror at a carved wooden tray completely buried under dripping thick white masonry lime",
+       "reactions": {
+        "Golaya": "happy",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "හත්වලාමේ! මේ බුලත් තට්ටුවද හුණු බිත්තියක්ද?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "shocked",
+       "action": "tremble",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Golaya",
+       "text": "ඔබතුමා කිව්වේ බුලත් කොළේට හුණු ගාන්න කියලනේ!",
+       "shot": "closeup",
+       "focus": "Golaya",
+       "emotion": "smug",
+       "action": "shrug",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "shocked",
+        "Golaya2": "smug"
+       }
+      },
+      {
+       "speaker": "Mahadenamutta",
+       "text": "අනේ! දැන් මම විටක් කන්නේ කොහොමද?",
+       "shot": "medium",
+       "focus": "Mahadenamutta",
+       "emotion": "crying",
+       "action": "dizzy",
+       "event": "none",
+       "pause": false,
+       "reactions": {
+        "Golaya": "smug",
+        "Golaya2": "happy"
+       }
+      },
+      {
+       "speaker": "Golaya2",
+       "text": "බිත්තියක් ලෙවකෑවා වගේ තියෙයි ගුරුතුමනි!",
+       "shot": "closeup",
+       "focus": "Golaya2",
+       "emotion": "happy",
+       "action": "point",
+       "event": "none",
+       "pause": true,
+       "reactions": {
+        "Mahadenamutta": "crying",
+        "Golaya": "happy"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "score": 36.0
  }
 ]
