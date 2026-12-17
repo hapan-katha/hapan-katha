@@ -52,5 +52,11 @@
   "word": "ලණු",
   "carry": "hand",
   "size": "medium"
+ },
+ "hoe": {
+  "what": "a traditional village iron hoe with a long wooden handle",
+  "word": "උදැල්ල",
+  "carry": "hand",
+  "size": "medium"
  }
 }
