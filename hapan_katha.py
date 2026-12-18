@@ -1569,6 +1569,8 @@ def refill_due(hist):
     """Is it time to write new scripts? When few unused jokes are left (one try a day), or none (every run)."""
     if _REFILLED or not auto_jokes_on() or not scripts_on() or not focus_on() or cb.OFFLINE:
         return False
+    if joke_style() == "wit":  # the joke maker writes order-jokes: it rests (and costs nothing) for now
+        return False
     waiting = open_jokes(hist)
     # (scripts written in an older craft are the reserve, filmed last: they do not count as stock, or a week of
     # them would keep the joke maker from writing in the new craft at all)
@@ -1923,9 +1925,17 @@ def note_aside(story, why, final=False):
         cb.log(f"Set-aside note not saved ({type(e).__name__}: {e})")
 
 
+def joke_style():
+    """wit: the hand-written clever sketches only (the default since 18 Dec 2026). fool: the order-jokes, as before."""
+    return "fool" if (os.getenv("JOKE_STYLE") or STYLE_DEFAULT).strip().lower() in ("fool", "order", "old") else "wit"
+
+
 def open_jokes(hist):
     """The jokes still to be made, in the order they will be taken."""
     used = {h.get("theme", "") for h in hist}
+    if joke_style() == "wit":
+        return [t for t in WIT_TALES if f"classic: {t[:60]}" not in used
+                and f"classic: {t[:60]}"[:69] not in _SET_ASIDE and aside_times(f"classic: {t[:60]}") < 2]
     tales = [] if (os.getenv("CLASSICS") or "yes").lower() == "no" else \
         [t for t in CLASSIC_TALES if not focus_on() or ("Mahadenamutta" in t and "Andare" not in t)]
     if focus_on():
@@ -2981,6 +2991,348 @@ EXAMPLE_BUTTONS = {
               reactions={_M: "crying", _G: "happy"}),
     ],
 }
+# ======================================================================================================
+# REAL-LIFE HUMOUR, NOT FOOL JOKES AND NOT TRICKSTER TALES (owner, 18 Dec 2026, two messages)
+# 1. After the sarong, the wind and three of the joke maker's new videos: "these are just idiot jokes. Make jokes
+#    of a real kind, with good humour. Every one of these costs me, so think deeply. Look online for stories with
+#    good humour ... look at the humour in what Chooty Malli and Podi Malli do ... something like that which fits
+#    our stories, without fool jokes".
+# 2. To the seven folk wit tales written in answer (pay for the smell with the sound of coins, the pot that had a
+#    baby, "you are right too" ...): "jokes like these are on my other page, Andare's. Do not put these same ones."
+#    They are gone from this file. A clever answer that beats the master is what the Andare page lives on.
+# Chooty Malli and Podi Malli ("Api Nodanna Live", Sirasa TV) did sketch and OBSERVATIONAL comedy: two people
+# talking about how we really live, and the laugh is "that is exactly what happens at home". On 13 Dec the owner
+# had already called the order-jokes "dream jokes". So the page now films LIFE SKETCHES:
+#  - each is one habit every Sri Lankan knows from home: one remedy for every illness, a secret told with "do not
+#    tell anyone", nine o'clock that means eleven, "when I was young ...", the tea time that never ends, being
+#    compared with the neighbours' children, ears that hear only what they want, a forecast that cannot be wrong,
+#    "I only want to ask" at the front of the queue, "I knew that already".
+#  - nobody is an idiot and nobody plays a folk-tale trick. Mahadenamutta is the elder we all have at home:
+#    pompous, lazy, fond of his food, never without an answer. Golaya is sly; Golaya2 says the plain truth.
+#  - all of them were written for this page. None is a known folk tale, so none can be on the Andare page.
+#  - 8 or 9 lines, 25 to 35 seconds; the laugh is one dry line, then a short tag.
+# What follows from that for the machine (as built for the wit tales, update 121):
+#  - JOKE_STYLE = wit (the default): only these sketches are filmed, in this order. The stock of order-jokes and
+#    the joke maker are left alone (the joke maker cost about 20 cents every morning). JOKE_STYLE = fool brings the
+#    old way back exactly.
+#  - a sketch is "talk": True. It was drawn and looked at when it was written, so the paid storyboard judge is not
+#    asked (it also could not "see" a key moment in a talk); the sheet is still drawn for the run's files.
+#  - when all sketches are filmed the run stops before anything is paid and says so.
+# The owner judges the first ones; only then does the joke maker learn to write this kind.
+STYLE_DEFAULT = "wit"
+CORIANDER_CARD = ("a steaming clay cup of dark brown herbal tea beside a small heap of dry coriander seeds on a "
+                  "wooden table")
+EMPTY_POT_CARD = ("an empty brown clay pot lying on its side with a few crumbs beside it on a mud floor under a "
+                  "low wooden bed")
+WEDDING_TABLE_CARD = ("a long wooden table covered with green banana leaves, heaped with yellow rice, many clay "
+                      "bowls of curry, oil cakes and bananas")
+LONG_ROAD_CARD = ("a long empty red-earth village road winding over green hills towards far blue mountains under "
+                  "a wide sky")
+THREE_MEALS_CARD = ("three clay plates of rice and curry and a plate piled with golden brown oil cakes on a woven "
+                    "mat")
+OIL_CAKES_CARD = "a clay plate piled high with golden brown oil cakes, steam rising, on a wooden kitchen shelf"
+BANANA_HAND_CARD = "a big bunch of ripe yellow bananas lying on the rough wooden counter of a small village shop"
+COCONUT_CARD = "the crown of a tall coconut palm heavy with big green coconuts against a blue sky"
+WIT_TALES = [
+    "'කොත්තමල්ලි බීපන්!' (one remedy for every illness - a life sketch): a cold, a stomach ache, a thorn in the "
+    "foot: the master's remedy is always coriander tea. Then the coriander at home is finished: NOW it is serious.",
+    "'කාටවත් කියන්න එපා!' (do not tell anyone - a life sketch): the master tells one secret (where his oil cakes "
+    "are) with 'tell nobody'. By evening the whole village knows: each told the next one, with 'tell nobody'.",
+    "'නැකත නවයට!' (the wedding is at nine - a life sketch): the invitation says nine, so the master goes at "
+    "eleven: nine is written for those who come at eleven. Then he hears the meal is served at ten.",
+    "'මම පොඩි කාලේ!' (when I was young - a life sketch): the master walked five miles to his lessons. Next day "
+    "it was ten, in the rain; the day after twenty, over a hill. The road grows as he grows older.",
+    "'දැන් තේ වෙලාව!' (it is tea time now - a life sketch): Golaya needs one signature. It is tea time, which "
+    "ends when lunch time starts, which ends when evening tea starts. And the time for work?",
+    "'අල්ලපු ගමේ ගෝලයෝ!' (the disciples of the next village - a life sketch): the master holds the neighbours' "
+    "disciples up as an example. Golaya2 has heard about the neighbours' master too: three meals a day.",
+    "'ඇහෙන්නේ නෑ ගෝලයෝ!' (I cannot hear - a life sketch): asked to help carry firewood the old master is deaf. "
+    "A whisper about oil cakes in the kitchen he hears at once.",
+    "'හෙට වහියිද?' (will it rain tomorrow - a life sketch): the master's forecast: it may rain, it may not. "
+    "Anybody can say that! - From you it is talk, from me it is a forecast. And it comes true.",
+    "'පොඩ්ඩක් අහන්න විතරයි!' (I only want to ask - a life sketch): at the village shop the master goes to the "
+    "front of the queue 'only to ask something' and comes back with bananas. I asked. They had some. So I took.",
+    "'ඕක මම දන්නවා!' (I knew that already - a life sketch): whatever the disciples report, the master knew it "
+    "yesterday. Even the news that a thief took his coconuts ... which is not true.",
+]
+READY.update({
+    "කොත්තමල්ලි බීපන්": {
+        "title": "කොත්තමල්ලි බීපන්!", "hook": "හැම ලෙඩේටම එකම බෙහෙත?", "hook_options": [],
+        "highlights": ["කොත්තමල්ලි", "බීපන්", "කටුවටත්", "ඉවරයි", "බරපතලයි"],
+        "post_title": "ගුරුතුමාගේ වෙදකම: හැම ලෙඩේටම එකම බෙහෙත! 😂",
+        "caption": "කොත්තමල්ලි ඉවර වුණාම තමයි ලෙඩේ බරපතල වෙන්නේ! 😂 ඔයාලගේ ගෙදර හැම ලෙඩේටම දෙන බෙහෙත මොකක්ද?",
+        "talk": True, "cold_line": 7, "new_props": [], "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [{"place": "Mahadenamutta's veranda", "light": "day", "characters": _ALL, "beats": [
+            _line(_G, "ගුරුතුමනි, මට හෙම්බිරිස්සාව. ඔළුවත් බරයි.", "medium", _G, "sad", "idle",
+                  reactions={_M: "smug", _G2: "neutral"}),
+            _line(_M, "ඕකට එකම බෙහෙතයි. කොත්තමල්ලි බීපන්!", "medium", _M, "smug", "point",
+                  insert=CORIANDER_CARD, reactions={_G: "sad", _G2: "neutral"}),
+            _line(_G2, "ගුරුතුමනි, මගේ බඩ රිදෙනවා.", "medium", _G2, "sad", "idle",
+                  reactions={_M: "smug", _G: "sad"}),
+            _line(_M, "ඒකටත් කොත්තමල්ලි තමයි! බීපන්!", "medium", _M, "smug", "point",
+                  reactions={_G: "sad", _G2: "sad"}),
+            _line(_G, "ගුරුතුමනි, මගේ කකුලේ කටුවක් ඇනුණා!", "medium", _G, "crying", "idle",
+                  reactions={_M: "smug", _G2: "shocked"}),
+            _line(_M, "කටුවටත් කොත්තමල්ලි! හැම ලෙඩේටම බෙහෙත ඒකයි!", "closeup", _M, "smug", "shrug", pause=True,
+                  reactions={_G: "shocked", _G2: "shocked"}),
+            _line(_G2, "ගුරුතුමනි... ගෙදර කොත්තමල්ලි ඉවරයි.", "medium", _G2, "nervous", "shrug", pause=True,
+                  reactions={_M: "shocked", _G: "nervous"}),
+            _line(_M, "මොකක්? ඉවරයි? අයියෝ! දැන් නම් බරපතලයි!", "closeup", _M, "shocked", "tremble", pause=True,
+                  reactions={_G: "happy", _G2: "happy"}),
+            _line(_G2, "එහෙනම් දැන්වත් වෙද මහත්තයාට කියමුද ගුරුතුමනි?", "closeup", _G2, "happy", "shrug",
+                  pause=True, reactions={_M: "nervous", _G: "happy"}),
+        ]}],
+    },
+    "කාටවත් කියන්න එපා": {
+        "title": "කාටවත් කියන්න එපා!", "hook": "රහස කිව්වේ කවුද?", "hook_options": [],
+        "highlights": ["රහසක්", "කාටවත්", "එපා", "හැමෝටම", "ගමම"],
+        "post_title": "කාටවත් කියන්න එපා කිව්ව රහස ගමටම ගියපු හැටි! 😂",
+        "caption": "කවුරුත් කාටවත් කියන්නේ නෑ! 😂 'කාටවත් කියන්න එපා' කියලා ඔයාට කියපු රහසක් ගමම දැනගෙන තියෙනවද?",
+        "talk": True, "cold_line": 7, "new_props": [], "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [
+            {"place": "Mahadenamutta's veranda", "light": "day", "characters": [_M, _G], "beats": [
+                _line(_M, "ගෝලයෝ, මේක රහසක්. කාටවත් කියන්න එපා!", "medium", _M, "nervous", "point",
+                      reactions={_G: "happy"}),
+                _line(_M, "මගේ කැවුම් මුට්ටිය තියෙන්නේ ඇඳ යට!", "closeup", _M, "nervous", "idle",
+                      reactions={_G: "smug"}),
+                _line(_G, "කාටවත් කියන්නේ නෑ ගුරුතුමනි! දිවුරනවා!", "medium", _G, "smug", "idle", pause=True,
+                      reactions={_M: "happy"}),
+            ]},
+            {"place": "Mahadenamutta's veranda", "light": "day", "characters": _ALL, "beats": [
+                _line("narrator", "හවස් වෙද්දී මුළු ගමම ඇවිත්. කැවුම් මුට්ටියත් හිස්!", "full", _M, "shocked",
+                      "idle", label="හවස", insert=EMPTY_POT_CARD, reactions={_G: "nervous", _G2: "happy"}),
+                _line(_M, "කවුද මේක ගමටම කිව්වේ? උඹද ගෝලයෝ?", "medium", _M, "angry", "point",
+                      reactions={_G: "nervous", _G2: "happy"}),
+                _line(_G, "නෑ ගුරුතුමනි! මම කිව්වේ මෙයාට විතරයි!", "medium", _G, "nervous", "point",
+                      reactions={_M: "angry", _G2: "happy"}),
+                _line(_G2, "මම හැමෝටම කිව්වා... කාටවත් කියන්න එපා කියලා!", "closeup", _G2, "happy", "shrug",
+                      pause=True, reactions={_M: "shocked", _G: "nervous"}),
+                _line(_M, "අයියෝ! දැන් මුළු ගමම මගේ රහස දන්නවා!", "closeup", _M, "crying", "facepalm",
+                      pause=True, reactions={_G: "nervous", _G2: "happy"}),
+                _line(_G2, "බය වෙන්න එපා ගුරුතුමනි. කවුරුත් කාටවත් කියන්නේ නෑ!", "closeup", _G2, "happy", "idle",
+                      pause=True, reactions={_M: "crying", _G: "happy"}),
+            ]},
+        ],
+    },
+    "නැකත නවයට": {
+        "title": "නැකත නවයට!", "hook": "නවයටද? එකොළහටද?", "hook_options": [],
+        "highlights": ["නවයට", "එකොළහට", "පුටු", "දහයටලු", "පරක්කු", "කෑමට"],
+        "post_title": "මගුල් ගෙදර නැකත නවයට, ගුරුතුමා යන්නේ එකොළහට! 😂",
+        "caption": "වෙලාවට එන්නේ කෑමට විතරයි! 😂 ඔයා මගුල් ගෙදරකට යන්නේ කියපු වෙලාවටමද?",
+        "talk": True, "cold_line": 7, "new_props": [], "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [{"place": "Mahadenamutta's veranda", "light": "day", "characters": _ALL, "beats": [
+            _line(_G, "ගුරුතුමනි, මගුල් ගෙදර නැකත නවයට. යමුද?", "medium", _G, "happy", "arrive",
+                  reactions={_M: "neutral", _G2: "happy"}),
+            _line(_M, "ඉක්මන් වෙන්න එපා. අපි යන්නේ එකොළහට.", "medium", _M, "smug", "sit",
+                  reactions={_G: "shocked", _G2: "shocked"}),
+            _line(_G2, "ඇයි ගුරුතුමනි? නවයට කියලා තියෙනවනේ!", "medium", _G2, "shocked", "shrug",
+                  event="question_marks", reactions={_M: "smug", _G: "nervous"}),
+            _line(_M, "නවයට කියන්නේ එකොළහට එන අයට ගෝලයෝ!", "closeup", _M, "smug", "point", pause=True,
+                  reactions={_G: "shocked", _G2: "shocked"}),
+            _line(_G, "එතකොට හරියටම නවයට ගියොත්?", "medium", _G, "nervous", "shrug",
+                  reactions={_M: "smug", _G2: "nervous"}),
+            _line(_M, "පුටු අදින්න වෙනවා! මේස පිහදාන්නත් වෙනවා!", "medium", _M, "smug", "shrug", pause=True,
+                  reactions={_G: "happy", _G2: "happy"}),
+            _line(_G2, "හැබැයි ගුරුතුමනි, කෑම බෙදන්නේ දහයටලු!", "medium", _G2, "happy", "idle",
+                  insert=WEDDING_TABLE_CARD, pause=True, reactions={_M: "shocked", _G: "happy"}),
+            _line(_M, "මොකක්? දහයට? නැගිටපල්ලා! ඒකට පරක්කු වෙන්න බෑ!", "medium", _M, "shocked", "run",
+                  pause=True, reactions={_G: "happy", _G2: "happy"}),
+            _line(_G, "අපේ ගමේ හැමෝම වෙලාවට එන්නේ කෑමට විතරයි!", "closeup", _G, "smug", "shrug", pause=True,
+                  reactions={_M: "nervous", _G2: "happy"}),
+        ]}],
+    },
+    "මම පොඩි කාලේ": {
+        "title": "මම පොඩි කාලේ!", "hook": "හැතැප්ම පහද? විස්සද?", "hook_options": [],
+        "highlights": ["කම්මැලියි", "හැතැප්ම", "පහක්", "දහයක්", "විස්සක්", "දිග"],
+        "post_title": "ගුරුතුමාගේ 'මම පොඩි කාලේ' කතාව දවසින් දවස ලොකු වෙනවා! 😂",
+        "caption": "වයසට යද්දී පාරත් දිග වෙනවා! 😂 ඔයාගේ ගෙදර 'අපේ කාලේ...' කියලා පටන් ගන්නේ කවුද?",
+        "talk": True, "cold_line": 5, "new_props": [], "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [
+            {"place": "inside an old mud hut", "light": "day", "characters": _ALL, "beats": [
+                _line(_M, "උඹලා කම්මැලියි ගෝලයෝ! මම පොඩි කාලේ...", "medium", _M, "angry", "point",
+                      reactions={_G: "sad", _G2: "sad"}),
+                _line(_M, "පාඩමට හැතැප්ම පහක් පයින් ගියා!", "medium", _M, "smug", "idle",
+                      insert=LONG_ROAD_CARD, reactions={_G: "shocked", _G2: "shocked"}),
+                _line(_G, "හැතැප්ම පහක්! ගුරුතුමා නම් වීරයෙක්!", "medium", _G, "shocked", "idle", pause=True,
+                      reactions={_M: "smug", _G2: "shocked"}),
+            ]},
+            {"place": "inside an old mud hut", "light": "day", "characters": _ALL, "beats": [
+                _line(_M, "මම පොඩි කාලේ හැතැප්ම දහයක් පයින් ගියා! වැස්සේ!", "medium", _M, "smug", "point",
+                      label="පහුවදා", reactions={_G: "shocked", _G2: "nervous"}),
+                _line(_G2, "ඊයේ පහයි. අද දහයයි...", "medium", _G2, "nervous", "shrug", event="question_marks",
+                      pause=True, reactions={_M: "smug", _G: "nervous"}),
+            ]},
+            {"place": "inside an old mud hut", "light": "day", "characters": _ALL, "beats": [
+                _line(_M, "හැතැප්ම විස්සක්! වැස්සේ! කන්දකුත් නැගලා!", "medium", _M, "smug", "point",
+                      label="තුන්වෙනි දා", reactions={_G: "smug", _G2: "smug"}),
+                _line(_G, "ගුරුතුමනි, පෙරේදා ඒක පහයි නේද?", "medium", _G, "smug", "shrug", pause=True,
+                      reactions={_M: "nervous", _G2: "happy"}),
+                _line(_M, "ඒ... ඒ කාලේ පාරවල් හරි දිගයි ගෝලයෝ!", "medium", _M, "nervous", "shrug", pause=True,
+                      reactions={_G: "smug", _G2: "happy"}),
+                _line(_G2, "තේරුණා! ගුරුතුමා වයසට යද්දී පාරත් දිග වෙනවා!", "closeup", _G2, "happy", "point",
+                      event="lightbulb", pause=True, reactions={_M: "shocked", _G: "happy"}),
+            ]},
+        ],
+    },
+    "දැන් තේ වෙලාව": {
+        "title": "දැන් තේ වෙලාව!", "hook": "තේ වෙලාව ඉවරයිද?", "hook_options": [],
+        "highlights": ["අත්සනක්", "තේ", "වෙලාව", "කෑම", "වැඩට", "මදි"],
+        "post_title": "අත්සනක් ගන්න ගියාම ගුරුතුමා: දැන් තේ වෙලාව! 😂",
+        "caption": "තේ බොන්නමයි දවස මදි! 😂 ඔයත් වැඩක් කරගන්න ගිහින් 'දැන් තේ වෙලාව' කියලා අහලා තියෙනවද?",
+        "talk": True, "cold_line": 5, "new_props": [], "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [{"place": "Mahadenamutta's veranda", "light": "day", "characters": _ALL, "beats": [
+            _line(_G, "ගුරුතුමනි, මේ ලියුමට අත්සනක් දාලා දෙනවද?", "medium", _G, "happy", "arrive",
+                  prop="scroll", reactions={_M: "neutral", _G2: "neutral"}),
+            _line(_M, "දැන් බෑ ගෝලයෝ. දැන් තේ වෙලාව.", "medium", _M, "smug", "sit", prop="mug",
+                  reactions={_G: "sad", _G2: "neutral"}),
+            _line(_G, "තේ වෙලාව ඉවර වෙන්නේ කීයටද?", "medium", _G, "neutral", "shrug", prop="scroll",
+                  reactions={_M: "smug", _G2: "neutral"}),
+            _line(_M, "දවල් කෑම වෙලාව පටන් ගන්නකොට.", "medium", _M, "smug", "sit", prop="mug", pause=True,
+                  reactions={_G: "shocked", _G2: "happy"}),
+            _line(_G, "එතකොට දවල් කෑම වෙලාව ඉවර වෙන්නේ?", "medium", _G, "shocked", "shrug", prop="scroll",
+                  reactions={_M: "smug", _G2: "happy"}),
+            _line(_M, "හවස තේ වෙලාව පටන් ගන්නකොට.", "closeup", _M, "smug", "sit", prop="mug", pause=True,
+                  reactions={_G: "shocked", _G2: "happy"}),
+            _line(_G2, "ගුරුතුමනි, එතකොට වැඩ කරන වෙලාව කීයටද?", "medium", _G2, "happy", "shrug",
+                  event="question_marks", pause=True, reactions={_M: "neutral", _G: "nervous"}),
+            _line(_M, "වැඩට වෙලාවක් කොහෙද ගෝලයෝ? තේ බොන්නමයි දවස මදි!", "closeup", _M, "smug", "shrug",
+                  prop="mug", pause=True, reactions={_G: "shocked", _G2: "happy"}),
+        ]}],
+    },
+    "අල්ලපු ගමේ ගෝලයෝ": {
+        "title": "අල්ලපු ගමේ ගෝලයෝ!", "hook": "අල්ලපු ගමේ ගෝලයෝ හොඳද?", "hook_options": [],
+        "highlights": ["අල්ලපු", "පාන්දරම", "තුන්", "වේලම", "සංසන්දනය", "ඒකම"],
+        "post_title": "අල්ලපු ගමේ ගෝලයෝ එක්ක සංසන්දනය කරපු ගුරුතුමාට වුණ දේ! 😂",
+        "caption": "සංසන්දනය කරන එක නරක පුරුද්දක්! 😂 පොඩි කාලේ ඔයාව සංසන්දනය කළේ කාත් එක්කද?",
+        "talk": True, "cold_line": 6, "new_props": [], "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [{"place": "inside an old mud hut", "light": "day", "characters": _ALL, "beats": [
+            _line(_M, "ගෝලයෝ! අල්ලපු ගමේ ගෝලයෝ දිහා බලපල්ලා!", "medium", _M, "angry", "point",
+                  reactions={_G: "sad", _G2: "sad"}),
+            _line(_M, "පාන්දරම නැගිටිනවා! කියන දේ අහනවා! උඹලා?", "medium", _M, "angry", "point",
+                  reactions={_G: "sad", _G2: "sad"}),
+            _line(_G, "අනේ ගුරුතුමනි, අපිත් උත්සාහ කරනවනේ.", "medium", _G, "sad", "idle",
+                  reactions={_M: "angry", _G2: "sad"}),
+            _line(_G2, "ගුරුතුමනි, අල්ලපු ගමේ ගුරුතුමා ගැන අහලා තියෙනවද?", "medium", _G2, "happy", "idle",
+                  reactions={_M: "neutral", _G: "nervous"}),
+            _line(_M, "නෑ... එයා මොකද කරන්නේ?", "medium", _M, "nervous", "idle",
+                  reactions={_G: "nervous", _G2: "happy"}),
+            _line(_G2, "ගෝලයන්ට තුන් වේලම කන්න දෙනවලු! කැවුමුත් එක්ක!", "medium", _G2, "happy", "point",
+                  insert=THREE_MEALS_CARD, pause=True, reactions={_M: "shocked", _G: "happy"}),
+            _line(_M, "හ්ම්... අනුන් එක්ක සංසන්දනය කරන එක නරක පුරුද්දක් ගෝලයෝ!", "closeup", _M, "nervous",
+                  "shrug", pause=True, reactions={_G: "happy", _G2: "happy"}),
+            _line(_G, "අපිත් කිව්වේ ඒකම තමයි ගුරුතුමනි!", "closeup", _G, "smug", "shrug", pause=True,
+                  reactions={_M: "nervous", _G2: "happy"}),
+        ]}],
+    },
+    "ඇහෙන්නේ නෑ ගෝලයෝ": {
+        "title": "ඇහෙන්නේ නෑ ගෝලයෝ!", "hook": "ගුරුතුමාට ඇහෙන්නේ මොනවද?", "hook_options": [],
+        "highlights": ["දර", "ඇහෙන්නේ", "වයසයිනේ", "කැවුම්", "ඇහුණා", "කන"],
+        "post_title": "වැඩක් කිව්වාම ඇහෙන්නේ නෑ, කැවුම් කිව්වාම ඇහෙනවා! 😂",
+        "caption": "කන දන්නවා අහන්න ඕන මොනවද කියලා! 😂 ඔයාගේ ගෙදරත් මෙහෙම 'ඇහෙන්නේ නැති' කෙනෙක් ඉන්නවද?",
+        "talk": True, "cold_line": 6, "new_props": [], "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [{"place": "Mahadenamutta's veranda", "light": "day", "characters": _ALL, "beats": [
+            _line(_G, "ගුරුතුමනි, මේ දර ටික උස්සන්න උදව් කරනවද?", "medium", _G, "nervous", "idle",
+                  reactions={_M: "neutral", _G2: "neutral"}),
+            _line(_M, "ආ? මොකක්? ඇහෙන්නේ නෑ ගෝලයෝ! වයසයිනේ!", "medium", _M, "smug", "sit",
+                  reactions={_G: "sad", _G2: "neutral"}),
+            _line(_G, "දර! දර ටික! උස්සන්න!", "medium", _G, "shocked", "point",
+                  reactions={_M: "neutral", _G2: "happy"}),
+            _line(_M, "ආ? මුකුත් ඇහෙන්නේ නෑ. කන් දෙකම ඉවරයි!", "medium", _M, "sad", "sit", pause=True,
+                  reactions={_G: "sad", _G2: "smug"}),
+            _line("narrator", "එතකොට අනිත් ගෝලයා හෙමිහිට කිව්වා.", "full", _G2, "smug", "idle",
+                  reactions={_M: "sad", _G: "sad"}),
+            _line(_G2, "කුස්සියේ කැවුම් රත් වෙනවා වගේ...", "medium", _G2, "smug", "idle",
+                  insert=OIL_CAKES_CARD, pause=True, reactions={_M: "neutral", _G: "nervous"}),
+            _line(_M, "කොහෙද? කොහෙද කැවුම්? මටත් දෙකක් ගෙනෙන්!", "closeup", _M, "happy", "point", pause=True,
+                  reactions={_G: "shocked", _G2: "happy"}),
+            _line(_G, "ගුරුතුමනි! දැන් නම් හොඳට ඇහුණා නේද?", "medium", _G, "smug", "point", pause=True,
+                  reactions={_M: "nervous", _G2: "happy"}),
+            _line(_M, "වයසට ගියාම කන දන්නවා ගෝලයෝ, අහන්න ඕන මොනවද කියලා!", "closeup", _M, "smug", "shrug",
+                  pause=True, reactions={_G: "shocked", _G2: "happy"}),
+        ]}],
+    },
+    "හෙට වහියිද": {
+        "title": "හෙට වහියිද?", "hook": "හෙට වහියිද? නැද්ද?", "hook_options": [],
+        "highlights": ["වහියිද", "වහින්නත්", "නොවහින්නත්", "කතාවක්", "අනාවැකියක්", "වැඩකුත්"],
+        "post_title": "ගුරුතුමාගේ කාලගුණ අනාවැකිය කවදාවත් වරදින්නේ නෑ! 😂",
+        "caption": "වහින්නත් පුළුවන්, නොවහින්නත් පුළුවන්! 😂 ඔයා අහලා තියෙන කවදාවත් නොවරදින 'අනාවැකිය' මොකක්ද?",
+        "talk": True, "cold_line": 6, "new_props": [], "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [
+            {"place": "Mahadenamutta's veranda", "light": "day", "characters": _ALL, "beats": [
+                _line(_G, "ගුරුතුමනි, හෙට කුඹුරට යන්න ඕන. වහියිද?", "medium", _G, "nervous", "idle",
+                      reactions={_M: "neutral", _G2: "neutral"}),
+                _line(_M, "හ්ම්... හෙට වහින්නත් පුළුවන්. නොවහින්නත් පුළුවන්.", "medium", _M, "smug", "idle",
+                      pause=True, reactions={_G: "shocked", _G2: "neutral"}),
+                _line(_G, "ඕක නම් මටත් කියන්න පුළුවන් ගුරුතුමනි!", "medium", _G, "shocked", "shrug",
+                      reactions={_M: "smug", _G2: "happy"}),
+                _line(_M, "පුළුවන්. හැබැයි උඹ කිව්වොත් ඒක නිකන් කතාවක්.", "medium", _M, "smug", "point",
+                      reactions={_G: "nervous", _G2: "neutral"}),
+                _line(_M, "මම කිව්වොත් ඒක අනාවැකියක්!", "closeup", _M, "smug", "shrug", pause=True,
+                      reactions={_G: "shocked", _G2: "happy"}),
+            ]},
+            {"place": "Mahadenamutta's veranda", "light": "day", "characters": _ALL, "beats": [
+                _line("narrator", "පහුවදා උදේ පායලා. හවස මහ වැස්ස.", "full", _M, "smug", "idle", label="පහුවදා",
+                      event="rain", reactions={_G: "sad", _G2: "sad"}),
+                _line(_M, "දැක්කද? මගේ අනාවැකිය හරියටම හරි ගියා!", "medium", _M, "happy", "point", event="rain",
+                      pause=True, reactions={_G: "shocked", _G2: "neutral"}),
+                _line(_G2, "ඔබතුමාගේ අනාවැකි වරදින්නෙත් නෑ ගුරුතුමනි. වැඩකුත් නෑ!", "closeup", _G2, "happy",
+                      "shrug", event="rain", pause=True, reactions={_M: "shocked", _G: "happy"}),
+            ]},
+        ],
+    },
+    "පොඩ්ඩක් අහන්න විතරයි": {
+        "title": "පොඩ්ඩක් අහන්න විතරයි!", "hook": "අහන්න විතරයිද?", "hook_options": [],
+        "highlights": ["පෝලිමේ", "අහන්න", "විතරයි", "ඇහුවා", "තිබුණා", "ගත්තා"],
+        "post_title": "පෝලිමේ ඉස්සරහට ගිය ගුරුතුමා: මම අහන්න විතරයි! 😂",
+        "caption": "ඇහුවා, තිබුණා, ගත්තා! 😂 'පොඩ්ඩක් අහන්න විතරයි' කියලා පෝලිමේ ඉස්සරහට යන අය ඔයත් දැකලා තියෙනවද?",
+        "talk": True, "cold_line": 5, "new_props": [], "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [{"place": "old village road", "light": "day", "characters": _ALL, "beats": [
+            _line("narrator", "කඩේ ගාව ගෝලයෝ දෙන්නා පෝලිමේ. ගුරුතුමාත් ආවා.", "full", _M, "smug", "arrive",
+                  reactions={_G: "neutral", _G2: "neutral"}),
+            _line(_M, "මම බඩු ගන්න නෙවෙයි ගෝලයෝ. පොඩ්ඩක් අහන්න විතරයි!", "medium", _M, "smug", "idle",
+                  reactions={_G: "neutral", _G2: "nervous"}),
+            _line(_G, "හා ගුරුතුමනි. අහන්න විතරක් නම් කමක් නෑ.", "medium", _G, "happy", "idle",
+                  reactions={_M: "smug", _G2: "nervous"}),
+            _line("narrator", "ගුරුතුමා කෙසෙල් ඇවරියකුත් අරගෙනම ආවා!", "full", _M, "happy", "idle",
+                  insert=BANANA_HAND_CARD, pause=True, reactions={_G: "shocked", _G2: "shocked"}),
+            _line(_G, "ගුරුතුමනි! අහන්න විතරයි කිව්වා නේද?", "medium", _G, "shocked", "point",
+                  reactions={_M: "smug", _G2: "shocked"}),
+            _line(_M, "ඔව්. ඇහුවා. කෙසෙල් තිබුණා. ඉතින් ගත්තා!", "closeup", _M, "smug", "shrug", pause=True,
+                  reactions={_G: "shocked", _G2: "shocked"}),
+            _line(_G2, "අහන්න විතරයි කියන අය තමයි හැමදාම ඉස්සෙල්ලා ගන්නේ!", "closeup", _G2, "sad", "shrug",
+                  pause=True, reactions={_M: "smug", _G: "sad"}),
+            _line(_M, "ඒකයි ගෝලයෝ, අහන්න දැනගන්න ඕන කියන්නේ!", "closeup", _M, "smug", "point", pause=True,
+                  reactions={_G: "shocked", _G2: "shocked"}),
+        ]}],
+    },
+    "ඕක මම දන්නවා": {
+        "title": "ඕක මම දන්නවා!", "hook": "ගුරුතුමා නොදන්න දෙයක්?", "hook_options": [],
+        "highlights": ["ඕක", "දන්නවා", "ඕකත්", "පොල්", "බොරුවක්", "කෑගැහුවේ"],
+        "post_title": "හැම දේම දන්න ගුරුතුමා අහුවුණා! 😂",
+        "caption": "ඕකත් මම දන්නවා! 😂 හැම දේටම 'මම දන්නවා' කියන කෙනෙක් ඔයා ළඟත් ඉන්නවද?",
+        "talk": True, "cold_line": 5, "new_props": [], "cast": {_M: {}, _G: {}, _G2: {}},
+        "scenes": [{"place": "Mahadenamutta's veranda", "light": "day", "characters": _ALL, "beats": [
+            _line(_G, "ගුරුතුමනි, අද හවසට වහිනවලු.", "medium", _G, "happy", "arrive",
+                  reactions={_M: "neutral", _G2: "neutral"}),
+            _line(_M, "ඕක මම උදේම දන්නවා ගෝලයෝ.", "medium", _M, "smug", "sit",
+                  reactions={_G: "sad", _G2: "neutral"}),
+            _line(_G2, "ගුරුතුමනි, ගමට අලුත් වෙද මහත්තයෙක් ඇවිත්.", "medium", _G2, "happy", "idle",
+                  reactions={_M: "neutral", _G: "neutral"}),
+            _line(_M, "ඕකත් මම ඊයෙම දන්නවා. අලුත් දෙයක් කියපන්!", "medium", _M, "smug", "shrug", pause=True,
+                  reactions={_G: "smug", _G2: "sad"}),
+            _line(_G, "ගුරුතුමනි, ඔබතුමාගේ පොල් ටික හොරෙක් කඩාගෙන ගියා.", "medium", _G, "smug", "idle",
+                  reactions={_M: "smug", _G2: "shocked"}),
+            _line(_M, "ඕකත් මම... මොකක්? මගේ පොල් ටික?", "closeup", _M, "shocked", "tremble", pause=True,
+                  reactions={_G: "happy", _G2: "happy"}),
+            _line(_G, "බොරුවක් ගුරුතුමනි. පොල් තාම ගහේ.", "medium", _G, "smug", "shrug", insert=COCONUT_CARD,
+                  pause=True, reactions={_M: "shocked", _G2: "happy"}),
+            _line(_M, "හා! ඒක බොරුවක් කියලත් මම දැනගෙන හිටියා!", "closeup", _M, "smug", "point", pause=True,
+                  reactions={_G: "shocked", _G2: "shocked"}),
+            _line(_G2, "දැනගෙන හිටියා නම් ඔච්චර කෑගැහුවේ ඇයි ගුරුතුමනි?", "closeup", _G2, "happy", "shrug",
+                  pause=True, reactions={_M: "nervous", _G: "happy"}),
+        ]}],
+    },
+})
 READY_KEEP = ("shot", "focus", "emotion", "action", "event", "pause", "reactions", "together", "label", "prop",
               "give", "insert", "light")
 
@@ -3107,6 +3459,15 @@ def write_story():
         if refill_due(hist):  # few jokes left: the next scripts are written now, while there is still stock
             refill_jokes(hist)
         mine = classic_tale(hist)
+        if not mine and joke_style() == "wit" and focus_on():
+            # every clever sketch is filmed: nothing is written or paid for until new ones are added
+            msg = ("No video this time: all the hand-written sketches are filmed. New ones are needed "
+                   "(nothing was paid for in this run).")
+            cb.log(msg)
+            try:
+                cb.notify(f"❌ {msg}")
+            finally:
+                sys.exit(1)
         if not mine and refill_jokes(hist):  # the list is used up: the bot writes itself six new ones
             mine = classic_tale(hist)
         if mine:
@@ -3615,7 +3976,7 @@ Return ONLY JSON: {{"text": ""}}""", temperature=0.2).get("text", "")).strip()
         if "Mahadenamutta" not in cast:
             raise ValueError("the Mahadenamutta series without Mahadenamutta: writing again")
         n = sum(len(sc.get("beats") or []) for sc in story.get("scenes") or [])
-        if n < 6:
+        if n < (3 if story.get("talk") else 6):  # (a hand-written clever sketch may be as short as a retort)
             raise ValueError(f"only {n} lines (the series needs 7 to 10: the order, the repeat, what they did, the "
                              f"discovery, the proud answer): writing again")
         proud_answer(story)
@@ -6962,6 +7323,16 @@ def storyboard(story):
     """Draw, check, repair once, check again (see the note above). Sets story["board_failed"] when the joke's key
     moment cannot be shown; anything that goes wrong in here only skips the step."""
     if cb.OFFLINE or not board_on():
+        return story
+    if story.get("talk"):
+        # a hand-written sketch of talk: drawn and looked at when it was written. The sheet is still drawn for the
+        # run's files (and its pictures are painted now), but the paid judge is not asked.
+        try:
+            frames, _beats = draw_board(story)
+            board_sheet(frames, cb.OUT_DIR / f"storyboard-{time.strftime('%H%M%S')}-1.jpg")
+        except Exception as e:
+            cb.log(f"Storyboard sheet skipped ({type(e).__name__}: {e})")
+        cb.log("Storyboard: a hand-written sketch (checked when it was written): no paid check")
         return story
     try:
         stamp = time.strftime("%H%M%S")
